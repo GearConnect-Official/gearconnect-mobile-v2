@@ -43,7 +43,9 @@ beforeEach(() => {
   mockToggleLike.mockReset();
   mockCreateShare.mockReset();
   // Par défaut, la popup native renvoie "partagé".
-  jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction });
+  jest
+    .spyOn(Share, 'share')
+    .mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
 });
 
 test('charge la première page au montage', async () => {
@@ -105,7 +107,9 @@ test('partage : incrémente le compteur après la popup native', async () => {
 
 test('partage : pas d’incrément ni d’appel API si la popup est annulée', async () => {
   mockGetPosts.mockResolvedValue({ posts: [post(1, false, 0, 2)], nextPage: null });
-  jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.dismissedAction });
+  jest
+    .spyOn(Share, 'share')
+    .mockResolvedValue({ action: Share.dismissedAction, activityType: undefined });
 
   const { result } = await renderHook(() => usePosts());
   await waitFor(() => expect(result.current.posts).toHaveLength(1));

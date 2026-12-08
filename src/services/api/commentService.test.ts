@@ -8,7 +8,7 @@ import {
 } from './commentService';
 
 const mockFetch = jest.fn();
-global.fetch = mockFetch as unknown as typeof fetch;
+globalThis.fetch = mockFetch as unknown as typeof fetch;
 
 function apiComment(overrides: Partial<ApiComment> = {}): ApiComment {
   return {
