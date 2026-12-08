@@ -63,7 +63,8 @@ export async function createEvent(
     body: JSON.stringify(data),
   });
   if (!res.ok) {
-    throw new Error("Impossible de créer l'événement.");
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.error ?? "Impossible de créer l'événement.");
   }
   return res.json();
 }
