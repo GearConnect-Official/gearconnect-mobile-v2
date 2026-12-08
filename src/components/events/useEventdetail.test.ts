@@ -31,6 +31,7 @@ beforeEach(() => {
 });
 
 test('fetch réussi', async () => {
+  mockGetToken.mockResolvedValue('token-123');
   (getEventById as jest.Mock).mockResolvedValue(mockEvent);
   (getCurrentUser as jest.Mock).mockResolvedValue({
     id: 42,
