@@ -16,11 +16,13 @@ export function useEventDetail(id: string) {
   useEffect(() => {
     async function fetchEvent() {
       const token = await getToken();
-      if (token) {
-        const me = await getCurrentUser(token);
-        setCurrentUserId(me.id);
+      if (!token) {
+        setIsLoading(false);
+        return;
       }
-      const data = await getEventById(id);
+      const me = await getCurrentUser(token);
+      setCurrentUserId(me.id);
+      const data = await getEventById(id, token);
       setEvent(data);
       setIsLoading(false);
     }

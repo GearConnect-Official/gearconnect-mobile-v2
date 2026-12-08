@@ -12,6 +12,11 @@ jest.mock('@/services/api/eventService', () => ({
   getEventsNearby: jest.fn(),
 }));
 
+const mockGetToken = jest.fn().mockResolvedValue('token-123');
+jest.mock('@clerk/expo', () => ({
+  useAuth: () => ({ getToken: mockGetToken }),
+}));
+
 test('permission accordée', async () => {
   (requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted' });
   (getCurrentPositionAsync as jest.Mock).mockResolvedValue({

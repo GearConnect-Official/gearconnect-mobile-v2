@@ -1,3 +1,4 @@
+import { useAuth } from '@clerk/expo';
 import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
 import { getEventsNearby } from '@/services/api/eventService';
@@ -44,6 +45,7 @@ export function useMap() {
   const [isLoading, setIsLoading] = useState(true);
   const [markers, setMarkers] = useState<MapMarker[]>([]);
   const [selectedMarkerId, setSelectedMarkerId] = useState<string | null>(null);
+  const { getToken } = useAuth();
 
   useEffect(() => {
     async function locateUser() {
@@ -60,16 +62,22 @@ export function useMap() {
         },
         zoom: 14,
       });
+      const token = await getToken();
+      if (!token) {
+        setIsLoading(false);
+        return;
+      }
       const events = await getEventsNearby(
         location.coords.latitude,
         location.coords.longitude,
         1000,
+        token,
       );
       setMarkers(toMapMarkers(events, location.coords.latitude, location.coords.longitude));
       setIsLoading(false);
     }
     locateUser();
-  }, []);
+  }, [getToken]);
 
   return { cameraPosition, isLoading, markers, selectedMarkerId, setSelectedMarkerId };
 }

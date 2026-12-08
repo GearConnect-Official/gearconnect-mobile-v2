@@ -7,9 +7,11 @@ export async function getEventsNearby(
   latitude: number,
   longitude: number,
   radiusKm: number,
+  token: string,
 ): Promise<Event[]> {
   const res = await fetch(
     `${BASE}/events/nearby?lat=${latitude}&lng=${longitude}&radius=${radiusKm}`,
+    { headers: { Authorization: `Bearer ${token}` } },
   );
   if (!res.ok) {
     throw new Error('Impossible de récupérer les événements.');
@@ -17,16 +19,20 @@ export async function getEventsNearby(
   return res.json();
 }
 
-export async function getAllEvents(): Promise<Event[]> {
-  const res = await fetch(`${BASE}/events`);
+export async function getAllEvents(token: string): Promise<Event[]> {
+  const res = await fetch(`${BASE}/events`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
   if (!res.ok) {
     throw new Error('Impossible de récupérer les événements.');
   }
   return res.json();
 }
 
-export async function getEventById(id: string): Promise<Event> {
-  const res = await fetch(`${BASE}/events/${id}`);
+export async function getEventById(id: string, token: string): Promise<Event> {
+  const res = await fetch(`${BASE}/events/${id}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
   if (!res.ok) {
     throw new Error("Impossible de récupérer l'événement.");
   }

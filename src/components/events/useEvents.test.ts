@@ -6,6 +6,11 @@ jest.mock('@/services/api/eventService', () => ({
   getAllEvents: jest.fn(),
 }));
 
+const mockGetToken = jest.fn().mockResolvedValue('token-123');
+jest.mock('@clerk/expo', () => ({
+  useAuth: () => ({ getToken: mockGetToken }),
+}));
+
 test('Events retournés', async () => {
   (getAllEvents as jest.Mock).mockResolvedValue([
     {
