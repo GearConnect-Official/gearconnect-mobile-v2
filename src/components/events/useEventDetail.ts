@@ -20,7 +20,7 @@ export function useEventDetail(id: string) {
         const me = await getCurrentUser(token);
         setCurrentUserId(me.id);
       }
-      const data = await getEventById(id);
+      const data = await getEventById(id, token);
       setEvent(data);
       setIsLoading(false);
     }

@@ -1,5 +1,7 @@
+import { useAuth } from '@clerk/expo';
 import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
+import { Alert } from 'react-native';
 import { getEventsNearby } from '@/services/api/eventService';
 import type { Event } from '@/types/event.types';
 
@@ -37,6 +39,7 @@ function toMapMarkers(events: Event[], userLat: number, userLng: number): MapMar
 }
 
 export function useMap() {
+  const { getToken } = useAuth();
   const [cameraPosition, setCameraPosition] = useState({
     coordinates: { latitude: 48.8566, longitude: 2.3522 },
     zoom: 10,
@@ -45,6 +48,8 @@ export function useMap() {
   const [markers, setMarkers] = useState<MapMarker[]>([]);
   const [selectedMarkerId, setSelectedMarkerId] = useState<string | null>(null);
 
+  // Chargé une seule fois au montage : `getToken` change de référence à chaque render.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: chargement unique au montage, getToken est volontairement exclu.
   useEffect(() => {
     async function locateUser() {
       const { status } = await Location.requestForegroundPermissionsAsync();
@@ -60,13 +65,23 @@ export function useMap() {
         },
         zoom: 14,
       });
-      const events = await getEventsNearby(
-        location.coords.latitude,
-        location.coords.longitude,
-        1000,
-      );
-      setMarkers(toMapMarkers(events, location.coords.latitude, location.coords.longitude));
-      setIsLoading(false);
+      try {
+        const token = await getToken();
+        const events = await getEventsNearby(
+          location.coords.latitude,
+          location.coords.longitude,
+          1000,
+          token,
+        );
+        setMarkers(toMapMarkers(events, location.coords.latitude, location.coords.longitude));
+      } catch (e) {
+        Alert.alert(
+          'Erreur',
+          e instanceof Error ? e.message : 'Impossible de charger les événements.',
+        );
+      } finally {
+        setIsLoading(false);
+      }
     }
     locateUser();
   }, []);
