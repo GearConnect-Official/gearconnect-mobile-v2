@@ -7,4 +7,5 @@ export { default as MediaCarousel } from './MediaCarousel';
 export { default as PostItem } from './PostItem';
 export { default as SharedPostScreen } from './SharedPostScreen';
 export { ShareButton } from './shares';
+export { default as TimelineItem } from './TimelineItem';
 export { usePosts } from './usePosts';

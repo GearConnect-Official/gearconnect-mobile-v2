@@ -1,4 +1,3 @@
-import { FontAwesome } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import {
@@ -11,10 +10,13 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { palette } from '@/styles/colors';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/home.styles';
 import type { FeedPost } from '@/types/post.types';
+import { formatFeedTime } from '@/utils/dateUtils';
+import FeedHeader from './FeedHeader';
 import PostItem from './PostItem';
+import TimelineItem from './TimelineItem';
 import { usePosts } from './usePosts';
 
 const VIEWABILITY_CONFIG = { itemVisiblePercentThreshold: 70, minimumViewTime: 250 };
@@ -24,7 +26,7 @@ interface Props {
   initialPostId?: number;
 }
 
-/** Écran d'accueil : feed des posts (scroll infini + pull-to-refresh). */
+/** Écran d'accueil : timeline des posts (scroll infini + pull-to-refresh). */
 export default function HomeScreen({ initialPostId }: Props = {}) {
   const router = useRouter();
   const { posts, loading, refreshing, loadingMore, error, refresh, loadMore, toggleLike, share } =
@@ -45,31 +47,26 @@ export default function HomeScreen({ initialPostId }: Props = {}) {
 
   const renderItem = useCallback(
     ({ item }: { item: FeedPost }) => (
-      <PostItem
-        post={item}
-        active={item.id === activeId}
-        onToggleLike={toggleLike}
-        onComment={onComment}
-        onShare={share}
-      />
+      <TimelineItem time={formatFeedTime(item.createdAt)} marker="post">
+        <PostItem
+          post={item}
+          active={item.id === activeId}
+          onToggleLike={toggleLike}
+          onComment={onComment}
+          onShare={share}
+        />
+      </TimelineItem>
     ),
     [activeId, toggleLike, onComment, share],
   );
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.topBar}>
-        <Text style={styles.brand}>GearConnect</Text>
-        <View style={styles.topActions}>
-          <Pressable onPress={() => router.push('/publication')} hitSlop={10}>
-            <FontAwesome name="plus-square-o" size={24} color={palette.black} />
-          </Pressable>
-        </View>
-      </View>
+      <FeedHeader />
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator color={palette.primary} />
+          <ActivityIndicator color={colors.accent} />
         </View>
       ) : error && posts.length === 0 ? (
         <View style={styles.center}>
@@ -83,17 +80,13 @@ export default function HomeScreen({ initialPostId }: Props = {}) {
           data={posts}
           keyExtractor={(item) => String(item.id)}
           renderItem={renderItem}
-          ItemSeparatorComponent={Separator}
+          contentContainerStyle={styles.list}
           onEndReached={loadMore}
           onEndReachedThreshold={0.5}
           viewabilityConfig={viewabilityConfig.current}
           onViewableItemsChanged={onViewableItemsChanged.current}
           refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={refresh}
-              tintColor={palette.primary}
-            />
+            <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} />
           }
           ListEmptyComponent={
             <View style={styles.center}>
@@ -102,15 +95,11 @@ export default function HomeScreen({ initialPostId }: Props = {}) {
           }
           ListFooterComponent={
             loadingMore ? (
-              <ActivityIndicator style={styles.footer} color={palette.primary} />
+              <ActivityIndicator style={styles.footer} color={colors.accent} />
             ) : undefined
           }
         />
       )}
     </SafeAreaView>
   );
-}
-
-function Separator() {
-  return <View style={styles.separator} />;
 }

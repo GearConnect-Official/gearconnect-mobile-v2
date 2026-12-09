@@ -1,29 +1,16 @@
 import { StyleSheet } from 'react-native';
-import { palette } from './colors';
+import { colors } from './colors';
+import { radius } from './radius';
 import { spacing } from './spacing';
-import { typography } from './typography';
+import { textStyles } from './typography';
 
 export const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: palette.white,
+    backgroundColor: colors.background,
   },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  brand: {
-    fontSize: 18,
-    fontWeight: typography.title.fontWeight,
-    color: palette.black,
-  },
-  topActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
+  list: {
+    paddingTop: spacing.md,
   },
   center: {
     flex: 1,
@@ -32,20 +19,20 @@ export const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   message: {
-    fontSize: typography.body.fontSize,
-    color: palette.gray500,
+    ...textStyles.body,
+    color: colors.textSecondary,
+    textAlign: 'center',
   },
   retry: {
-    marginTop: spacing.sm,
+    marginTop: spacing.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
+    borderRadius: radius.md,
+    backgroundColor: colors.accent,
   },
   retryText: {
-    fontWeight: typography.label.fontWeight,
-    color: palette.primary,
-  },
-  separator: {
-    height: spacing.sm,
+    ...textStyles.button,
+    color: colors.onAccent,
   },
   footer: {
     paddingVertical: spacing.md,
