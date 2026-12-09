@@ -4,11 +4,11 @@ import { useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  type ListViewToken,
   Pressable,
   RefreshControl,
   Text,
   View,
-  type ViewToken,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { palette } from '@/styles/colors';
@@ -32,7 +32,7 @@ export default function HomeScreen({ initialPostId }: Props = {}) {
 
   const [activeId, setActiveId] = useState<number | null>(null);
 
-  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
+  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
     const first = viewableItems[0]?.item as FeedPost | undefined;
     setActiveId(first?.id ?? null);
   });
@@ -101,7 +101,9 @@ export default function HomeScreen({ initialPostId }: Props = {}) {
             </View>
           }
           ListFooterComponent={
-            loadingMore ? <ActivityIndicator style={styles.footer} color={palette.primary} /> : null
+            loadingMore ? (
+              <ActivityIndicator style={styles.footer} color={palette.primary} />
+            ) : undefined
           }
         />
       )}

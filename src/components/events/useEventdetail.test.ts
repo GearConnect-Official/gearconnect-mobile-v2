@@ -31,6 +31,7 @@ beforeEach(() => {
 });
 
 test('fetch réussi', async () => {
+  mockGetToken.mockResolvedValue('token-123');
   (getEventById as jest.Mock).mockResolvedValue(mockEvent);
   (getCurrentUser as jest.Mock).mockResolvedValue({
     id: 42,
@@ -43,6 +44,7 @@ test('fetch réussi', async () => {
 
   expect(result.current.event).toEqual(mockEvent);
   expect(result.current.isLoading).toBe(false);
+  expect(getEventById).toHaveBeenCalledWith('1', 'token-123');
 });
 
 test('join appelle joinEvent et met à jour participantIds', async () => {

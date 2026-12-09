@@ -1,12 +1,6 @@
 import { AppleMaps, GoogleMaps } from 'expo-maps';
 import { useEffect } from 'react';
-import {
-  ActivityIndicator,
-  Platform,
-  StyleSheet,
-  TouchableWithoutFeedback,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { styles } from '@/styles/map.styles';
 import MapBottomSheet from './MapBottomSheet';
 import { type MapMarker, useMap } from './useMap';
@@ -59,10 +53,15 @@ export default function MapScreen({ onSelectionChange }: Props) {
           style={styles.map}
           cameraPosition={cameraPosition}
           markers={toAppleMarkers(markers)}
-          properties={{ isMyLocationEnabled: true }}
+          properties={{
+            isMyLocationEnabled: true,
+            selectionEnabled: false,
+            pointsOfInterest: { including: [] },
+          }}
           onMarkerClick={(marker) => {
             if (marker.id) setSelectedMarkerId(marker.id);
           }}
+          onMapClick={() => setSelectedMarkerId(null)}
         />
       ) : (
         <GoogleMaps.View
@@ -73,12 +72,8 @@ export default function MapScreen({ onSelectionChange }: Props) {
           onMarkerClick={(marker) => {
             if (marker.id) setSelectedMarkerId(marker.id);
           }}
+          onMapClick={() => setSelectedMarkerId(null)}
         />
-      )}
-      {selectedMarkerId !== null && (
-        <TouchableWithoutFeedback onPress={() => setSelectedMarkerId(null)}>
-          <View style={StyleSheet.absoluteFill} />
-        </TouchableWithoutFeedback>
       )}
       <MapBottomSheet
         markers={markers}

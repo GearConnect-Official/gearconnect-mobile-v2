@@ -12,6 +12,12 @@ jest.mock('@/services/api/eventService', () => ({
   getEventsNearby: jest.fn(),
 }));
 
+jest.mock('@clerk/expo', () => ({
+  useAuth: () => ({
+    getToken: jest.fn().mockResolvedValue('token123'),
+  }),
+}));
+
 test('permission accordée', async () => {
   (requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted' });
   (getCurrentPositionAsync as jest.Mock).mockResolvedValue({
@@ -45,6 +51,7 @@ test('permission accordée', async () => {
       distanceKm: expect.any(Number),
     },
   ]);
+  expect(getEventsNearby).toHaveBeenCalledWith(48.0, 2.0, 1000, 'token123');
 });
 
 test('permission refusé', async () => {
