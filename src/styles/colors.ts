@@ -46,6 +46,7 @@ export const scale = {
   red400: '#FF4D45',
   green500: '#2BD46A',
   amber500: '#FFB020',
+  violet500: '#8B5CF6',
   white: '#FFFFFF',
 } as const;
 
@@ -64,4 +65,6 @@ export const colors = {
   success: scale.green500,
   warning: scale.amber500,
   danger: scale.red400,
+  markerPost: scale.violet500,
+  markerEvent: scale.red500,
 } as const;
