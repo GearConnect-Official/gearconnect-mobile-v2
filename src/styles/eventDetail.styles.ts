@@ -10,6 +10,18 @@ export const styles = StyleSheet.create({
     padding: spacing.md,
     paddingTop: spacing.header,
   },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: palette.gray100,
+    padding: spacing.lg,
+  },
+  message: {
+    fontSize: typography.body.fontSize,
+    color: palette.gray500,
+    textAlign: 'center',
+  },
   title: {
     fontSize: typography.title.fontSize,
     fontWeight: typography.title.fontWeight,
