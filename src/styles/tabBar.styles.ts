@@ -1,19 +1,49 @@
-import { palette } from './colors';
+import { StyleSheet } from 'react-native';
+import { colors } from './colors';
+import { radius } from './radius';
 import { spacing } from './spacing';
+import { fonts } from './typography';
 
-export const tabBarStyles = {
-  tabBarActiveTintColor: palette.primary,
-  tabBarInactiveTintColor: palette.gray500,
-  tabBarStyle: {
-    backgroundColor: palette.white,
-    borderTopColor: palette.gray200,
+export const styles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface1,
     borderTopWidth: 1,
-    height: 80,
-    paddingBottom: spacing.lg,
+    borderTopColor: colors.border,
     paddingTop: spacing.sm,
   },
-  tabBarLabelStyle: {
-    fontSize: 11,
-    fontWeight: '600' as const,
+  item: {
+    flex: 1,
+    alignItems: 'center',
+    gap: spacing.xs,
   },
-};
+  indicator: {
+    position: 'absolute',
+    top: -spacing.sm,
+    width: 28,
+    height: 2,
+    backgroundColor: colors.accent,
+  },
+  label: {
+    fontSize: 10,
+    lineHeight: 12,
+    fontFamily: fonts.BarlowCondensed.displaySemiBold,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
+  disabled: {
+    opacity: 0.4,
+  },
+  publish: {
+    width: 48,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md,
+    backgroundColor: colors.accent,
+  },
+  publishPressed: {
+    backgroundColor: colors.accentPressed,
+  },
+});

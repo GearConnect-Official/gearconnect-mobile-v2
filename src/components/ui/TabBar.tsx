@@ -1,0 +1,89 @@
+import { Feather } from '@expo/vector-icons';
+import { type Tabs, useRouter } from 'expo-router';
+import type { ComponentProps } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { colors } from '@/styles/colors';
+import { spacing } from '@/styles/spacing';
+import { styles } from '@/styles/tabBar.styles';
+
+type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
+type IconName = ComponentProps<typeof Feather>['name'];
+
+type TabItem =
+  | { kind: 'route'; route: string; label: string; icon: IconName }
+  | { kind: 'disabled'; label: string; icon: IconName }
+  | { kind: 'publish' };
+
+const ITEMS: TabItem[] = [
+  { kind: 'route', route: 'home', label: 'Feed', icon: 'menu' },
+  { kind: 'disabled', label: 'Recos', icon: 'star' },
+  { kind: 'publish' },
+  { kind: 'route', route: 'events', label: 'Carte', icon: 'map' },
+  { kind: 'route', route: 'profile', label: 'Profil', icon: 'user' },
+];
+
+/** Barre d'onglets carbone : onglets, onglet à venir grisé et bouton de publication au centre. */
+export default function TabBar({ state, emitter, navigateToTab, insets }: TabBarProps) {
+  const router = useRouter();
+  const focusedName = state.routes[state.index]?.name;
+
+  const openTab = (name: string) => {
+    const route = state.routes.find((r) => r.name === name);
+    if (!route) return;
+    const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+    if (focusedName !== name && !event.defaultPrevented) {
+      navigateToTab(route.key);
+    }
+  };
+
+  return (
+    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
+      {ITEMS.map((item) => {
+        if (item.kind === 'publish') {
+          return (
+            <View key="publish" style={styles.item}>
+              <Pressable
+                onPress={() => router.push('/publication')}
+                accessibilityRole="button"
+                accessibilityLabel="Publier"
+                style={({ pressed }) => [styles.publish, pressed && styles.publishPressed]}
+              >
+                <Feather name="plus" size={22} color={colors.onAccent} />
+              </Pressable>
+            </View>
+          );
+        }
+
+        if (item.kind === 'disabled') {
+          return (
+            <View
+              key={item.label}
+              style={[styles.item, styles.disabled]}
+              accessibilityState={{ disabled: true }}
+            >
+              <Feather name={item.icon} size={20} color={colors.textMuted} />
+              <Text style={[styles.label, { color: colors.textMuted }]}>{item.label}</Text>
+            </View>
+          );
+        }
+
+        const focused = focusedName === item.route;
+        const tint = focused ? colors.textPrimary : colors.textMuted;
+        return (
+          <Pressable
+            key={item.route}
+            style={styles.item}
+            onPress={() => openTab(item.route)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: focused }}
+            accessibilityLabel={item.label}
+          >
+            {focused && <View style={styles.indicator} />}
+            <Feather name={item.icon} size={20} color={tint} />
+            <Text style={[styles.label, { color: tint }]}>{item.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
