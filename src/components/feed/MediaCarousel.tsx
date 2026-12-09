@@ -3,6 +3,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useState } from 'react';
 import {
   FlatList,
+  type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   useWindowDimensions,
@@ -54,7 +55,10 @@ function CarouselVideo({ uri, width, shouldPlay }: VideoSlideProps) {
 
 /** Carrousel horizontal "page par page" pour images (expo-image) et vidéos (expo-video). */
 export default function MediaCarousel({ items, active = false }: Props) {
-  const { width } = useWindowDimensions();
+  const { width: windowWidth } = useWindowDimensions();
+  // Largeur réelle du conteneur : le carrousel peut être plus étroit que l'écran (ex. timeline du feed).
+  const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
+  const width = measuredWidth ?? windowWidth;
   const [index, setIndex] = useState(0);
 
   if (items.length === 0) return null;
@@ -63,8 +67,10 @@ export default function MediaCarousel({ items, active = false }: Props) {
     setIndex(Math.round(e.nativeEvent.contentOffset.x / width));
   };
 
+  const onLayout = (e: LayoutChangeEvent) => setMeasuredWidth(e.nativeEvent.layout.width);
+
   return (
-    <View>
+    <View onLayout={onLayout}>
       <FlatList
         data={items}
         horizontal

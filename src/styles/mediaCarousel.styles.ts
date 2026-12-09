@@ -1,23 +1,25 @@
 import { StyleSheet } from 'react-native';
+import { colors } from './colors';
+import { spacing } from './spacing';
 
 export const styles = StyleSheet.create({
   slide: {
     aspectRatio: 1,
-    backgroundColor: '#000',
+    backgroundColor: colors.surface1,
   },
   dots: {
     flexDirection: 'row',
     alignSelf: 'center',
     gap: 6,
-    paddingVertical: 8,
+    paddingVertical: spacing.sm,
   },
   dot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#ccc',
+    backgroundColor: colors.borderStrong,
   },
   dotActive: {
-    backgroundColor: '#2f95dc',
+    backgroundColor: colors.accent,
   },
 });
