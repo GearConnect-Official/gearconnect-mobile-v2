@@ -1,4 +1,5 @@
 import { ENV } from '@/config/env';
+import { File } from 'expo-file-system';
 import type { SelectedMedia } from '@/types/post.types';
 import type { UpdateProfileInput, UserProfile } from '@/types/user.types';
 
@@ -52,12 +53,13 @@ export async function updateProfile(
   return toUserProfile(data.user);
 }
 
-/** Construit l'objet fichier RN ({ uri, name, type }) attendu par FormData. */
-function toFormFile(media: SelectedMedia) {
-  const ext = media.uri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'jpg';
-  const name = `avatar.${ext}`;
-  const type = `image/${ext === 'jpg' ? 'jpeg' : ext}`;
-  return { uri: media.uri, name, type };
+/**
+ * Depuis Expo SDK 58, le `fetch` global est `expo/fetch`, qui refuse les objets
+ * RN `{ uri, name, type }` dans un FormData. On passe donc un `File`
+ * d'expo-file-system (il expose `name`, `type` et `bytes()`).
+ */
+function toFormFile(media: SelectedMedia): Blob {
+  return new File(media.uri) as unknown as Blob;
 }
 
 /**
@@ -70,8 +72,7 @@ export async function uploadProfilePicture(
   token: string,
 ): Promise<UserProfile> {
   const form = new FormData();
-  // RN's FormData accepts { uri, name, type } objects, not actual Blobs.
-  form.append('profilePicture', toFormFile(media) as unknown as Blob);
+  form.append('profilePicture', toFormFile(media));
 
   const res = await fetch(`${BASE}/users/${userId}/profile-picture-cloudinary`, {
     method: 'POST',
