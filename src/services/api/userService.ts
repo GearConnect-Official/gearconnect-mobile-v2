@@ -28,6 +28,9 @@ export async function getUserProfile(userId: number, token: string): Promise<Use
   const res = await fetch(`${BASE}/users/${userId}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
+  if (res.status === 404) {
+    throw new Error("Ce compte n'est plus disponible.");
+  }
   if (!res.ok) {
     throw new Error('Impossible de charger le profil.');
   }
