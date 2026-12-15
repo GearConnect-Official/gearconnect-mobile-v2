@@ -13,21 +13,38 @@ interface Props {
   onToggleLike: (commentId: number) => void;
   onReply: (comment: FeedComment) => void;
   onDelete: (commentId: number) => void;
+  /** Vrai pour une réponse (légèrement décalée sous son commentaire de premier niveau). */
+  isReply?: boolean;
+  /** Surligne brièvement le commentaire (arrivée depuis « En réponse à @… »). */
+  highlighted?: boolean;
+  /** Va au commentaire visé par une réponse. */
+  onGoToComment?: (commentId: number) => void;
 }
 
-/** Une ligne de commentaire (brut) : auteur, contenu, like, répondre, suppression et réponses imbriquées. */
+/** Mention « en réponse à… » d'une réponse qui ne vise pas directement le commentaire du dessus. */
+function replyToLabel(comment: FeedComment): string | null {
+  if (comment.replyToUnavailable) return 'En réponse à un compte indisponible';
+  if (comment.replyToUsername) return `En réponse à @${comment.replyToUsername}`;
+  return null;
+}
+
+/** Une ligne de commentaire : auteur, mention « en réponse à », contenu, like, répondre et suppression. */
 export default function CommentItem({
   comment,
   currentUserId,
   onToggleLike,
   onReply,
   onDelete,
+  isReply = false,
+  highlighted = false,
+  onGoToComment,
 }: Props) {
   const { author } = comment;
   const isMine = currentUserId != null && author.id === currentUserId;
+  const replyTo = replyToLabel(comment);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, isReply && styles.reply, highlighted && styles.highlighted]}>
       <View style={styles.row}>
         {author.avatarUrl ? (
           <Image
@@ -48,6 +65,13 @@ export default function CommentItem({
               <FontAwesome name="check-circle" size={12} color={palette.primary} />
             )}
           </View>
+          {replyTo && comment.replyToId != null && onGoToComment ? (
+            <Pressable onPress={() => onGoToComment(comment.replyToId as number)} hitSlop={8}>
+              <Text style={[styles.replyTo, styles.replyToLink]}>{replyTo}</Text>
+            </Pressable>
+          ) : replyTo ? (
+            <Text style={styles.replyTo}>{replyTo}</Text>
+          ) : null}
           <Text style={styles.content}>{comment.content}</Text>
 
           <View style={styles.actions}>
@@ -68,21 +92,6 @@ export default function CommentItem({
           </View>
         </View>
       </View>
-
-      {comment.replies && comment.replies.length > 0 && (
-        <View style={styles.replies}>
-          {comment.replies.map((reply) => (
-            <CommentItem
-              key={reply.id}
-              comment={reply}
-              currentUserId={currentUserId}
-              onToggleLike={onToggleLike}
-              onReply={onReply}
-              onDelete={onDelete}
-            />
-          ))}
-        </View>
-      )}
     </View>
   );
 }

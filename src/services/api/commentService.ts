@@ -26,6 +26,9 @@ function toFeedComment(apiComment: ApiComment, currentUserId: number): FeedComme
     likedByMe: apiComment.likes.some((l) => l.userId === currentUserId),
     replyCount: apiComment._count.replies,
     replies: apiComment.replies?.map((r) => toFeedComment(r, currentUserId)),
+    replyToId: apiComment.replyToId ?? null,
+    replyToUsername: apiComment.replyToUsername ?? null,
+    replyToUnavailable: apiComment.replyToUnavailable ?? false,
   };
 }
 

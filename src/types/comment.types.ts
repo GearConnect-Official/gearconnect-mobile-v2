@@ -25,6 +25,11 @@ export interface ApiComment {
   user: ApiCommentUser;
   likes: ApiCommentLike[];
   replies?: ApiComment[];
+  /** Auteur visé, quand la réponse ne vise pas directement le commentaire du dessus. */
+  replyToId?: number | null;
+  replyToUsername?: string | null;
+  /** Vrai si le commentaire visé appartient à un compte indisponible. */
+  replyToUnavailable?: boolean;
   _count: { replies: number; likes: number };
 }
 
@@ -50,7 +55,7 @@ export interface CommentAuthor {
   isVerify?: boolean;
 }
 
-/** Commentaire prêt à afficher : compteurs dérivés + état du like courant + réponses imbriquées. */
+/** Commentaire prêt à afficher : compteurs dérivés + état du like courant + réponses (à plat, sous le premier niveau). */
 export interface FeedComment {
   id: number;
   content: string;
@@ -60,6 +65,9 @@ export interface FeedComment {
   likedByMe: boolean;
   replyCount: number;
   replies?: FeedComment[];
+  replyToId?: number | null;
+  replyToUsername?: string | null;
+  replyToUnavailable?: boolean;
 }
 
 /** Page de commentaires normalisée renvoyée par getComments (`nextPage: null` = fin). */

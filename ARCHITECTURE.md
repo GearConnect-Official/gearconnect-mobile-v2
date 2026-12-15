@@ -115,8 +115,9 @@ gearconnect-mobile-v2/
 │   │   │   ├── usePosts.ts                # Logique : feed paginé, like, partage
 │   │   │   ├── comments/                  # Sous-feature commentaires (écran dédié, pas de modale)
 │   │   │   │   ├── CommentsScreen.tsx
-│   │   │   │   ├── CommentItem.tsx        # Commentaire + réponses imbriquées
-│   │   │   │   ├── useComments.ts         # Logique : liste paginée, ajout, réponse, like, suppression
+│   │   │   │   ├── CommentItem.tsx        # Un commentaire ou une réponse (mention « en réponse à », like, suppression)
+│   │   │   │   ├── commentRows.ts         # Fonction pure : fil à deux niveaux mis à plat, réponses repliées
+│   │   │   │   ├── useComments.ts         # Logique : liste paginée, ajout, réponse, like, suppression, repli, surlignage
 │   │   │   │   └── index.ts
 │   │   │   ├── likes/                     # Like générique (post, commentaire)
 │   │   │   │   ├── LikeButton.tsx

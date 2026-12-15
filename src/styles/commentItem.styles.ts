@@ -38,6 +38,13 @@ export const styles = StyleSheet.create({
     fontWeight: typography.label.fontWeight,
     color: palette.black,
   },
+  replyTo: {
+    fontSize: typography.body.fontSize,
+    color: palette.gray500,
+  },
+  replyToLink: {
+    color: palette.primary,
+  },
   content: {
     fontSize: typography.body.fontSize,
     color: palette.black,
@@ -51,9 +58,10 @@ export const styles = StyleSheet.create({
     fontSize: typography.label.fontSize,
     color: palette.gray500,
   },
-  replies: {
-    marginTop: spacing.sm,
+  reply: {
     marginLeft: spacing.lg,
-    gap: spacing.sm,
+  },
+  highlighted: {
+    backgroundColor: palette.gray100,
   },
 });
