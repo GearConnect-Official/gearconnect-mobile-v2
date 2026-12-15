@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 import { getEventById, joinEvent } from '@/services/api/eventService';
 import { useEventDetail } from './useEventDetail';
 
@@ -82,4 +83,34 @@ test("isAlreadyJoined est true si l'API indique isParticipant", async () => {
   await act(async () => {});
 
   expect(result.current.isAlreadyJoined).toBe(true);
+});
+
+test('fetch en erreur (404) expose le message et arrête le chargement', async () => {
+  (getEventById as jest.Mock).mockRejectedValue(new Error("Cet événement n'est plus disponible."));
+  mockGetToken.mockResolvedValue('token-123');
+
+  const { result } = await renderHook(() => useEventDetail('1'));
+  await act(async () => {});
+
+  expect(result.current.event).toBeNull();
+  expect(result.current.error).toBe("Cet événement n'est plus disponible.");
+  expect(result.current.isLoading).toBe(false);
+});
+
+test('join en erreur affiche une alerte et réactive le bouton', async () => {
+  const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  (getEventById as jest.Mock).mockResolvedValue(mockEvent);
+  (joinEvent as jest.Mock).mockRejectedValue(new Error("Impossible de rejoindre l'événement."));
+  mockGetToken.mockResolvedValue('token-123');
+
+  const { result } = await renderHook(() => useEventDetail('1'));
+  await act(async () => {});
+  await act(async () => {
+    await result.current.join();
+  });
+
+  expect(alertSpy).toHaveBeenCalledWith('Échec', "Impossible de rejoindre l'événement.");
+  expect(result.current.isJoining).toBe(false);
+  expect(result.current.event?.isParticipant).toBe(false);
+  alertSpy.mockRestore();
 });
