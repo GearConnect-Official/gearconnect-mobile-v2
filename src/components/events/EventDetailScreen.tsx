@@ -23,7 +23,7 @@ export default function EventDetailScreen() {
       <Text style={styles.title}>{event.name}</Text>
       <Text style={styles.circuit}>{event.location}</Text>
       <Text style={styles.date}>{event.date}</Text>
-      <Text style={styles.participants}>{(event.participantIds ?? []).length} participant(s)</Text>
+      <Text style={styles.participants}>{event.participantsCount} participant(s)</Text>
       <TouchableOpacity
         style={[styles.joinBtn, (isJoining || isAlreadyJoined) && styles.joinBtnDisabled]}
         onPress={join}
