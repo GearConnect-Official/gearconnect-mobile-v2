@@ -26,7 +26,7 @@ function isSameDay(a: Date, b: Date): boolean {
   );
 }
 
-/** Repère de la timeline du feed : « 14:32 » le jour même, « 18 OCT » sinon. */
+/** Heure affichée sous un post : « 14:32 » le jour même, « 18 OCT » sinon. */
 export function formatFeedTime(iso: string, now: Date = new Date()): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';

@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/postItem.styles';
 import type { FeedPost } from '@/types/post.types';
+import { formatFeedTime } from '@/utils/dateUtils';
 import { withCloudinaryAuto } from '@/utils/mediaUtils';
 import MediaCarousel from './MediaCarousel';
 
@@ -17,12 +18,15 @@ interface Props {
   onOpenProfile?: (userId: number) => void;
 }
 
+// Bouton partager (icône avion en papier) masqué pour l'instant ; passer à true pour le réafficher.
+const SHOW_SHARE = false;
+
 /** Compteur avec espace des milliers : 1284 -> « 1 284 ». */
 function formatCount(value: number): string {
   return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
-/** Carte d'un post dans le feed : auteur, média, barre de stats (likes, réponses, partage) et texte. */
+/** Carte d'un post dans le feed : auteur, média, barre de stats (likes, réponses, heure, partage) et texte. */
 function PostItem({
   post,
   active = false,
@@ -86,17 +90,23 @@ function PostItem({
           <Text style={styles.statValue}>{formatCount(commentCount)}</Text>
         </Pressable>
 
-        <View style={[styles.divider, styles.pushRight]} />
+        <Text style={[styles.time, styles.pushRight]}>{formatFeedTime(post.createdAt)}</Text>
 
-        <Pressable
-          style={[styles.stat, styles.statLast]}
-          onPress={() => onShare(post.id)}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Partager"
-        >
-          <Feather name="send" size={14} color={colors.textSecondary} />
-        </Pressable>
+        {SHOW_SHARE && (
+          <>
+            <View style={styles.divider} />
+
+            <Pressable
+              style={[styles.stat, styles.statLast]}
+              onPress={() => onShare(post.id)}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Partager"
+            >
+              <Feather name="send" size={14} color={colors.textSecondary} />
+            </Pressable>
+          </>
+        )}
       </View>
 
       {body.length > 0 && <Text style={styles.body}>{body}</Text>}

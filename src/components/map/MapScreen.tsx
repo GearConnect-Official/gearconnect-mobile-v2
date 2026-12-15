@@ -2,15 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { useImage } from 'expo-image';
 import { AppleMaps, GoogleMaps } from 'expo-maps';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableWithoutFeedback,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '@/components/ui';
 import { colors } from '@/styles/colors';
@@ -45,6 +37,8 @@ const PIN_ANCHOR = { x: 0.5, y: 0.5 };
 /** iOS : mode sombre atténué, seuls les lieux utiles aux pilotes restent visibles. */
 const APPLE_PROPERTIES: AppleMaps.MapProperties = {
   isMyLocationEnabled: true,
+  // Sans ça, toucher un lieu de la carte le sélectionne au lieu de fermer l'événement.
+  selectionEnabled: false,
   // L'enum n'est pas exporté par expo-maps, d'où la valeur brute.
   emphasis: 'MUTED' as AppleMaps.MapProperties['emphasis'],
   elevation: AppleMaps.MapStyleElevation.FLAT,
@@ -186,6 +180,7 @@ export default function MapScreen({ onSelectionChange }: Props) {
               annotations={pins}
               circles={radiusCircles}
               onAnnotationClick={selectPin}
+              onMapClick={() => setSelectedMarkerId(null)}
             />
           ) : (
             <GoogleMaps.View
@@ -199,14 +194,8 @@ export default function MapScreen({ onSelectionChange }: Props) {
               circles={radiusCircles}
               contentPadding={{ top: topHeight, bottom: sheetHeight }}
               onMarkerClick={selectPin}
+              onMapClick={() => setSelectedMarkerId(null)}
             />
-          )}
-
-          {/* Toucher la carte en dehors du panneau ferme l'événement sélectionné. */}
-          {selectedMarkerId !== null && (
-            <TouchableWithoutFeedback onPress={() => setSelectedMarkerId(null)}>
-              <View style={StyleSheet.absoluteFill} />
-            </TouchableWithoutFeedback>
           )}
 
           <MapSearchBar

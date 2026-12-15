@@ -65,6 +65,4 @@ export const colors = {
   success: scale.green500,
   warning: scale.amber500,
   danger: scale.red400,
-  markerPost: scale.violet500,
-  markerEvent: scale.red500,
 } as const;

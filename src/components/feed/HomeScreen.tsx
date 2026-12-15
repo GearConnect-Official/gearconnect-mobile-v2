@@ -2,8 +2,9 @@ import { useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  FlatList,
+  Animated,
   type ListViewToken,
+  Platform,
   Pressable,
   RefreshControl,
   Text,
@@ -11,12 +12,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '@/styles/colors';
-import { styles } from '@/styles/home.styles';
+import { HEADER_HEIGHT, styles } from '@/styles/home.styles';
 import type { FeedPost } from '@/types/post.types';
-import { formatFeedTime } from '@/utils/dateUtils';
 import FeedHeader from './FeedHeader';
 import PostItem from './PostItem';
-import TimelineItem from './TimelineItem';
 import { usePosts } from './usePosts';
 
 const VIEWABILITY_CONFIG = { itemVisiblePercentThreshold: 70, minimumViewTime: 250 };
@@ -26,7 +25,7 @@ interface Props {
   initialPostId?: number;
 }
 
-/** Écran d'accueil : timeline des posts (scroll infini + pull-to-refresh). */
+/** Écran d'accueil : fil des posts (scroll infini + pull-to-refresh). */
 export default function HomeScreen({ initialPostId }: Props = {}) {
   const router = useRouter();
   const { posts, loading, refreshing, loadingMore, error, refresh, loadMore, toggleLike, share } =
@@ -40,6 +39,23 @@ export default function HomeScreen({ initialPostId }: Props = {}) {
   });
   const viewabilityConfig = useRef(VIEWABILITY_CONFIG);
 
+  // Header masquable : il suit le scroll vers le bas et réapparaît dès qu'on remonte.
+  // diffClamp ne garde que les variations récentes, bornées à la hauteur du header ;
+  // le premier interpolate ignore le rebond négatif (pull-to-refresh).
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const headerTranslateY = useRef(
+    Animated.diffClamp(
+      scrollY.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolateLeft: 'clamp' }),
+      0,
+      HEADER_HEIGHT,
+    ).interpolate({ inputRange: [0, HEADER_HEIGHT], outputRange: [0, -HEADER_HEIGHT] }),
+  ).current;
+  const onScroll = useRef(
+    Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+      useNativeDriver: Platform.OS !== 'web',
+    }),
+  ).current;
+
   const onComment = useCallback(
     (postId: number) => router.push(`/comments?id=${postId}`),
     [router],
@@ -47,7 +63,7 @@ export default function HomeScreen({ initialPostId }: Props = {}) {
 
   const renderItem = useCallback(
     ({ item }: { item: FeedPost }) => (
-      <TimelineItem time={formatFeedTime(item.createdAt)} marker="post">
+      <View style={styles.item}>
         <PostItem
           post={item}
           active={item.id === activeId}
@@ -55,51 +71,62 @@ export default function HomeScreen({ initialPostId }: Props = {}) {
           onComment={onComment}
           onShare={share}
         />
-      </TimelineItem>
+      </View>
     ),
     [activeId, toggleLike, onComment, share],
   );
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <FeedHeader />
+      <View style={styles.body}>
+        {loading ? (
+          <View style={[styles.center, styles.belowHeader]}>
+            <ActivityIndicator color={colors.accent} />
+          </View>
+        ) : error && posts.length === 0 ? (
+          <View style={[styles.center, styles.belowHeader]}>
+            <Text style={styles.message}>{error}</Text>
+            <Pressable style={styles.retry} onPress={refresh}>
+              <Text style={styles.retryText}>Réessayer</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <Animated.FlatList
+            data={posts}
+            keyExtractor={(item) => String(item.id)}
+            renderItem={renderItem}
+            contentContainerStyle={styles.list}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            onEndReached={loadMore}
+            onEndReachedThreshold={0.5}
+            viewabilityConfig={viewabilityConfig.current}
+            onViewableItemsChanged={onViewableItemsChanged.current}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={refresh}
+                tintColor={colors.accent}
+                progressViewOffset={HEADER_HEIGHT}
+              />
+            }
+            ListEmptyComponent={
+              <View style={styles.center}>
+                <Text style={styles.message}>Aucun post pour le moment.</Text>
+              </View>
+            }
+            ListFooterComponent={
+              loadingMore ? (
+                <ActivityIndicator style={styles.footer} color={colors.accent} />
+              ) : undefined
+            }
+          />
+        )}
 
-      {loading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.accent} />
-        </View>
-      ) : error && posts.length === 0 ? (
-        <View style={styles.center}>
-          <Text style={styles.message}>{error}</Text>
-          <Pressable style={styles.retry} onPress={refresh}>
-            <Text style={styles.retryText}>Réessayer</Text>
-          </Pressable>
-        </View>
-      ) : (
-        <FlatList
-          data={posts}
-          keyExtractor={(item) => String(item.id)}
-          renderItem={renderItem}
-          contentContainerStyle={styles.list}
-          onEndReached={loadMore}
-          onEndReachedThreshold={0.5}
-          viewabilityConfig={viewabilityConfig.current}
-          onViewableItemsChanged={onViewableItemsChanged.current}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} />
-          }
-          ListEmptyComponent={
-            <View style={styles.center}>
-              <Text style={styles.message}>Aucun post pour le moment.</Text>
-            </View>
-          }
-          ListFooterComponent={
-            loadingMore ? (
-              <ActivityIndicator style={styles.footer} color={colors.accent} />
-            ) : undefined
-          }
-        />
-      )}
+        <Animated.View style={[styles.header, { transform: [{ translateY: headerTranslateY }] }]}>
+          <FeedHeader />
+        </Animated.View>
+      </View>
     </SafeAreaView>
   );
 }

@@ -69,6 +69,13 @@ export const styles = StyleSheet.create({
   statValueActive: {
     color: colors.accent,
   },
+  time: {
+    fontSize: 11,
+    lineHeight: 14,
+    fontFamily: fonts.JetBrainsMono.monoRegular,
+    color: colors.textMuted,
+    paddingHorizontal: spacing.sm,
+  },
   divider: {
     width: 1,
     height: 12,

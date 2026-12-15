@@ -115,7 +115,7 @@ function CarouselImage({ uri, width }: ImageSlideProps) {
 /** Carrousel horizontal "page par page" pour images (expo-image) et vidéos (expo-video). */
 export default function MediaCarousel({ items, active = false }: Props) {
   const { width: windowWidth } = useWindowDimensions();
-  // Largeur réelle du conteneur : le carrousel peut être plus étroit que l'écran (ex. timeline du feed).
+  // Largeur réelle du conteneur : le carrousel peut être plus étroit que l'écran (ex. avec les marges du feed).
   const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
   const width = measuredWidth ?? windowWidth;
   const [index, setIndex] = useState(0);
