@@ -1,8 +1,14 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
-import { radius } from './radius';
 import { spacing } from './spacing';
 import { fonts } from './typography';
+
+/** Bouton publier : rectangle à coins droits, coin bas-droit coupé en biais. */
+export const publishShape = {
+  width: 44,
+  height: 32,
+  cut: 8,
+} as const;
 
 export const styles = StyleSheet.create({
   bar: {
@@ -36,14 +42,17 @@ export const styles = StyleSheet.create({
     opacity: 0.4,
   },
   publish: {
-    width: 48,
-    height: 32,
+    width: publishShape.width,
+    height: publishShape.height,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
-    backgroundColor: colors.accent,
+  },
+  publishShape: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
   },
   publishPressed: {
-    backgroundColor: colors.accentPressed,
+    opacity: 0.75,
   },
 });

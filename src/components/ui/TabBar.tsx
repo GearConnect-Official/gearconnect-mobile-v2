@@ -2,12 +2,16 @@ import { Feather } from '@expo/vector-icons';
 import { type Tabs, useRouter } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import Svg, { Polygon } from 'react-native-svg';
 import { colors } from '@/styles/colors';
 import { spacing } from '@/styles/spacing';
-import { styles } from '@/styles/tabBar.styles';
+import { publishShape, styles } from '@/styles/tabBar.styles';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 type IconName = ComponentProps<typeof Feather>['name'];
+
+const { width: PW, height: PH, cut: PC } = publishShape;
+const PUBLISH_POINTS = `0,0 ${PW},0 ${PW},${PH - PC} ${PW - PC},${PH} 0,${PH}`;
 
 type TabItem =
   | { kind: 'route'; route: string; label: string; icon: IconName }
@@ -48,7 +52,10 @@ export default function TabBar({ state, emitter, navigateToTab, insets }: TabBar
                 accessibilityLabel="Publier"
                 style={({ pressed }) => [styles.publish, pressed && styles.publishPressed]}
               >
-                <Feather name="plus" size={22} color={colors.onAccent} />
+                <Svg width={PW} height={PH} style={styles.publishShape}>
+                  <Polygon points={PUBLISH_POINTS} fill={colors.accentPressed} />
+                </Svg>
+                <Feather name="plus" size={18} color={colors.onAccent} />
               </Pressable>
             </View>
           );
