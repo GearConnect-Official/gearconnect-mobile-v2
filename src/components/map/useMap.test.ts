@@ -33,7 +33,7 @@ test('permission accordée', async () => {
       longitude: 7.4,
       date: '2026-07-15T10:00:00Z',
       organizerId: 'user1',
-      participantIds: [],
+      participantsCount: 0,
     },
   ]);
 
@@ -41,6 +41,7 @@ test('permission accordée', async () => {
   await act(async () => {});
 
   expect(result.current.cameraPosition.coordinates).toEqual({ latitude: 48.0, longitude: 2.0 });
+  expect(result.current.userLocation).toEqual({ latitude: 48.0, longitude: 2.0 });
   expect(result.current.isLoading).toBe(false);
   expect(result.current.markers).toEqual([
     {
@@ -48,6 +49,9 @@ test('permission accordée', async () => {
       latitude: 43.7,
       longitude: 7.4,
       title: 'Course Monaco',
+      location: expect.anything(),
+      date: '2026-07-15T10:00:00Z',
+      participantCount: 0,
       distanceKm: expect.any(Number),
     },
   ]);
@@ -64,6 +68,7 @@ test('permission refusé', async () => {
     latitude: 48.8566,
     longitude: 2.3522,
   });
+  expect(result.current.userLocation).toBe(null);
   expect(result.current.isLoading).toBe(false);
   expect(result.current.markers).toEqual([]);
 });
@@ -106,4 +111,18 @@ test('setSlectedMarkerId met à jour selectedMarkerId', async () => {
     result.current.setSelectedMarkerId(null);
   });
   expect(result.current.selectedMarkerId).toBe(null);
+});
+
+test("l'API refuse la requête : le chargement s'arrête quand même", async () => {
+  (requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted' });
+  (getCurrentPositionAsync as jest.Mock).mockResolvedValue({
+    coords: { latitude: 48.0, longitude: 2.0 },
+  });
+  (getEventsNearby as jest.Mock).mockRejectedValue(new Error('401'));
+
+  const { result } = await renderHook(() => useMap());
+  await act(async () => {});
+
+  expect(result.current.isLoading).toBe(false);
+  expect(result.current.markers).toEqual([]);
 });

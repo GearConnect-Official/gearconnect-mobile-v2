@@ -10,6 +10,9 @@ export type MapMarker = {
   latitude: number;
   longitude: number;
   title: string;
+  location: string;
+  date: string;
+  participantCount: number;
   distanceKm: number;
 };
 
@@ -34,6 +37,9 @@ function toMapMarkers(events: Event[], userLat: number, userLng: number): MapMar
       latitude: event.latitude,
       longitude: event.longitude,
       title: event.name,
+      location: event.location,
+      date: event.date,
+      participantCount: event.participantsCount,
       distanceKm: getDistanceKm(userLat, userLng, event.latitude, event.longitude),
     }));
 }
@@ -47,25 +53,29 @@ export function useMap() {
   const [isLoading, setIsLoading] = useState(true);
   const [markers, setMarkers] = useState<MapMarker[]>([]);
   const [selectedMarkerId, setSelectedMarkerId] = useState<string | null>(null);
+  const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(
+    null,
+  );
 
   // Chargé une seule fois au montage : `getToken` change de référence à chaque render.
   // biome-ignore lint/correctness/useExhaustiveDependencies: chargement unique au montage, getToken est volontairement exclu.
   useEffect(() => {
     async function locateUser() {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        setIsLoading(false);
-        return;
-      }
-      const location = await Location.getCurrentPositionAsync({});
-      setCameraPosition({
-        coordinates: {
+      try {
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== 'granted') return;
+        const location = await Location.getCurrentPositionAsync({});
+        setUserLocation({
           latitude: location.coords.latitude,
           longitude: location.coords.longitude,
-        },
-        zoom: 14,
-      });
-      try {
+        });
+        setCameraPosition({
+          coordinates: {
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+          },
+          zoom: 14,
+        });
         const token = await getToken();
         const events = await getEventsNearby(
           location.coords.latitude,
@@ -86,5 +96,12 @@ export function useMap() {
     locateUser();
   }, []);
 
-  return { cameraPosition, isLoading, markers, selectedMarkerId, setSelectedMarkerId };
+  return {
+    cameraPosition,
+    isLoading,
+    markers,
+    selectedMarkerId,
+    setSelectedMarkerId,
+    userLocation,
+  };
 }
