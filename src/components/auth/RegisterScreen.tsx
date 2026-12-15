@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
-import { Image, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
-import { Button, CarbonBackground, Input, Text } from '@/components/ui';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { Brand, Button, CarbonBackground, Input, Text } from '@/components/ui';
 import { authStyles } from '@/styles/auth.styles';
 import { useRegisterForm } from './useRegisterForm';
 
@@ -69,19 +69,7 @@ export default function RegisterScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={authStyles.card}>
-          <View style={authStyles.brandRow}>
-            <Image
-              source={require('../../../assets/images/Logo GearConnect.png')}
-              style={authStyles.brandLogo}
-              resizeMode="contain"
-            />
-            <Text variant="title">
-              Gear
-              <Text variant="title" color="accent">
-                Connect
-              </Text>
-            </Text>
-          </View>
+          <Brand size="large" style={authStyles.brand} />
           <View style={authStyles.heading}>
             <Text style={authStyles.title}>Inscription</Text>
             <Text color="textSecondary">Rejoins la communauté du sport auto.</Text>

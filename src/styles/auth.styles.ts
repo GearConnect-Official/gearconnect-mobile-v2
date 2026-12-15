@@ -58,15 +58,8 @@ export const authStyles = StyleSheet.create({
     ...textStyles.body,
     color: colors.textSecondary,
   },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
+  brand: {
     marginBottom: spacing.lg,
-  },
-  brandLogo: {
-    width: 40,
-    height: 40,
   },
   heading: {
     gap: spacing.xs,

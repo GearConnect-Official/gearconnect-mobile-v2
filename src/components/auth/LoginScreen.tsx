@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
-import { Image, KeyboardAvoidingView, Platform, View } from 'react-native';
-import { Button, CarbonBackground, Input, ShiftLights, Text } from '@/components/ui';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { Brand, Button, CarbonBackground, Input, ShiftLights, Text } from '@/components/ui';
 import { authStyles } from '@/styles/auth.styles';
 import { useLoginForm } from './useLoginForm';
 
@@ -23,19 +23,7 @@ export default function LoginScreen() {
     >
       <CarbonBackground />
       <View style={authStyles.card}>
-        <View style={authStyles.brandRow}>
-          <Image
-            source={require('../../../assets/images/Logo GearConnect.png')}
-            style={authStyles.brandLogo}
-            resizeMode="contain"
-          />
-          <Text variant="title">
-            Gear
-            <Text variant="title" color="accent">
-              Connect
-            </Text>
-          </Text>
-        </View>
+        <Brand size="large" style={authStyles.brand} />
         <ShiftLights level={formProgress(email, password)} />
         <View style={authStyles.heading}>
           <Text style={authStyles.title}>Connexion</Text>
