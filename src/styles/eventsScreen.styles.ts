@@ -1,15 +1,15 @@
 import { StyleSheet } from 'react-native';
-import { palette } from './colors';
+import { colors, palette } from './colors';
 import { spacing } from './spacing';
 import { typography } from './typography';
 
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: palette.gray100,
-    paddingTop: spacing.header,
+    backgroundColor: colors.background,
   },
   toggle: {
+    marginTop: spacing.header,
     flexDirection: 'row',
     backgroundColor: palette.gray200,
     margin: spacing.md,
