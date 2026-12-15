@@ -1,5 +1,4 @@
 export { CommentItem, CommentsScreen, useComments } from './comments';
-export { default as FeedEventCard } from './FeedEventCard';
 export { default as FeedHeader } from './FeedHeader';
 export { default as HomeScreen } from './HomeScreen';
 export { LikeButton, nextLikeState } from './likes';

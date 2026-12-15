@@ -1,5 +1,5 @@
 import { Feather } from '@expo/vector-icons';
-import { type ImageRef, useImage } from 'expo-image';
+import { useImage } from 'expo-image';
 import { AppleMaps, GoogleMaps } from 'expo-maps';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -7,19 +7,20 @@ import {
   Platform,
   Pressable,
   StyleSheet,
+  Text,
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppHeader } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { googleMapStyle } from '@/styles/googleMapStyle';
 import { SHEET_COLLAPSED, styles } from '@/styles/map.styles';
 import { spacing } from '@/styles/spacing';
 import MapBottomSheet from './MapBottomSheet';
-import MapHeader from './MapHeader';
 import MapSearchBar from './MapSearchBar';
 import { filterMarkers, NEARBY_RADIUS_KM, type QuickFilter } from './mapFilters';
-import { type MapMarker, useMap } from './useMap';
+import { useMap } from './useMap';
 
 interface Props {
   onSelectionChange?: (isSelected: boolean) => void;
@@ -36,27 +37,51 @@ const RECENTER_ZOOM = 14;
 const RADIUS_FILL = 'rgba(225, 6, 0, 0.08)';
 const RADIUS_LINE = 'rgba(225, 6, 0, 0.45)';
 
-/** Fond Apple atténué : l'enum n'est pas exporté par expo-maps, d'où la valeur brute. */
-const APPLE_MUTED_EMPHASIS = 'MUTED' as NonNullable<AppleMaps.MapProperties['emphasis']>;
+/** Le pin est centré sur l'événement (l'icône est un carré, pas une goutte). */
+const PIN_ANCHOR = { x: 0.5, y: 0.5 };
 
-/** Lieux Apple Maps utiles aux pilotes ; tous les autres sont masqués. */
-const APPLE_POINTS_OF_INTEREST = [
-  AppleMaps.PointOfInterestCategory.GO_KART,
-  AppleMaps.PointOfInterestCategory.PARKING,
-  AppleMaps.PointOfInterestCategory.GAS_STATION,
-  AppleMaps.PointOfInterestCategory.EV_CHARGER,
-];
+// Réglages fixes des cartes, déclarés une seule fois pour ne pas les renvoyer au natif à chaque rendu.
 
-/** Icône du marqueur : biseau rouge, plus grand et cerclé quand il est sélectionné. */
-function markerIcon(
-  marker: MapMarker,
-  selectedId: string | null,
-  icons: { normal: ImageRef | null; selected: ImageRef | null },
-) {
-  return (marker.id === selectedId ? icons.selected : icons.normal) ?? undefined;
+/** iOS : mode sombre atténué, seuls les lieux utiles aux pilotes restent visibles. */
+const APPLE_PROPERTIES: AppleMaps.MapProperties = {
+  isMyLocationEnabled: true,
+  // L'enum n'est pas exporté par expo-maps, d'où la valeur brute.
+  emphasis: 'MUTED' as AppleMaps.MapProperties['emphasis'],
+  elevation: AppleMaps.MapStyleElevation.FLAT,
+  pointsOfInterest: {
+    including: [
+      AppleMaps.PointOfInterestCategory.GO_KART,
+      AppleMaps.PointOfInterestCategory.PARKING,
+      AppleMaps.PointOfInterestCategory.GAS_STATION,
+      AppleMaps.PointOfInterestCategory.EV_CHARGER,
+    ],
+  },
+};
+const APPLE_UI_SETTINGS: AppleMaps.MapUISettings = {
+  compassEnabled: false,
+  myLocationButtonEnabled: false,
+  scaleBarEnabled: false,
+  togglePitchEnabled: false,
+};
+
+/** Android : style carbone, boutons natifs masqués (on a les nôtres). */
+const GOOGLE_PROPERTIES: GoogleMaps.MapProperties = {
+  isMyLocationEnabled: true,
+  mapStyleOptions: { json: googleMapStyle },
+};
+const GOOGLE_UI_SETTINGS: GoogleMaps.MapUISettings = {
+  compassEnabled: false,
+  mapToolbarEnabled: false,
+  myLocationButtonEnabled: false,
+  zoomControlsEnabled: false,
+  indoorLevelPickerEnabled: false,
+};
+
+function eventCountLabel(count: number): string {
+  return `${count} ${count > 1 ? 'ÉVÉNEMENTS' : 'ÉVÉNEMENT'}`;
 }
 
-/** Carte interactive affichant les événements proches sous forme de markers. */
+/** Carte interactive des événements proches : recherche, filtres, pins et panneau du bas. */
 export default function MapScreen({ onSelectionChange }: Props) {
   const {
     cameraPosition,
@@ -71,15 +96,47 @@ export default function MapScreen({ onSelectionChange }: Props) {
   const [showFilters, setShowFilters] = useState(true);
   const appleMapRef = useRef<AppleMaps.MapView>(null);
   const googleMapRef = useRef<GoogleMaps.MapView>(null);
+  const pinIcon = useImage(require('../../../assets/images/map/marker.png'));
+  const selectedPinIcon = useImage(require('../../../assets/images/map/marker-selected.png'));
 
   const visibleMarkers = useMemo(
     () => filterMarkers(markers, query, filter),
     [markers, query, filter],
   );
-  const icons = {
-    normal: useImage(require('../../../assets/images/map/marker.png')),
-    selected: useImage(require('../../../assets/images/map/marker-selected.png')),
-  };
+
+  // Même liste pour les deux plateformes : Apple ignore simplement zIndex.
+  const pins = useMemo(
+    () =>
+      visibleMarkers.map((marker) => {
+        const selected = marker.id === selectedMarkerId;
+        return {
+          id: marker.id,
+          coordinates: { latitude: marker.latitude, longitude: marker.longitude },
+          title: marker.title,
+          icon: (selected ? selectedPinIcon : pinIcon) ?? undefined,
+          anchor: PIN_ANCHOR,
+          zIndex: selected ? 1 : 0,
+        };
+      }),
+    [visibleMarkers, selectedMarkerId, pinIcon, selectedPinIcon],
+  );
+
+  const radiusCircles = useMemo(
+    () =>
+      filter === 'nearby' && userLocation
+        ? [
+            {
+              id: 'radius',
+              center: userLocation,
+              radius: NEARBY_RADIUS_KM * 1000,
+              color: RADIUS_FILL,
+              lineColor: RADIUS_LINE,
+              lineWidth: 1,
+            },
+          ]
+        : [],
+    [filter, userLocation],
+  );
 
   useEffect(() => {
     onSelectionChange?.(selectedMarkerId !== null);
@@ -94,19 +151,10 @@ export default function MapScreen({ onSelectionChange }: Props) {
 
   const sheetHeight = selectedMarkerId !== null ? SHEET_COLLAPSED : 0;
   const topHeight = SEARCH_HEIGHT + (showFilters ? FILTERS_HEIGHT : 0);
-  const radiusCircles =
-    filter === 'nearby' && userLocation
-      ? [
-          {
-            id: 'radius',
-            center: userLocation,
-            radius: NEARBY_RADIUS_KM * 1000,
-            color: RADIUS_FILL,
-            lineColor: RADIUS_LINE,
-            lineWidth: 1,
-          },
-        ]
-      : [];
+
+  const selectPin = (pin: { id?: string }) => {
+    if (pin.id) setSelectedMarkerId(pin.id);
+  };
 
   const recenter = () => {
     if (!userLocation) return;
@@ -117,7 +165,9 @@ export default function MapScreen({ onSelectionChange }: Props) {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <MapHeader eventCount={visibleMarkers.length} />
+      <AppHeader>
+        <Text style={styles.headerCount}>{eventCountLabel(visibleMarkers.length)}</Text>
+      </AppHeader>
 
       {isLoading ? (
         <View style={styles.center}>
@@ -131,31 +181,11 @@ export default function MapScreen({ onSelectionChange }: Props) {
               style={styles.map}
               cameraPosition={cameraPosition}
               colorScheme={AppleMaps.MapColorScheme.DARK}
+              properties={APPLE_PROPERTIES}
+              uiSettings={APPLE_UI_SETTINGS}
+              annotations={pins}
               circles={radiusCircles}
-              annotations={visibleMarkers.map((marker) => ({
-                id: marker.id,
-                coordinates: { latitude: marker.latitude, longitude: marker.longitude },
-                title: marker.title,
-                icon: markerIcon(marker, selectedMarkerId, icons),
-              }))}
-              properties={{
-                isMyLocationEnabled: true,
-                emphasis: APPLE_MUTED_EMPHASIS,
-                elevation: AppleMaps.MapStyleElevation.FLAT,
-                pointsOfInterest: { including: APPLE_POINTS_OF_INTEREST },
-              }}
-              uiSettings={{
-                compassEnabled: false,
-                myLocationButtonEnabled: false,
-                scaleBarEnabled: false,
-                togglePitchEnabled: false,
-              }}
-              onAnnotationClick={(annotation) => {
-                if (annotation.id) setSelectedMarkerId(annotation.id);
-              }}
-              onMarkerClick={(marker) => {
-                if (marker.id) setSelectedMarkerId(marker.id);
-              }}
+              onAnnotationClick={selectPin}
             />
           ) : (
             <GoogleMaps.View
@@ -163,33 +193,16 @@ export default function MapScreen({ onSelectionChange }: Props) {
               style={styles.map}
               cameraPosition={cameraPosition}
               colorScheme={GoogleMaps.MapColorScheme.DARK}
+              properties={GOOGLE_PROPERTIES}
+              uiSettings={GOOGLE_UI_SETTINGS}
+              markers={pins}
               circles={radiusCircles}
-              markers={visibleMarkers.map((marker) => ({
-                id: marker.id,
-                coordinates: { latitude: marker.latitude, longitude: marker.longitude },
-                title: marker.title,
-                icon: markerIcon(marker, selectedMarkerId, icons),
-                anchor: { x: 0.5, y: 0.5 },
-                zIndex: marker.id === selectedMarkerId ? 1 : 0,
-              }))}
-              properties={{
-                isMyLocationEnabled: true,
-                mapStyleOptions: { json: googleMapStyle },
-              }}
-              uiSettings={{
-                compassEnabled: false,
-                mapToolbarEnabled: false,
-                myLocationButtonEnabled: false,
-                zoomControlsEnabled: false,
-                indoorLevelPickerEnabled: false,
-              }}
               contentPadding={{ top: topHeight, bottom: sheetHeight }}
-              onMarkerClick={(marker) => {
-                if (marker.id) setSelectedMarkerId(marker.id);
-              }}
+              onMarkerClick={selectPin}
             />
           )}
 
+          {/* Toucher la carte en dehors du panneau ferme l'événement sélectionné. */}
           {selectedMarkerId !== null && (
             <TouchableWithoutFeedback onPress={() => setSelectedMarkerId(null)}>
               <View style={StyleSheet.absoluteFill} />
@@ -221,11 +234,7 @@ export default function MapScreen({ onSelectionChange }: Props) {
             <Feather name="crosshair" size={18} color={colors.accent} />
           </Pressable>
 
-          <MapBottomSheet
-            markers={visibleMarkers}
-            selectedMarkerId={selectedMarkerId}
-            onClose={() => setSelectedMarkerId(null)}
-          />
+          <MapBottomSheet markers={visibleMarkers} selectedMarkerId={selectedMarkerId} />
         </View>
       )}
     </SafeAreaView>

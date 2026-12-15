@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -9,10 +9,10 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
+import { DateBlock, EventCard } from '@/components/ui';
 import { colors } from '@/styles/colors';
-import { styles as cardStyles } from '@/styles/feedEventCard.styles';
 import { SHEET_COLLAPSED, styles } from '@/styles/map.styles';
-import { formatEventDay, formatEventTime } from '@/utils/dateUtils';
+import { formatEventTime } from '@/utils/dateUtils';
 import { formatDistanceKm } from '@/utils/distanceUtils';
 import { type MarkerSort, sortMarkers } from './mapFilters';
 import type { MapMarker } from './useMap';
@@ -28,53 +28,14 @@ const EXPANDED_RATIO = 0.6;
 interface Props {
   markers: MapMarker[];
   selectedMarkerId: string | null;
-  onClose: () => void;
 }
 
 function openEvent(id: string) {
   router.push(`/eventDetail?id=${id}`);
 }
 
-/** Bloc date d'un événement : jour de la semaine, jour du mois, mois. */
-function DateBlock({ iso }: { iso: string }) {
-  const { weekday, day, month } = formatEventDay(iso);
-  return (
-    <View style={cardStyles.dateBlock}>
-      <Text style={cardStyles.weekday}>{weekday}</Text>
-      <Text style={cardStyles.day}>{day}</Text>
-      <Text style={cardStyles.month}>{month}</Text>
-    </View>
-  );
-}
-
-/** Carte de l'événement sélectionné, dans le style de la carte événement du feed. */
-function EventCard({ marker }: { marker: MapMarker }) {
-  return (
-    <View style={[cardStyles.card, styles.cardOnSheet]}>
-      <View style={cardStyles.body}>
-        <DateBlock iso={marker.date} />
-        <View style={cardStyles.info}>
-          <Text style={cardStyles.title} numberOfLines={2}>
-            {marker.title}
-          </Text>
-          <Text style={cardStyles.meta} numberOfLines={1}>
-            {marker.location} · {formatEventTime(marker.date)}
-          </Text>
-          <Text style={cardStyles.meta}>
-            {marker.participantCount} participant{marker.participantCount > 1 ? 's' : ''}
-          </Text>
-        </View>
-      </View>
-      <Pressable
-        onPress={() => openEvent(marker.id)}
-        accessibilityRole="button"
-        style={({ pressed }) => [cardStyles.cta, pressed && cardStyles.ctaPressed]}
-      >
-        <Text style={cardStyles.ctaText}>Voir l'événement</Text>
-        <Feather name="arrow-right" size={14} color={colors.onAccent} />
-      </Pressable>
-    </View>
-  );
+function participantsLabel(count: number): string {
+  return `${count} participant${count > 1 ? 's' : ''}`;
 }
 
 /** Ligne de la liste « À proximité ». */
@@ -85,7 +46,7 @@ function EventRow({ marker, selected }: { marker: MapMarker; selected: boolean }
       onPress={() => openEvent(marker.id)}
       accessibilityRole="button"
     >
-      <DateBlock iso={marker.date} />
+      <DateBlock date={marker.date} />
       <View style={styles.rowInfo}>
         <Text style={styles.rowTitle} numberOfLines={1}>
           {marker.title}
@@ -109,29 +70,17 @@ export default function MapBottomSheet({ markers, selectedMarkerId }: Props) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [sort, setSort] = useState<MarkerSort>('distance');
 
-  useEffect(() => {
-    sheetHeight.value = withSpring(SHEET_COLLAPSED);
-    setIsExpanded(false);
-  }, [sheetHeight]);
-
-  const expand = () => {
-    sheetHeight.value = withSpring(expandedHeight);
-    setIsExpanded(true);
-  };
-  const collapse = () => {
-    sheetHeight.value = withSpring(SHEET_COLLAPSED);
-    setIsExpanded(false);
+  /** Déplie ou replie le panneau avec une animation. */
+  const setExpanded = (expanded: boolean) => {
+    sheetHeight.value = withSpring(expanded ? expandedHeight : SHEET_COLLAPSED);
+    setIsExpanded(expanded);
   };
 
+  // Un glissement franc vers le haut déplie, vers le bas replie.
   const panGesture = Gesture.Pan().onEnd((e) => {
     'worklet';
-    if (e.velocityY < -200 || e.translationY < -40) {
-      sheetHeight.value = withSpring(expandedHeight);
-      runOnJS(setIsExpanded)(true);
-    } else if (e.velocityY > 200 || e.translationY > 40) {
-      sheetHeight.value = withSpring(SHEET_COLLAPSED);
-      runOnJS(setIsExpanded)(false);
-    }
+    if (e.velocityY < -200 || e.translationY < -40) runOnJS(setExpanded)(true);
+    else if (e.velocityY > 200 || e.translationY > 40) runOnJS(setExpanded)(false);
   });
   const animatedStyle = useAnimatedStyle(() => ({ height: sheetHeight.value }));
 
@@ -192,16 +141,31 @@ export default function MapBottomSheet({ markers, selectedMarkerId }: Props) {
               <EventRow key={m.id} marker={m} selected={m.id === selectedMarker.id} />
             ))}
           </ScrollView>
-          <Pressable style={styles.link} onPress={collapse} accessibilityRole="button">
+          <Pressable
+            style={styles.link}
+            onPress={() => setExpanded(false)}
+            accessibilityRole="button"
+          >
             <Feather name="chevron-down" size={14} color={colors.textSecondary} />
             <Text style={styles.linkText}>Revenir à la carte</Text>
           </Pressable>
         </>
       ) : (
         <>
-          <EventCard marker={selectedMarker} />
+          <EventCard
+            title={selectedMarker.title}
+            location={selectedMarker.location}
+            date={selectedMarker.date}
+            details={participantsLabel(selectedMarker.participantCount)}
+            onOpen={() => openEvent(selectedMarker.id)}
+            style={styles.cardOnSheet}
+          />
           {othersCount > 0 && (
-            <Pressable style={styles.link} onPress={expand} accessibilityRole="button">
+            <Pressable
+              style={styles.link}
+              onPress={() => setExpanded(true)}
+              accessibilityRole="button"
+            >
               <Feather name="chevron-up" size={14} color={colors.textSecondary} />
               <Text style={styles.linkText}>
                 {othersCount} {othersCount > 1 ? 'autres' : 'autre'} à proximité
