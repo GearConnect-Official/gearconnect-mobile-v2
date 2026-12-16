@@ -1,6 +1,7 @@
 import { useAuth, useSignUp } from '@clerk/expo';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { ENV } from '@/config/env';
 import {
   isValidEmail,
   isValidPassword,
@@ -64,7 +65,7 @@ export function useRegisterForm() {
       const token = await getToken();
 
       try {
-        const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/auth/signup`, {
+        const response = await fetch(`${ENV.apiUrl}/auth/signup`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
