@@ -1,5 +1,5 @@
 import type { FeedComment } from '@/types/comment.types';
-import { buildCommentRows } from './commentRows';
+import { buildCommentRows, toggleRepliesLabel } from './commentRows';
 
 function comment(id: number, replies: FeedComment[] = []): FeedComment {
   return {
@@ -40,4 +40,11 @@ test('marque les réponses avec isReply', () => {
   const rows = buildCommentRows([comment(1, [comment(2)])], new Set());
 
   expect(rows.map((r) => (r.type === 'comment' ? r.isReply : null))).toEqual([false, true]);
+});
+
+test('accorde le libellé du bouton au nombre de réponses masquées', () => {
+  expect(toggleRepliesLabel(1, false)).toBe("Voir l'autre réponse");
+  expect(toggleRepliesLabel(3, false)).toBe('Voir les 3 autres réponses');
+  expect(toggleRepliesLabel(1, true)).toBe('Masquer la réponse');
+  expect(toggleRepliesLabel(3, true)).toBe('Masquer les réponses');
 });

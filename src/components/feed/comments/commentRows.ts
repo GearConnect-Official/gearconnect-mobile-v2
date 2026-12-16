@@ -8,6 +8,12 @@ export type CommentRow =
   | { type: 'comment'; key: string; comment: FeedComment; isReply: boolean }
   | { type: 'toggle'; key: string; rootId: number; hiddenCount: number; expanded: boolean };
 
+/** Libellé du bouton de repli : « Voir l'autre réponse », « Voir les N autres réponses » ou « Masquer… ». */
+export function toggleRepliesLabel(hiddenCount: number, expanded: boolean): string {
+  if (expanded) return hiddenCount > 1 ? 'Masquer les réponses' : 'Masquer la réponse';
+  return hiddenCount > 1 ? `Voir les ${hiddenCount} autres réponses` : "Voir l'autre réponse";
+}
+
 /**
  * Met le fil à plat pour la FlatList : chaque commentaire racine suivi de ses réponses, repliées au-delà
  * de REPLY_PREVIEW_COUNT sauf si la racine est dans `expandedRootIds`.

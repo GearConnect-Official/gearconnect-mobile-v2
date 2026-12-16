@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { palette } from '@/styles/colors';
 import { styles } from '@/styles/commentsScreen.styles';
 import CommentItem from './CommentItem';
-import type { CommentRow } from './commentRows';
+import { type CommentRow, toggleRepliesLabel } from './commentRows';
 import { useComments } from './useComments';
 
 /** Écran des commentaires d'un post : le fil + le champ de saisie (commentaire ou réponse). */
@@ -103,9 +103,7 @@ export default function CommentsScreen() {
                     hitSlop={8}
                   >
                     <Text style={styles.toggleRepliesText}>
-                      {row.expanded
-                        ? 'Masquer les réponses'
-                        : `Voir les ${row.hiddenCount} autres réponses`}
+                      {toggleRepliesLabel(row.hiddenCount, row.expanded)}
                     </Text>
                   </Pressable>
                 );
