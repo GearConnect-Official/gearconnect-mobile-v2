@@ -81,6 +81,14 @@ export const styles = StyleSheet.create({
     fontSize: typography.body.fontSize,
     color: palette.gray500,
   },
+  stats: {
+    fontSize: typography.body.fontSize,
+    color: palette.gray500,
+  },
+  statValue: {
+    fontWeight: typography.label.fontWeight,
+    color: palette.black,
+  },
   description: {
     marginTop: spacing.md,
     fontSize: typography.body.fontSize,

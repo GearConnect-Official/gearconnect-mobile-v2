@@ -10,10 +10,16 @@ import { withCloudinaryAuto } from '@/utils/mediaUtils';
 interface Props {
   profile: UserProfile;
   action?: ReactNode;
+  /** Nombre d'abonnés à afficher à la place de `profile.followersCount` (à jour juste après un abonnement). */
+  followersCount?: number;
 }
 
-/** En-tête du profil : photo, pseudo, nom, description et l'action fournie par l'écran (modifier, s'abonner…). */
-export default function ProfileHeader({ profile, action }: Props) {
+/**
+ * En-tête du profil : photo, pseudo, nom, compteurs d'abonnés / abonnements, description
+ * et l'action fournie par l'écran (modifier, s'abonner…).
+ */
+export default function ProfileHeader({ profile, action, followersCount }: Props) {
+  const followers = followersCount ?? profile.followersCount;
   return (
     <View style={styles.header}>
       <View style={styles.identity}>
@@ -36,6 +42,10 @@ export default function ProfileHeader({ profile, action }: Props) {
             )}
           </View>
           {profile.name.length > 0 && <Text style={styles.name}>{profile.name}</Text>}
+          <Text style={styles.stats}>
+            <Text style={styles.statValue}>{followers}</Text> abonnés ·{' '}
+            <Text style={styles.statValue}>{profile.followingCount}</Text> abonnements
+          </Text>
         </View>
       </View>
 
