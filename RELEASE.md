@@ -46,12 +46,15 @@ Le repo est **public** : aucun secret ni identifiant de store dans le code.
 
 ### Android
 
-1. Play Console : créer l'app **GearConnect** (package `fr.gearconnect.app`).
-2. Premier build : `eas build -p android --profile production`. EAS génère la clé de signature.
-3. **Premier envoi à la main** (Google l'impose) : télécharger le `.aab` depuis expo.dev et
-   l'importer dans Play Console > Tests > **Test interne** > Créer une release.
-4. Test interne > Testeurs : créer la liste d'e-mails, puis partager le lien d'inscription.
-5. Envoi automatique : créer un compte de service Google Cloud avec accès à l'app dans la Play
+1. Play Console : l'app **GearConnect** (package `com.gearconnect.app`) existe déjà. C'est la
+   fiche de l'ancienne appli v1, que la v2 reprend.
+   - La v2 doit être signée avec la même clé d'import que la v1. Cette clé a été copiée dans les
+     credentials EAS du projet (`eas credentials -p android` pour la voir).
+   - Les numéros de version de la v2 démarrent à 100, car la v1 est montée jusqu'à 12.
+2. Google exige que le premier envoi d'une app se fasse à la main. C'est déjà fait (envois de la
+   v1), donc `eas submit` peut envoyer directement.
+3. Test interne > Testeurs : créer la liste d'e-mails, puis partager le lien d'inscription.
+4. Envoi automatique : créer un compte de service Google Cloud avec accès à l'app dans la Play
    Console (Utilisateurs et autorisations), puis l'ajouter avec
    `eas credentials -p android` > Google Service Account.
 
@@ -68,5 +71,5 @@ Le repo est **public** : aucun secret ni identifiant de store dans le code.
 ## En local après ce changement
 
 Le package Android / bundle iOS est passé de `com.anonymous.gearconnectmobilev2` à
-`fr.gearconnect.app` : régénérer les dossiers natifs avec `bunx expo prebuild --clean` (l'ancienne
+`com.gearconnect.app` : régénérer les dossiers natifs avec `bunx expo prebuild --clean` (l'ancienne
 app de dev installée sur l'émulateur ou le téléphone reste à part et peut être désinstallée).

@@ -11,14 +11,14 @@
     "ios": {
       "supportsTablet": true,
       "deploymentTarget": "17.0",
-      "bundleIdentifier": "fr.gearconnect.app",
+      "bundleIdentifier": "com.gearconnect.app",
       "associatedDomains": ["applinks:gearconnect.app"],
       "config": {
         "usesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "fr.gearconnect.app",
+      "package": "com.gearconnect.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
