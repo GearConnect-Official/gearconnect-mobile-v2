@@ -2,6 +2,7 @@
   "expo": {
     "name": "GearConnect",
     "slug": "gearconnect-mobile-v2",
+    "owner": "gearconnect",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -99,6 +100,11 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "0f1f296b-b268-474b-b9ae-8ff58694fe17"
+      }
     }
   }
 }
