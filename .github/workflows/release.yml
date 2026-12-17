@@ -85,6 +85,9 @@ jobs:
           echo "platform=$platform" >> "$GITHUB_OUTPUT"
 
       - name: Build et envoi aux testeurs
+        env:
+          # Le projet n'utilise pas expo-dev-client : avertissement sans objet pour un build de store.
+          EAS_BUILD_NO_EXPO_GO_WARNING: 'true'
         run: >-
           eas build
           --platform ${{ steps.platform.outputs.platform }}
