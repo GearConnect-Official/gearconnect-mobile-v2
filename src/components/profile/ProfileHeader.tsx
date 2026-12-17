@@ -1,47 +1,51 @@
-import { FontAwesome } from '@expo/vector-icons';
-import { Image } from 'expo-image';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
-import { palette } from '@/styles/colors';
+import { View } from 'react-native';
+import { Text } from '@/components/ui';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/profile.styles';
 import type { UserProfile } from '@/types/user.types';
-import { withCloudinaryAuto } from '@/utils/mediaUtils';
+import ProfileAvatar from './ProfileAvatar';
+import StatsBar from './StatsBar';
 
 interface Props {
   profile: UserProfile;
+  /** Vrai sur son propre profil : liseré rouge autour de l'avatar. */
+  isOwnProfile?: boolean;
   action?: ReactNode;
 }
 
-/** En-tête du profil : photo, pseudo, nom, description et l'action fournie par l'écran (modifier, s'abonner…). */
-export default function ProfileHeader({ profile, action }: Props) {
+/** En-tête du profil : avatar, pseudo, nom, description, compteurs et l'action fournie par l'écran (modifier, s'abonner…). */
+export default function ProfileHeader({ profile, isOwnProfile = false, action }: Props) {
   return (
     <View style={styles.header}>
       <View style={styles.identity}>
-        {profile.profilePicture ? (
-          <Image
-            source={withCloudinaryAuto(profile.profilePicture)}
-            style={styles.avatar}
-            contentFit="cover"
-          />
-        ) : (
-          <View style={[styles.avatar, styles.avatarFallback]}>
-            <FontAwesome name="user" size={32} color={palette.white} />
-          </View>
-        )}
+        <ProfileAvatar
+          picture={profile.profilePicture}
+          username={profile.username}
+          highlighted={isOwnProfile}
+        />
         <View style={styles.identityText}>
           <View style={styles.usernameRow}>
-            <Text style={styles.username}>{profile.username}</Text>
+            <Text variant="title" numberOfLines={1} style={styles.username}>
+              {profile.username}
+            </Text>
             {profile.isVerify && (
-              <FontAwesome name="check-circle" size={16} color={palette.primary} />
+              <MaterialCommunityIcons
+                name="check-decagram"
+                size={18}
+                color={colors.accent}
+                accessibilityLabel="Compte vérifié"
+              />
             )}
           </View>
-          {profile.name.length > 0 && <Text style={styles.name}>{profile.name}</Text>}
+          {profile.name.length > 0 && <Text color="textSecondary">{profile.name}</Text>}
         </View>
       </View>
 
-      {profile.description && profile.description.length > 0 && (
-        <Text style={styles.description}>{profile.description}</Text>
-      )}
+      {profile.description && profile.description.length > 0 && <Text>{profile.description}</Text>}
+
+      <StatsBar stats={profile.stats} />
 
       {action}
     </View>

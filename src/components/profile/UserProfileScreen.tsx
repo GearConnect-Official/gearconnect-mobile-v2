@@ -1,11 +1,14 @@
-import { FontAwesome } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { palette } from '@/styles/colors';
+import { Button, Text } from '@/components/ui';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/profile.styles';
 import ProfileGrid from './ProfileGrid';
 import ProfileHeader from './ProfileHeader';
+import ProfileTabs from './ProfileTabs';
 import { useProfile } from './useProfile';
 
 /**
@@ -20,7 +23,7 @@ export default function UserProfileScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.center}>
-          <Text style={styles.message}>Profil introuvable.</Text>
+          <Text color="textSecondary">Profil introuvable.</Text>
         </View>
       </SafeAreaView>
     );
@@ -29,7 +32,7 @@ export default function UserProfileScreen() {
 }
 
 /**
- * Contenu du profil `profileId` (id déjà validé) : en-tête, onglets publications / likés et grille.
+ * Contenu du profil `profileId` (id déjà validé) : en-tête, onglet publications et grille.
  * Séparé de UserProfileScreen pour que useProfile ne soit jamais appelé avec un id invalide.
  */
 function UserProfileContent({ profileId }: { profileId: number }) {
@@ -37,8 +40,6 @@ function UserProfileContent({ profileId }: { profileId: number }) {
     profile,
     loading,
     error,
-    tab,
-    selectTab,
     posts,
     listLoading,
     refreshing,
@@ -48,6 +49,9 @@ function UserProfileContent({ profileId }: { profileId: number }) {
     isOwnProfile,
   } = useProfile(profileId);
   const router = useRouter();
+  // TODO SCRUM-9 : remplacer par useFollow (POST /users/follow et /users/unfollow).
+  // Pour l'instant le bouton ne fait que basculer l'affichage, rien n'est envoyé à l'API.
+  const [following, setFollowing] = useState(false);
 
   // Mon propre profil -> onglet Profil (avec « Modifier »). Redirect remplace l'écran : pas de boucle au retour.
   if (isOwnProfile) return <Redirect href="/profile" />;
@@ -56,7 +60,7 @@ function UserProfileContent({ profileId }: { profileId: number }) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.center}>
-          <ActivityIndicator color={palette.primary} />
+          <ActivityIndicator color={colors.accent} />
         </View>
       </SafeAreaView>
     );
@@ -66,9 +70,11 @@ function UserProfileContent({ profileId }: { profileId: number }) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.center}>
-          <Text style={styles.message}>{error ?? 'Profil indisponible.'}</Text>
+          <Text color="textSecondary">{error ?? 'Profil indisponible.'}</Text>
           <Pressable style={styles.retry} onPress={refresh}>
-            <Text style={styles.retryText}>Réessayer</Text>
+            <Text variant="label" color="accent">
+              Réessayer
+            </Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -77,22 +83,36 @@ function UserProfileContent({ profileId }: { profileId: number }) {
 
   const header = (
     <>
-      <ProfileHeader profile={profile} />
-      <View style={styles.tabs}>
-        <TabButton icon="th" active={tab === 'posts'} onPress={() => selectTab('posts')} />
-        <TabButton icon="heart-o" active={tab === 'liked'} onPress={() => selectTab('liked')} />
-      </View>
+      <ProfileHeader
+        profile={profile}
+        action={
+          <Button
+            label={following ? 'Abonné' : 'Suivre'}
+            variant={following ? 'secondary' : 'primary'}
+            onPress={() => setFollowing((value) => !value)}
+          />
+        }
+      />
+      {/* Pas d'onglet « Likés » sur le profil des autres : seulement leurs publications. */}
+      <ProfileTabs tabs={['posts']} active="posts" onSelect={() => {}} />
     </>
   );
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.topBar}>
-        <Pressable onPress={() => router.back()} hitSlop={10}>
-          <FontAwesome name="chevron-left" size={18} color={palette.black} />
+        <Pressable
+          style={styles.topBarSide}
+          onPress={() => router.back()}
+          hitSlop={10}
+          accessibilityLabel="Retour"
+        >
+          <Feather name="chevron-left" size={24} color={colors.textPrimary} />
         </Pressable>
-        <Text style={styles.topUsername}>{profile.username}</Text>
-        <View style={styles.topBarSpacer} />
+        <Text variant="label" numberOfLines={1}>
+          {profile.username}
+        </Text>
+        <View style={styles.topBarSide} />
       </View>
 
       <ProfileGrid
@@ -100,28 +120,11 @@ function UserProfileContent({ profileId }: { profileId: number }) {
         loading={listLoading}
         refreshing={refreshing}
         loadingMore={loadingMore}
-        emptyLabel={tab === 'posts' ? 'Aucune publication.' : 'Aucun post liké.'}
+        emptyLabel="Aucune publication."
         header={header}
         onRefresh={refresh}
         onLoadMore={loadMore}
       />
     </SafeAreaView>
-  );
-}
-
-/** Onglet de la grille (publications ou likés) avec soulignement actif. */
-function TabButton({
-  icon,
-  active,
-  onPress,
-}: {
-  icon: React.ComponentProps<typeof FontAwesome>['name'];
-  active: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable style={[styles.tab, active && styles.tabActive]} onPress={onPress} hitSlop={6}>
-      <FontAwesome name={icon} size={22} color={active ? palette.black : palette.gray500} />
-    </Pressable>
   );
 }
