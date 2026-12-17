@@ -7,6 +7,10 @@ import EventListScreen from './EventListScreen';
 
 type ActiveView = 'map' | 'list';
 
+// Masqués pour suivre la maquette de la carte : le code reste prêt, passer à true pour les réafficher.
+const SHOW_LIST_TOGGLE = false;
+const SHOW_CREATE_EVENT = false;
+
 /** Écran principal des événements avec toggle carte / liste. */
 export default function EventsScreen() {
   const [hasMapSelection, setHasMapSelection] = useState(false);
@@ -15,26 +19,30 @@ export default function EventsScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.toggle}>
-        <TouchableOpacity
-          style={[styles.toggleBtn, view === 'map' && styles.toggleBtnActive]}
-          onPress={() => setView('map')}
-        >
-          <Text style={[styles.toggleText, view === 'map' && styles.toggleTextActive]}>Carte</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.toggleBtn, view === 'list' && styles.toggleBtnActive]}
-          onPress={() => setView('list')}
-        >
-          <Text style={[styles.toggleText, view === 'list' && styles.toggleTextActive]}>
-            Tous les événements
-          </Text>
-        </TouchableOpacity>
-      </View>
+      {SHOW_LIST_TOGGLE && (
+        <View style={styles.toggle}>
+          <TouchableOpacity
+            style={[styles.toggleBtn, view === 'map' && styles.toggleBtnActive]}
+            onPress={() => setView('map')}
+          >
+            <Text style={[styles.toggleText, view === 'map' && styles.toggleTextActive]}>
+              Carte
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.toggleBtn, view === 'list' && styles.toggleBtnActive]}
+            onPress={() => setView('list')}
+          >
+            <Text style={[styles.toggleText, view === 'list' && styles.toggleTextActive]}>
+              Tous les événements
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       {view === 'map' ? <MapScreen onSelectionChange={setHasMapSelection} /> : <EventListScreen />}
 
-      {!hasMapSelection && (
+      {SHOW_CREATE_EVENT && !hasMapSelection && (
         <TouchableOpacity style={styles.fab} onPress={() => router.push('/createEvent')}>
           <Text style={styles.fabText}>+</Text>
         </TouchableOpacity>

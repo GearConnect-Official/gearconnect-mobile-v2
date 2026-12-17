@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { palette } from '@/styles/colors';
+import { colors } from '@/styles/colors';
 import { spacing } from '@/styles/spacing';
-import { typography } from '@/styles/typography';
+import { textStyles } from '@/styles/typography';
 
 export const authStyles = StyleSheet.create({
   container: {
@@ -9,13 +9,13 @@ export const authStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: spacing.lg,
-    backgroundColor: palette.gray100,
+    backgroundColor: colors.background,
   },
   // Variante scrollable : carte centrée quand le contenu tient, défilable
   // quand le clavier réduit la place (sinon le bas du formulaire est masqué).
   flex: {
     flex: 1,
-    backgroundColor: palette.gray100,
+    backgroundColor: colors.background,
   },
   scrollContent: {
     flexGrow: 1,
@@ -29,60 +29,47 @@ export const authStyles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
     borderRadius: 16,
-    backgroundColor: palette.white,
-    shadowColor: palette.black,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 3,
-  },
-  logo: {
-    width: 160,
-    height: 160,
-    alignSelf: 'center',
-    marginBottom: spacing.xl,
+    backgroundColor: 'transparent',
   },
   title: {
-    ...typography.title,
-    color: palette.gray900,
-    textAlign: 'center',
-    marginBottom: spacing.xs,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: palette.gray200,
-    borderRadius: 8,
-    padding: spacing.md,
-    fontSize: typography.body.fontSize,
-    color: palette.gray900,
-    backgroundColor: palette.gray100,
-  },
-  button: {
-    backgroundColor: palette.primary,
-    borderRadius: 8,
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-  buttonText: {
-    ...typography.label,
-    color: palette.white,
+    ...textStyles.display,
+    color: colors.textPrimary,
   },
   errorText: {
-    ...typography.body,
-    color: palette.error,
+    ...textStyles.body,
+    color: colors.danger,
     textAlign: 'center',
   },
   linkRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     marginTop: spacing.xs,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
   },
   linkText: {
-    ...typography.label,
-    color: palette.primary,
+    ...textStyles.label,
+    color: colors.textPrimary,
+    textDecorationLine: 'underline',
+    textDecorationColor: colors.accent,
+  },
+  hintText: {
+    ...textStyles.body,
+    color: colors.textSecondary,
+  },
+  brand: {
+    marginBottom: spacing.lg,
+  },
+  heading: {
+    gap: spacing.xs,
+  },
+  stripe: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 3,
+    backgroundColor: colors.accent,
   },
 });

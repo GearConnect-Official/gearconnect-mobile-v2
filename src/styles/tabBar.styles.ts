@@ -1,19 +1,58 @@
-import { palette } from './colors';
+import { StyleSheet } from 'react-native';
+import { colors } from './colors';
 import { spacing } from './spacing';
+import { fonts } from './typography';
 
-export const tabBarStyles = {
-  tabBarActiveTintColor: palette.primary,
-  tabBarInactiveTintColor: palette.gray500,
-  tabBarStyle: {
-    backgroundColor: palette.white,
-    borderTopColor: palette.gray200,
+/** Bouton publier : rectangle à coins droits, coin bas-droit coupé en biais. */
+export const publishShape = {
+  width: 44,
+  height: 32,
+  cut: 8,
+} as const;
+
+export const styles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface1,
     borderTopWidth: 1,
-    height: 80,
-    paddingBottom: spacing.lg,
+    borderTopColor: colors.border,
     paddingTop: spacing.sm,
   },
-  tabBarLabelStyle: {
-    fontSize: 11,
-    fontWeight: '600' as const,
+  item: {
+    flex: 1,
+    alignItems: 'center',
+    gap: spacing.xs,
   },
-};
+  indicator: {
+    position: 'absolute',
+    top: -spacing.sm,
+    width: 28,
+    height: 2,
+    backgroundColor: colors.accent,
+  },
+  label: {
+    fontSize: 10,
+    lineHeight: 12,
+    fontFamily: fonts.BarlowCondensed.displaySemiBold,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
+  disabled: {
+    opacity: 0.4,
+  },
+  publish: {
+    width: publishShape.width,
+    height: publishShape.height,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  publishShape: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+  },
+  publishPressed: {
+    opacity: 0.75,
+  },
+});

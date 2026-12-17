@@ -1,0 +1,28 @@
+import { StyleSheet } from 'react-native';
+import { colors } from './colors';
+import { spacing } from './spacing';
+import { fonts } from './typography';
+
+export const styles = StyleSheet.create({
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
+  },
+  badge: {
+    position: 'absolute',
+    top: -spacing.xs,
+    right: -spacing.sm,
+    minWidth: 16,
+    height: 16,
+    paddingHorizontal: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accent,
+  },
+  badgeText: {
+    fontSize: 10,
+    fontFamily: fonts.JetBrainsMono.monoMedium,
+    color: colors.onAccent,
+  },
+});

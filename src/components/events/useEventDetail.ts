@@ -12,6 +12,8 @@ export function useEventDetail(id: string) {
   const { getToken } = useAuth();
   const isAlreadyJoined = event?.isParticipant ?? false;
 
+  // Rechargé seulement quand `id` change : `getToken` change de référence à chaque render.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: getToken volontairement exclu (sinon boucle de rechargement).
   useEffect(() => {
     async function fetchEvent() {
       try {
@@ -25,7 +27,7 @@ export function useEventDetail(id: string) {
       }
     }
     fetchEvent();
-  }, [id, getToken]);
+  }, [id]);
 
   async function join() {
     const token = await getToken();
