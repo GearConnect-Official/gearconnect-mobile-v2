@@ -20,6 +20,9 @@ export const styles = StyleSheet.create({
     fontWeight: typography.title.fontWeight,
     color: palette.black,
   },
+  topBarSpacer: {
+    width: 18,
+  },
   center: {
     flex: 1,
     alignItems: 'center',
