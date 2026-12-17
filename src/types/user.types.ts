@@ -13,6 +13,12 @@ export interface UserProfile {
   description: string | null;
   profilePicture: string | null;
   isVerify: boolean;
+  /** Vrai si l'utilisateur connecté suit ce profil (toujours faux sur son propre profil). */
+  isFollowing: boolean;
+  /** Abonnés, hors comptes en cours de suppression. */
+  followersCount: number;
+  /** Abonnements, hors comptes en cours de suppression. */
+  followingCount: number;
 }
 
 /** Champs modifiables du profil envoyés à PUT /users/:id. */
