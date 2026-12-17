@@ -8,4 +8,5 @@ export { default as SettingsScreen } from './SettingsScreen';
 export { default as UserProfileScreen } from './UserProfileScreen';
 export { getDeletionDate } from './useAccountReactivation';
 export { useEditProfile } from './useEditProfile';
+export { useFollow } from './useFollow';
 export { type ProfileTab, useProfile } from './useProfile';
