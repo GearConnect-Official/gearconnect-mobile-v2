@@ -3,7 +3,7 @@ import { colors } from './colors';
 import { spacing } from './spacing';
 
 const COLUMNS = 3;
-const GAP = 2;
+const GAP = spacing.xxs;
 // Chaque vignette porte un marginRight de GAP, d'où GAP * COLUMNS à retrancher.
 const TILE_SIZE = (Dimensions.get('window').width - GAP * COLUMNS) / COLUMNS;
 

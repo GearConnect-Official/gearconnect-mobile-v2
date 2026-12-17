@@ -15,7 +15,7 @@ export const styles = StyleSheet.create({
     right: -spacing.sm,
     minWidth: 16,
     height: 16,
-    paddingHorizontal: 3,
+    paddingHorizontal: spacing.xxs,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.accent,

@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { colors } from '@/styles/colors';
+import { radius } from '@/styles/radius';
 import { spacing } from '@/styles/spacing';
 import { textStyles } from '@/styles/typography';
 
@@ -28,7 +29,7 @@ export const authStyles = StyleSheet.create({
     maxWidth: 400,
     gap: spacing.md,
     padding: spacing.lg,
-    borderRadius: 16,
+    borderRadius: radius.md,
     backgroundColor: 'transparent',
   },
   title: {

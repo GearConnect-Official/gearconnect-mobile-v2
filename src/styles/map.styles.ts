@@ -125,7 +125,7 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   grab: {
-    paddingTop: 6,
+    paddingTop: spacing.sm,
     paddingBottom: spacing.sm,
     gap: spacing.sm,
   },
@@ -133,7 +133,7 @@ export const styles = StyleSheet.create({
     alignSelf: 'center',
     width: 36,
     height: 4,
-    borderRadius: 2,
+    borderRadius: radius.sm,
     backgroundColor: colors.borderStrong,
   },
   sheetRow: {
@@ -159,7 +159,7 @@ export const styles = StyleSheet.create({
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: spacing.sm,
     minHeight: 32,
     marginTop: spacing.xs,
   },
@@ -187,7 +187,7 @@ export const styles = StyleSheet.create({
   sortButton: {
     height: 32,
     justifyContent: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: spacing.sm,
   },
   sortButtonActive: {
     backgroundColor: colors.textPrimary,
@@ -219,7 +219,7 @@ export const styles = StyleSheet.create({
   },
   rowInfo: {
     flex: 1,
-    gap: 2,
+    gap: spacing.xxs,
   },
   rowTitle: {
     ...textStyles.titleSmall,

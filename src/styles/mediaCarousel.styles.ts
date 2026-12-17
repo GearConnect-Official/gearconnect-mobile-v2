@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
+import { radius } from './radius';
 import { spacing } from './spacing';
 import { textStyles } from './typography';
 
@@ -31,13 +32,13 @@ export const styles = StyleSheet.create({
   dots: {
     flexDirection: 'row',
     alignSelf: 'center',
-    gap: 6,
+    gap: spacing.xs,
     paddingVertical: spacing.sm,
   },
   dot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
+    borderRadius: radius.full,
     backgroundColor: colors.borderStrong,
   },
   dotActive: {

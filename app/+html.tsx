@@ -1,4 +1,5 @@
 import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
+import { colors } from '@/styles/colors';
 
 // This file is web-only and used to configure the root HTML for every
 // web page during static rendering.
@@ -34,12 +35,8 @@ export default function Root({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Thème sombre uniquement pour l'instant : même fond que l'app, quel que soit le réglage du navigateur.
 const responsiveBackground = `
 body {
-  background-color: #fff;
-}
-@media (prefers-color-scheme: dark) {
-  body {
-    background-color: #000;
-  }
+  background-color: ${colors.background};
 }`;
