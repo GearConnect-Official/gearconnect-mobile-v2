@@ -5,7 +5,10 @@ import type { UpdateProfileInput, UserProfile } from '@/types/user.types';
 
 const BASE = ENV.apiUrl;
 
-/** Normalise la forme brute renvoyée par l'API (GET /users/:id, PUT /users/:id) en UserProfile. */
+/**
+ * Normalise la forme brute renvoyée par l'API (GET /users/:id, PUT /users/:id) en UserProfile.
+ * Suivi et compteurs absents (PUT, ou API pas encore à jour) : `false` et `0`.
+ */
 function toUserProfile(raw: {
   id: number;
   username: string;
@@ -13,12 +16,9 @@ function toUserProfile(raw: {
   description?: string | null;
   profilePicture?: string | null;
   isVerify?: boolean;
-  _count?: {
-    posts?: number;
-    followers?: number;
-    following?: number;
-    eventParticipations?: number;
-  };
+  isFollowing?: boolean;
+  followersCount?: number;
+  followingCount?: number;
 }): UserProfile {
   return {
     id: raw.id,
@@ -27,12 +27,9 @@ function toUserProfile(raw: {
     description: raw.description ?? null,
     profilePicture: raw.profilePicture ?? null,
     isVerify: Boolean(raw.isVerify),
-    stats: {
-      posts: raw._count?.posts,
-      followers: raw._count?.followers,
-      following: raw._count?.following,
-      events: raw._count?.eventParticipations,
-    },
+    isFollowing: Boolean(raw.isFollowing),
+    followersCount: raw.followersCount ?? 0,
+    followingCount: raw.followingCount ?? 0,
   };
 }
 

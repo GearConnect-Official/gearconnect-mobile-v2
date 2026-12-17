@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Text } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/profile.styles';
-import type { UserProfile } from '@/types/user.types';
+import type { ProfileStats, UserProfile } from '@/types/user.types';
 import ProfileAvatar from './ProfileAvatar';
 import StatsBar from './StatsBar';
 
@@ -13,10 +13,23 @@ interface Props {
   /** Vrai sur son propre profil : liseré rouge autour de l'avatar. */
   isOwnProfile?: boolean;
   action?: ReactNode;
+  /** Nombre d'abonnés à afficher à la place de `profile.followersCount` (à jour juste après un abonnement). */
+  followersCount?: number;
 }
 
 /** En-tête du profil : avatar, pseudo, nom, description, compteurs et l'action fournie par l'écran (modifier, s'abonner…). */
-export default function ProfileHeader({ profile, isOwnProfile = false, action }: Props) {
+export default function ProfileHeader({
+  profile,
+  isOwnProfile = false,
+  action,
+  followersCount,
+}: Props) {
+  // Publications et événements : pas encore renvoyés par GET /users/:id, donc colonnes masquées.
+  const stats: ProfileStats = {
+    followers: followersCount ?? profile.followersCount,
+    following: profile.followingCount,
+  };
+
   return (
     <View style={styles.header}>
       <View style={styles.identity}>
@@ -45,7 +58,7 @@ export default function ProfileHeader({ profile, isOwnProfile = false, action }:
 
       {profile.description && profile.description.length > 0 && <Text>{profile.description}</Text>}
 
-      <StatsBar stats={profile.stats} />
+      <StatsBar stats={stats} />
 
       {action}
     </View>

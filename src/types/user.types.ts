@@ -13,11 +13,15 @@ export interface UserProfile {
   description: string | null;
   profilePicture: string | null;
   isVerify: boolean;
-  /** Compteurs du profil ; une valeur absente = l'API ne la fournit pas encore (colonne masquée). */
-  stats: ProfileStats;
+  /** Vrai si l'utilisateur connecté suit ce profil (toujours faux sur son propre profil). */
+  isFollowing: boolean;
+  /** Abonnés, hors comptes en cours de suppression. */
+  followersCount: number;
+  /** Abonnements, hors comptes en cours de suppression. */
+  followingCount: number;
 }
 
-/** Compteurs affichés sous l'identité (issus du `_count` de GET /users/:id). */
+/** Compteurs affichés sous l'identité. Une valeur absente = pas encore fournie par l'API (colonne masquée). */
 export interface ProfileStats {
   posts?: number;
   followers?: number;

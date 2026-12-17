@@ -1,6 +1,5 @@
 import { Feather } from '@expo/vector-icons';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Text } from '@/components/ui';
@@ -9,6 +8,7 @@ import { styles } from '@/styles/profile.styles';
 import ProfileGrid from './ProfileGrid';
 import ProfileHeader from './ProfileHeader';
 import ProfileTabs from './ProfileTabs';
+import { useFollow } from './useFollow';
 import { useProfile } from './useProfile';
 
 /**
@@ -47,11 +47,18 @@ function UserProfileContent({ profileId }: { profileId: number }) {
     loadMore,
     refresh,
     isOwnProfile,
+    viewerId,
   } = useProfile(profileId);
   const router = useRouter();
-  // TODO SCRUM-9 : remplacer par useFollow (POST /users/follow et /users/unfollow).
-  // Pour l'instant le bouton ne fait que basculer l'affichage, rien n'est envoyé à l'API.
-  const [following, setFollowing] = useState(false);
+
+  // Appelé avant les returns anticipés (règle des hooks) : profile vaut null tant qu'il charge.
+  const {
+    isFollowing,
+    followersCount,
+    toggleFollow,
+    pending: followPending,
+    error: followError,
+  } = useFollow(profile, viewerId);
 
   // Mon propre profil -> onglet Profil (avec « Modifier »). Redirect remplace l'écran : pas de boucle au retour.
   if (isOwnProfile) return <Redirect href="/profile" />;
@@ -85,12 +92,21 @@ function UserProfileContent({ profileId }: { profileId: number }) {
     <>
       <ProfileHeader
         profile={profile}
+        followersCount={followersCount}
         action={
-          <Button
-            label={following ? 'Abonné' : 'Suivre'}
-            variant={following ? 'secondary' : 'primary'}
-            onPress={() => setFollowing((value) => !value)}
-          />
+          <>
+            <Button
+              label={isFollowing ? 'Abonné' : 'Suivre'}
+              variant={isFollowing ? 'secondary' : 'primary'}
+              onPress={toggleFollow}
+              disabled={followPending}
+            />
+            {followError && (
+              <Text variant="caption" color="danger" style={styles.followError}>
+                {followError}
+              </Text>
+            )}
+          </>
         }
       />
       {/* Pas d'onglet « Likés » sur le profil des autres : seulement leurs publications. */}

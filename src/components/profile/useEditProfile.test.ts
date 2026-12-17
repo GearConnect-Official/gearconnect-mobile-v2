@@ -22,7 +22,9 @@ function profile(description: string | null = 'bio'): UserProfile {
     description,
     profilePicture: null,
     isVerify: false,
-    stats: {},
+    isFollowing: false,
+    followersCount: 0,
+    followingCount: 0,
   };
 }
 

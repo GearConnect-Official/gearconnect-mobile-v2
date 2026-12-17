@@ -146,5 +146,7 @@ export function useProfile(profileId?: number) {
     refresh,
     reloadProfile,
     isOwnProfile,
+    /** Id de l'utilisateur connecté (null avant le chargement), pour s'abonner au profil affiché. */
+    viewerId: viewerIdRef.current,
   };
 }

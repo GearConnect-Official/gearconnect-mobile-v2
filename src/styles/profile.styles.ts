@@ -129,6 +129,10 @@ export const styles = StyleSheet.create({
     lineHeight: 14,
     letterSpacing: 1,
   },
+  // Message sous le bouton Suivre quand s'abonner / se désabonner a échoué
+  followError: {
+    textAlign: 'center',
+  },
   // Onglets (ProfileTabs)
   tabs: {
     flexDirection: 'row',

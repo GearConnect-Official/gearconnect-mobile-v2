@@ -19,6 +19,8 @@ interface Props {
   highlighted?: boolean;
   /** Va au commentaire visé par une réponse. */
   onGoToComment?: (commentId: number) => void;
+  /** Ouvre le profil de l'auteur (clic sur l'avatar ou le pseudo). */
+  onOpenProfile?: (userId: number) => void;
 }
 
 /** Mention « en réponse à… » d'une réponse qui ne vise pas directement le commentaire du dessus. */
@@ -38,6 +40,7 @@ export default function CommentItem({
   isReply = false,
   highlighted = false,
   onGoToComment,
+  onOpenProfile,
 }: Props) {
   const { author } = comment;
   const isMine = currentUserId != null && author.id === currentUserId;
@@ -46,21 +49,24 @@ export default function CommentItem({
   return (
     <View style={[styles.container, isReply && styles.reply, highlighted && styles.highlighted]}>
       <View style={styles.row}>
-        {author.avatarUrl ? (
-          <Image
-            source={withCloudinaryAuto(author.avatarUrl)}
-            style={styles.avatar}
-            contentFit="cover"
-          />
-        ) : (
-          <View style={[styles.avatar, styles.avatarFallback]}>
-            <FontAwesome name="user" size={12} color={palette.white} />
-          </View>
-        )}
-
+        <Pressable onPress={() => onOpenProfile?.(author.id)} hitSlop={6}>
+          {author.avatarUrl ? (
+            <Image
+              source={withCloudinaryAuto(author.avatarUrl)}
+              style={styles.avatar}
+              contentFit="cover"
+            />
+          ) : (
+            <View style={[styles.avatar, styles.avatarFallback]}>
+              <FontAwesome name="user" size={12} color={palette.white} />
+            </View>
+          )}
+        </Pressable>
         <View style={styles.body}>
           <View style={styles.authorRow}>
-            <Text style={styles.username}>{author.username}</Text>
+            <Pressable onPress={() => onOpenProfile?.(author.id)} hitSlop={6}>
+              <Text style={styles.username}>{author.username}</Text>
+            </Pressable>
             {author.isVerify && (
               <FontAwesome name="check-circle" size={12} color={palette.primary} />
             )}

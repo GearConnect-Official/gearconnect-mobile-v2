@@ -72,6 +72,11 @@ export default function CommentsScreen() {
     ]);
   };
 
+  /** Ouvre le profil d'un auteur (son propre profil redirige vers l'onglet Profil). */
+  const onOpenProfile = (userId: number) => {
+    router.push(`/userProfile?id=${userId}`);
+  };
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.header}>
@@ -120,6 +125,7 @@ export default function CommentsScreen() {
                     isReply={row.isReply}
                     highlighted={row.comment.id === highlightedId}
                     onGoToComment={goToComment}
+                    onOpenProfile={onOpenProfile}
                   />
                 </>
               );
