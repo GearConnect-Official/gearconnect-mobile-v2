@@ -1,5 +1,5 @@
 import { FontAwesome } from '@expo/vector-icons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { palette } from '@/styles/colors';
@@ -45,8 +45,12 @@ function UserProfileContent({ profileId }: { profileId: number }) {
     loadingMore,
     loadMore,
     refresh,
+    isOwnProfile,
   } = useProfile(profileId);
   const router = useRouter();
+
+  // Mon propre profil -> onglet Profil (avec « Modifier »). Redirect remplace l'écran : pas de boucle au retour.
+  if (isOwnProfile) return <Redirect href="/profile" />;
 
   if (loading) {
     return (
