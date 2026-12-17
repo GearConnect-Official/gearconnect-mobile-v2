@@ -108,6 +108,27 @@ export const styles = StyleSheet.create({
     fontWeight: typography.label.fontWeight,
     color: palette.black,
   },
+  // Bouton « S'abonner » (UserProfileScreen) : mêmes dimensions que editButton, mais plein.
+  // Une fois abonné, l'écran réutilise editButton (contour) pour « Abonné ».
+  followButton: {
+    marginTop: spacing.md,
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    borderRadius: 8,
+    backgroundColor: palette.primary,
+  },
+  followButtonText: {
+    fontSize: typography.label.fontSize,
+    fontWeight: typography.label.fontWeight,
+    color: palette.white,
+  },
+  // Message sous le bouton quand s'abonner / se désabonner a échoué.
+  followError: {
+    marginTop: spacing.xs,
+    fontSize: typography.label.fontSize,
+    color: palette.error,
+    textAlign: 'center',
+  },
   // Onglets (ProfileScreen)
   tabs: {
     flexDirection: 'row',

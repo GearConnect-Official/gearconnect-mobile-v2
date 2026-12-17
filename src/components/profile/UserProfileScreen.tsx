@@ -6,6 +6,7 @@ import { palette } from '@/styles/colors';
 import { styles } from '@/styles/profile.styles';
 import ProfileGrid from './ProfileGrid';
 import ProfileHeader from './ProfileHeader';
+import { useFollow } from './useFollow';
 import { useProfile } from './useProfile';
 
 /**
@@ -46,8 +47,18 @@ function UserProfileContent({ profileId }: { profileId: number }) {
     loadMore,
     refresh,
     isOwnProfile,
+    viewerId,
   } = useProfile(profileId);
   const router = useRouter();
+
+  // Appelé avant les returns anticipés (règle des hooks) : profile vaut null tant qu'il charge.
+  const {
+    isFollowing,
+    followersCount,
+    toggleFollow,
+    pending: followPending,
+    error: followError,
+  } = useFollow(profile, viewerId);
 
   // Mon propre profil -> onglet Profil (avec « Modifier »). Redirect remplace l'écran : pas de boucle au retour.
   if (isOwnProfile) return <Redirect href="/profile" />;
@@ -75,9 +86,29 @@ function UserProfileContent({ profileId }: { profileId: number }) {
     );
   }
 
+  const followButton = (
+    <Pressable
+      style={isFollowing ? styles.editButton : styles.followButton}
+      onPress={toggleFollow}
+      disabled={followPending}
+    >
+      <Text style={isFollowing ? styles.editButtonText : styles.followButtonText}>
+        {isFollowing ? 'Abonné' : 'S’abonner'}
+      </Text>
+    </Pressable>
+  );
+
+  // Bouton + message d'erreur éventuel, placés par ProfileHeader sous la description.
+  const followAction = (
+    <>
+      {followButton}
+      {followError && <Text style={styles.followError}>{followError}</Text>}
+    </>
+  );
+
   const header = (
     <>
-      <ProfileHeader profile={profile} />
+      <ProfileHeader profile={profile} action={followAction} followersCount={followersCount} />
       <View style={styles.tabs}>
         <TabButton icon="th" active={tab === 'posts'} onPress={() => selectTab('posts')} />
         <TabButton icon="heart-o" active={tab === 'liked'} onPress={() => selectTab('liked')} />
