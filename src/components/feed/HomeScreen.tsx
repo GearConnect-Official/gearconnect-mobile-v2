@@ -43,6 +43,11 @@ export default function HomeScreen({ initialPostId }: Props = {}) {
     [router],
   );
 
+  const onOpenProfile = useCallback(
+    (userId: number) => router.push(`/userProfile?id=${userId}`),
+    [router],
+  );
+
   const renderItem = useCallback(
     ({ item }: { item: FeedPost }) => (
       <PostItem
@@ -50,10 +55,11 @@ export default function HomeScreen({ initialPostId }: Props = {}) {
         active={item.id === activeId}
         onToggleLike={toggleLike}
         onComment={onComment}
+        onOpenProfile={onOpenProfile}
         onShare={share}
       />
     ),
-    [activeId, toggleLike, onComment, share],
+    [activeId, toggleLike, onComment, onOpenProfile, share],
   );
 
   return (
