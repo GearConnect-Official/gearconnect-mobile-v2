@@ -6,7 +6,7 @@ import { useEventDetail } from './useEventDetail';
 /** Détail d'un événement de course avec bouton pour rejoindre. */
 export default function EventDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { event, isLoading, join, isJoining, isAlreadyJoined } = useEventDetail(id);
+  const { event, isLoading, error, join, isJoining, isAlreadyJoined } = useEventDetail(id);
 
   if (isLoading) {
     return (
@@ -16,14 +16,20 @@ export default function EventDetailScreen() {
     );
   }
 
-  if (!event) return null;
+  if (error || !event) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.message}>{error ?? 'Événement indisponible.'}</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{event.name}</Text>
       <Text style={styles.circuit}>{event.location}</Text>
       <Text style={styles.date}>{event.date}</Text>
-      <Text style={styles.participants}>{(event.participantIds ?? []).length} participant(s)</Text>
+      <Text style={styles.participants}>{event.participantsCount} participant(s)</Text>
       <TouchableOpacity
         style={[styles.joinBtn, (isJoining || isAlreadyJoined) && styles.joinBtnDisabled]}
         onPress={join}

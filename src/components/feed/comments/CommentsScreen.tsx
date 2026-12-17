@@ -1,5 +1,6 @@
 import { FontAwesome } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRef } from 'react';
 import {
   Alert,
   FlatList,
@@ -14,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { palette } from '@/styles/colors';
 import { styles } from '@/styles/commentsScreen.styles';
 import CommentItem from './CommentItem';
+import { type CommentRow, toggleRepliesLabel } from './commentRows';
 import { useComments } from './useComments';
 
 /** Écran des commentaires d'un post : le fil + le champ de saisie (commentaire ou réponse). */
@@ -21,8 +23,12 @@ export default function CommentsScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const postId = Number(id);
+  const listRef = useRef<FlatList<CommentRow>>(null);
   const {
-    comments,
+    rows,
+    highlightedId,
+    toggleReplies,
+    focusComment,
     loading,
     error,
     refreshing,
@@ -37,6 +43,17 @@ export default function CommentsScreen() {
     toggleCommentLike,
     removeComment,
   } = useComments(postId);
+
+  /** Défile jusqu'au commentaire visé par une réponse (en dépliant son fil si besoin). */
+  const goToComment = (commentId: number) => {
+    const index = focusComment(commentId);
+    if (index < 0) return;
+    // On attend le rendu du fil déplié avant de défiler.
+    setTimeout(
+      () => listRef.current?.scrollToIndex({ index, viewPosition: 0.3, animated: true }),
+      50,
+    );
+  };
 
   const onDelete = (commentId: number) => {
     Alert.alert('Supprimer', 'Supprimer ce commentaire ?', [
@@ -74,18 +91,47 @@ export default function CommentsScreen() {
           </View>
         ) : (
           <FlatList
-            data={comments}
-            keyExtractor={(item) => String(item.id)}
-            renderItem={({ item }) => (
-              <CommentItem
-                comment={item}
-                currentUserId={currentUserId}
-                onToggleLike={toggleCommentLike}
-                onReply={setReplyingTo}
-                onDelete={onDelete}
-              />
-            )}
-            ItemSeparatorComponent={Separator}
+            ref={listRef}
+            data={rows}
+            keyExtractor={(row) => row.key}
+            renderItem={({ item: row, index }) => {
+              if (row.type === 'toggle') {
+                return (
+                  <Pressable
+                    style={styles.toggleReplies}
+                    onPress={() => toggleReplies(row.rootId)}
+                    hitSlop={8}
+                  >
+                    <Text style={styles.toggleRepliesText}>
+                      {toggleRepliesLabel(row.hiddenCount, row.expanded)}
+                    </Text>
+                  </Pressable>
+                );
+              }
+              return (
+                <>
+                  {!row.isReply && index > 0 ? <Separator /> : null}
+                  <CommentItem
+                    comment={row.comment}
+                    currentUserId={currentUserId}
+                    onToggleLike={toggleCommentLike}
+                    onReply={setReplyingTo}
+                    onDelete={onDelete}
+                    isReply={row.isReply}
+                    highlighted={row.comment.id === highlightedId}
+                    onGoToComment={goToComment}
+                  />
+                </>
+              );
+            }}
+            onScrollToIndexFailed={({ index, averageItemLength }) => {
+              // Ligne pas encore mesurée : on se rapproche à l'estime, puis on réessaie.
+              listRef.current?.scrollToOffset({
+                offset: index * averageItemLength,
+                animated: true,
+              });
+              setTimeout(() => listRef.current?.scrollToIndex({ index, viewPosition: 0.3 }), 150);
+            }}
             contentContainerStyle={styles.listContent}
             onEndReached={loadMore}
             onEndReachedThreshold={0.5}

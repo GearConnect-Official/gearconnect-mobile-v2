@@ -107,12 +107,34 @@ test('addReply ajoute la réponse au parent et incrémente replyCount', async ()
   await waitFor(() => expect(result.current.comments).toHaveLength(1));
 
   await act(async () => {
-    await result.current.addReply(1, 'ma réponse');
+    await result.current.addReply(result.current.comments[0], 'ma réponse');
   });
 
   expect(result.current.comments[0].replies?.map((r) => r.id)).toEqual([50]);
   expect(result.current.comments[0].replyCount).toBe(1);
   expect(mockCreateComment).toHaveBeenCalledWith(7, 1, 'ma réponse', 'tok', 1);
+});
+
+test('addReply sur une réponse ajoute à plat sous le premier niveau, avec la mention', async () => {
+  mockGetComments.mockResolvedValue({
+    comments: [{ ...comment(1), replyCount: 1, replies: [comment(2)] }],
+    nextPage: null,
+  });
+  mockCreateComment.mockResolvedValue(comment(50));
+
+  const { result } = await renderHook(() => useComments(7));
+  await waitFor(() => expect(result.current.comments).toHaveLength(1));
+
+  await act(async () => {
+    await result.current.addReply(result.current.comments[0].replies?.[0] as FeedComment, 'suite');
+  });
+
+  const top = result.current.comments[0];
+  expect(top.replies?.map((r) => r.id)).toEqual([2, 50]);
+  expect(top.replies?.[1].replyToUsername).toBe('auteur');
+  expect(top.replies?.[1].replies).toBeUndefined();
+  expect(top.replyCount).toBe(2);
+  expect(mockCreateComment).toHaveBeenCalledWith(7, 1, 'suite', 'tok', 2);
 });
 
 test('removeComment retire le commentaire de la liste', async () => {

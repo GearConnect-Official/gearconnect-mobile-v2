@@ -31,6 +31,9 @@ export async function getEventById(id: string, token: string | null): Promise<Ev
   const res = await fetch(`${BASE}/events/${id}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
+  if (res.status === 404) {
+    throw new Error("Cet événement n'est plus disponible.");
+  }
   if (!res.ok) {
     throw new Error("Impossible de récupérer l'événement.");
   }

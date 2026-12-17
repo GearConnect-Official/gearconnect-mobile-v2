@@ -1,28 +1,28 @@
 import { useAuth } from '@clerk/expo';
 import { useEffect, useState } from 'react';
+import { Alert } from 'react-native';
 import { getEventById, joinEvent } from '@/services/api/eventService';
-import { getCurrentUser } from '@/services/api/postService';
 import type { Event } from '@/types/event.types';
 
 export function useEventDetail(id: string) {
   const [event, setEvent] = useState<Event | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isJoining, setIsJoining] = useState(false);
-  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const { getToken } = useAuth();
-  const isAlreadyJoined =
-    currentUserId !== null ? (event?.participantIds?.includes(currentUserId) ?? false) : false;
+  const isAlreadyJoined = event?.isParticipant ?? false;
 
   useEffect(() => {
     async function fetchEvent() {
-      const token = await getToken();
-      if (token) {
-        const me = await getCurrentUser(token);
-        setCurrentUserId(me.id);
+      try {
+        const token = await getToken();
+        const data = await getEventById(id, token);
+        setEvent(data);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Impossible de charger l'événement.");
+      } finally {
+        setIsLoading(false);
       }
-      const data = await getEventById(id, token);
-      setEvent(data);
-      setIsLoading(false);
     }
     fetchEvent();
   }, [id, getToken]);
@@ -31,14 +31,19 @@ export function useEventDetail(id: string) {
     const token = await getToken();
     if (!token) return;
     setIsJoining(true);
-    await joinEvent(id, token);
-    setEvent((prev) =>
-      prev && currentUserId
-        ? { ...prev, participantIds: [...(prev.participantIds ?? []), currentUserId] }
-        : prev,
-    );
-    setIsJoining(false);
+    try {
+      await joinEvent(id, token);
+      setEvent((prev) =>
+        prev
+          ? { ...prev, isParticipant: true, participantsCount: prev.participantsCount + 1 }
+          : prev,
+      );
+    } catch (e) {
+      Alert.alert('Échec', e instanceof Error ? e.message : "Impossible de rejoindre l'événement.");
+    } finally {
+      setIsJoining(false);
+    }
   }
 
-  return { event, isLoading, join, isJoining, isAlreadyJoined };
+  return { event, isLoading, error, join, isJoining, isAlreadyJoined };
 }

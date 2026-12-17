@@ -43,6 +43,16 @@ export const styles = StyleSheet.create({
   message: {
     color: palette.gray500,
   },
+  toggleReplies: {
+    marginLeft: spacing.xl,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  toggleRepliesText: {
+    fontSize: typography.label.fontSize,
+    fontWeight: typography.label.fontWeight,
+    color: palette.gray500,
+  },
   replyBanner: {
     flexDirection: 'row',
     alignItems: 'center',
