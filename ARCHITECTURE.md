@@ -146,7 +146,10 @@ gearconnect-mobile-v2/
 │   │   │   ├── AccountReactivationScreen.tsx # Réactivation d'un compte en cours de suppression
 │   │   │   ├── ProfileScreen.tsx          # Écran profil (orchestrateur : useProfile + onglets)
 │   │   │   ├── UserProfileScreen.tsx      # Profil d'un autre utilisateur (lecture + abonnement)
-│   │   │   ├── ProfileHeader.tsx          # Photo, pseudo, description, bouton "Modifier"
+│   │   │   ├── ProfileHeader.tsx          # Avatar, pseudo, description, compteurs et bouton fourni par l'écran
+│   │   │   ├── ProfileAvatar.tsx          # Avatar au coin coupé (photo ou initiales)
+│   │   │   ├── StatsBar.tsx               # Compteurs du profil, colonne masquée si pas de valeur
+│   │   │   ├── ProfileTabs.tsx            # Onglets publications / likés
 │   │   │   ├── ProfileGrid.tsx            # Grille 3 colonnes des posts (publications / likés)
 │   │   │   ├── EditProfileModal.tsx       # Popup : changer photo + description
 │   │   │   ├── ReverificationModal.tsx    # Popup : mot de passe avant une action sensible
