@@ -85,8 +85,16 @@ gearconnect-mobile-v2/
 ├── src/
 │   ├── components/
 │   │   ├── ui/                            # Composants réutilisables génériques
+│   │   │   ├── AppHeader.tsx              # Header commun : logo à gauche, actions à droite
+│   │   │   ├── Brand.tsx                  # Logo GearConnect (petit ou grand)
 │   │   │   ├── Button.tsx
+│   │   │   ├── CarbonBackground.tsx       # Texture carbone en fond d'écran
+│   │   │   ├── DateBlock.tsx              # Jour + mois d'une date d'événement
+│   │   │   ├── EventCard.tsx              # Carte événement (feed, carte)
 │   │   │   ├── Input.tsx
+│   │   │   ├── ShiftLights.tsx            # Voyants façon compte-tours
+│   │   │   ├── TabBar.tsx                 # Barre d'onglets avec bouton publier central
+│   │   │   ├── Text.tsx                   # Texte avec les variantes de typographie
 │   │   │   ├── Modal.tsx
 │   │   │   ├── LoadingSpinner.tsx
 │   │   │   ├── EmptyState.tsx
@@ -105,6 +113,7 @@ gearconnect-mobile-v2/
 │   │   │
 │   │   ├── feed/                          # Composants du fil d'actualité
 │   │   │   ├── HomeScreen.tsx             # Feed (scroll infini, post épinglé optionnel)
+│   │   │   ├── FeedHeader.tsx             # Header du feed (masqué au scroll)
 │   │   │   ├── SharedPostScreen.tsx       # Lit l'id du deep link -> HomeScreen avec post épinglé
 │   │   │   ├── PostItem.tsx
 │   │   │   ├── MediaCarousel.tsx
@@ -166,6 +175,14 @@ gearconnect-mobile-v2/
 │   │   │   ├── EventTag.tsx
 │   │   │   ├── EventItem.tsx
 │   │   │   ├── RelatedProductsSection.tsx
+│   │   │   └── index.ts
+│   │   │
+│   │   ├── map/                           # Carte des événements
+│   │   │   ├── MapScreen.tsx              # Carte native (Apple Maps / Google Maps) + pins
+│   │   │   ├── MapSearchBar.tsx           # Recherche + filtres rapides
+│   │   │   ├── MapBottomSheet.tsx         # Panneau des événements (tri, sélection)
+│   │   │   ├── mapFilters.ts              # Fonctions pures : filtres et tri des marqueurs
+│   │   │   ├── useMap.ts                  # Logique : position, événements proches, sélection
 │   │   │   └── index.ts
 │   │   │
 │   │   ├── messaging/                     # Composants messagerie
@@ -248,6 +265,7 @@ gearconnect-mobile-v2/
 │   ├── utils/                             # Fonctions utilitaires
 │   │   ├── calendarHelper.ts
 │   │   ├── dateUtils.ts
+│   │   ├── distanceUtils.ts               # Distance affichée (« 3,2 KM »)
 │   │   ├── eventMissingInfo.ts
 │   │   ├── eventSelection.ts
 │   │   ├── fileSecurity.ts
@@ -260,7 +278,9 @@ gearconnect-mobile-v2/
 │   │   ├── colors.ts
 │   │   ├── typography.ts
 │   │   ├── spacing.ts
-│   │   └── sizes.ts                       # radius (coins arrondis) + avatarSize
+│   │   ├── sizes.ts                       # radius (coins arrondis) + avatarSize
+│   │   ├── radius.ts                      # Coins du thème carbone (remplacera sizes.radius à la fin de la migration)
+│   │   └── googleMapStyle.ts              # Style sombre de la carte Google (Android)
 │   │
 │   └── config/                            # Configuration app
 │       ├── constants.ts

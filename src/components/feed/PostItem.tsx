@@ -1,14 +1,13 @@
-import { FontAwesome } from '@expo/vector-icons';
+import { Feather, FontAwesome } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { memo } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { palette } from '@/styles/colors';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/postItem.styles';
 import type { FeedPost } from '@/types/post.types';
+import { formatFeedTime } from '@/utils/dateUtils';
 import { withCloudinaryAuto } from '@/utils/mediaUtils';
-import { LikeButton } from './likes';
 import MediaCarousel from './MediaCarousel';
-import { ShareButton } from './shares';
 
 interface Props {
   post: FeedPost;
@@ -19,7 +18,15 @@ interface Props {
   onOpenProfile?: (userId: number) => void;
 }
 
-/** Carte d'un post dans le feed : auteur, carrousel média, actions et compteurs. */
+// Bouton partager (icône avion en papier) masqué pour l'instant ; passer à true pour le réafficher.
+const SHOW_SHARE = false;
+
+/** Compteur avec espace des milliers : 1284 -> « 1 284 ». */
+function formatCount(value: number): string {
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+/** Carte d'un post dans le feed : auteur, média, barre de stats (likes, réponses, heure, partage) et texte. */
 function PostItem({
   post,
   active = false,
@@ -28,10 +35,10 @@ function PostItem({
   onShare,
   onOpenProfile,
 }: Props) {
-  const { author, media, body, likeCount, commentCount, shareCount, likedByMe } = post;
+  const { author, media, body, likeCount, commentCount, likedByMe } = post;
 
   return (
-    <View style={styles.card}>
+    <View>
       <Pressable style={styles.header} onPress={() => onOpenProfile?.(author.id)} hitSlop={6}>
         {author.avatarUrl ? (
           <Image
@@ -41,31 +48,65 @@ function PostItem({
           />
         ) : (
           <View style={[styles.avatar, styles.avatarFallback]}>
-            <FontAwesome name="user" size={16} color={palette.white} />
+            <Feather name="user" size={14} color={colors.textMuted} />
           </View>
         )}
         <Text style={styles.username}>{author.username}</Text>
-        {author.isVerify && (
-          <FontAwesome
-            name="check-circle"
-            size={14}
-            color={palette.primary}
-            style={styles.verified}
-          />
-        )}
+        {author.isVerify && <FontAwesome name="check-circle" size={12} color={colors.accent} />}
       </Pressable>
 
-      <MediaCarousel items={media.map((m) => ({ uri: m.url, type: m.type }))} active={active} />
+      {media.length > 0 && (
+        <View style={styles.media}>
+          <MediaCarousel items={media.map((m) => ({ uri: m.url, type: m.type }))} active={active} />
+        </View>
+      )}
 
-      <View style={styles.actions}>
-        <LikeButton liked={likedByMe} count={likeCount} onPress={() => onToggleLike(post.id)} />
-
-        <Pressable style={styles.action} onPress={() => onComment?.(post.id)} hitSlop={8}>
-          <FontAwesome name="comment-o" size={20} color={palette.black} />
-          {commentCount > 0 && <Text style={styles.actionCount}>{commentCount}</Text>}
+      <View style={styles.stats}>
+        <Pressable
+          style={[styles.stat, styles.statFirst]}
+          onPress={() => onToggleLike(post.id)}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityState={{ selected: likedByMe }}
+          accessibilityLabel={likedByMe ? 'Retirer le like' : 'Liker'}
+        >
+          <Feather name="flag" size={14} color={likedByMe ? colors.accent : colors.textSecondary} />
+          <Text style={styles.statLabel}>Likes</Text>
+          <Text style={[styles.statValue, likedByMe && styles.statValueActive]}>
+            {formatCount(likeCount)}
+          </Text>
         </Pressable>
 
-        <ShareButton count={shareCount} onPress={() => onShare(post.id)} />
+        <View style={styles.divider} />
+
+        <Pressable
+          style={styles.stat}
+          onPress={() => onComment?.(post.id)}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Voir les réponses"
+        >
+          <Text style={styles.statLabel}>Réponses</Text>
+          <Text style={styles.statValue}>{formatCount(commentCount)}</Text>
+        </Pressable>
+
+        <Text style={[styles.time, styles.pushRight]}>{formatFeedTime(post.createdAt)}</Text>
+
+        {SHOW_SHARE && (
+          <>
+            <View style={styles.divider} />
+
+            <Pressable
+              style={[styles.stat, styles.statLast]}
+              onPress={() => onShare(post.id)}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Partager"
+            >
+              <Feather name="send" size={14} color={colors.textSecondary} />
+            </Pressable>
+          </>
+        )}
       </View>
 
       {body.length > 0 && <Text style={styles.body}>{body}</Text>}
