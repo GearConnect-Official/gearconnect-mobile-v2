@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { radius } from './radius';
 import { spacing } from './spacing';
-import { fonts, textStyles } from './typography';
+import { textStyles } from './typography';
 
 export const styles = StyleSheet.create({
   card: {
@@ -23,10 +23,7 @@ export const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   title: {
-    fontSize: 18,
-    lineHeight: 20,
-    fontFamily: fonts.BarlowCondensed.displayBold,
-    textTransform: 'uppercase',
+    ...textStyles.titleSmall,
     color: colors.textPrimary,
   },
   meta: {

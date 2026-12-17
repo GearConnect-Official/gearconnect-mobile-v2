@@ -19,8 +19,8 @@ export default function StatsBar({ stats }: { stats: ProfileStats }) {
     <View style={styles.stats}>
       {visible.map((item, index) => (
         <View key={item.key} style={[styles.stat, index > 0 && styles.statDivider]}>
-          <Text style={styles.statValue}>{stats[item.key]}</Text>
-          <Text variant="label" color="textSecondary" style={styles.statLabel}>
+          <Text variant="statSmall">{stats[item.key]}</Text>
+          <Text variant="micro" color="textSecondary">
             {item.label}
           </Text>
         </View>

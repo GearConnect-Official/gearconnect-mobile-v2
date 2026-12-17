@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { spacing } from './spacing';
-import { fonts } from './typography';
+import { textStyles } from './typography';
 
 /** Bouton publier : rectangle à coins droits, coin bas-droit coupé en biais. */
 export const publishShape = {
@@ -32,11 +32,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.accent,
   },
   label: {
-    fontSize: 10,
-    lineHeight: 12,
-    fontFamily: fonts.BarlowCondensed.displaySemiBold,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    ...textStyles.micro,
   },
   disabled: {
     opacity: 0.4,

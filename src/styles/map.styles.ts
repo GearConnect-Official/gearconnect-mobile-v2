@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { radius } from './radius';
 import { spacing } from './spacing';
-import { fonts, textStyles } from './typography';
+import { textStyles } from './typography';
 
 /** Hauteur du panneau du bas replié (événement sélectionné). */
 export const SHEET_COLLAPSED = 220;
@@ -29,9 +29,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerCount: {
-    fontSize: 11,
-    lineHeight: 14,
-    fontFamily: fonts.JetBrainsMono.monoRegular,
+    ...textStyles.mono,
     color: colors.textSecondary,
   },
 
@@ -148,9 +146,7 @@ export const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   distance: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontFamily: fonts.JetBrainsMono.monoMedium,
+    ...textStyles.mono,
     color: colors.textSecondary,
   },
   distanceActive: {
@@ -178,8 +174,7 @@ export const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   listCount: {
-    fontSize: 14,
-    fontFamily: fonts.JetBrainsMono.monoMedium,
+    ...textStyles.statSmall,
     color: colors.textSecondary,
   },
   sort: {
@@ -198,9 +193,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.textPrimary,
   },
   sortText: {
-    ...textStyles.label,
-    fontSize: 11,
-    letterSpacing: 1.5,
+    ...textStyles.micro,
     color: colors.textSecondary,
   },
   sortTextActive: {
@@ -229,10 +222,7 @@ export const styles = StyleSheet.create({
     gap: 2,
   },
   rowTitle: {
-    fontSize: 17,
-    lineHeight: 20,
-    fontFamily: fonts.BarlowCondensed.displayBold,
-    textTransform: 'uppercase',
+    ...textStyles.titleSmall,
     color: colors.textPrimary,
   },
   rowSub: {

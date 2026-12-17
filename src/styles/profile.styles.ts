@@ -2,7 +2,6 @@ import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { radius } from './radius';
 import { spacing } from './spacing';
-import { fonts } from './typography';
 
 /** Avatar biseauté : carré, coin bas-droit coupé (comme le bouton publier de la tab bar). */
 export const avatarShape = {
@@ -117,17 +116,6 @@ export const styles = StyleSheet.create({
   statDivider: {
     borderLeftWidth: 1,
     borderLeftColor: colors.border,
-  },
-  statValue: {
-    fontSize: 16,
-    lineHeight: 20,
-    fontFamily: fonts.JetBrainsMono.monoMedium,
-    fontVariant: ['tabular-nums'],
-  },
-  statLabel: {
-    fontSize: 10,
-    lineHeight: 14,
-    letterSpacing: 1,
   },
   // Message sous le bouton Suivre quand s'abonner / se désabonner a échoué
   followError: {
