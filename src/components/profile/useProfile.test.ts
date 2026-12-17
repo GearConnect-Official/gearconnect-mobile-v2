@@ -108,3 +108,20 @@ test(`charge le profil d'un autre utilisateur avec mon id pour likedByMe`, async
   expect(mockGetUserPosts).toHaveBeenCalledWith(42, 7, 1, 'tok');
   expect(mockGetUserProfile).toHaveBeenCalledWith(42, 'tok');
 });
+
+test(`isOwnProfile : vrai sans id ou avec mon id, faux pour l'id d'un autre`, async () => {
+  mockGetUserPosts.mockResolvedValue({ posts: [], nextPage: null });
+
+  const mine = await renderHook(() => useProfile());
+  await waitFor(() => expect(mine.result.current.loading).toBe(false));
+  expect(mine.result.current.isOwnProfile).toBe(true);
+
+  // Ouvrir son propre profil via /userProfile?id=7 doit aussi être reconnu.
+  const mineById = await renderHook(() => useProfile(7));
+  await waitFor(() => expect(mineById.result.current.loading).toBe(false));
+  expect(mineById.result.current.isOwnProfile).toBe(true);
+
+  const other = await renderHook(() => useProfile(42));
+  await waitFor(() => expect(other.result.current.loading).toBe(false));
+  expect(other.result.current.isOwnProfile).toBe(false);
+});

@@ -129,6 +129,9 @@ export function useProfile(profileId?: number) {
     loadList(tab, 'refresh');
   }, [tab, reloadProfile, loadList]);
 
+  /** Vrai une fois chargé si le profil affiché est celui de l'utilisateur connecté (faux avant). */
+  const isOwnProfile = viewerIdRef.current != null && viewerIdRef.current === ownerIdRef.current;
+
   return {
     profile,
     loading,
@@ -142,5 +145,6 @@ export function useProfile(profileId?: number) {
     loadMore,
     refresh,
     reloadProfile,
+    isOwnProfile,
   };
 }
