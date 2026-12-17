@@ -1,12 +1,16 @@
 import { Image } from 'expo-image';
 import { View } from 'react-native';
-import Svg, { Line } from 'react-native-svg';
+import Svg, { Polygon } from 'react-native-svg';
 import { Text } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { avatarShape, styles } from '@/styles/profile.styles';
 import { withCloudinaryAuto } from '@/utils/mediaUtils';
 
 const { size, cut, border } = avatarShape;
+const START = border / 2;
+const END = size - border / 2;
+// Contour tracé au milieu du liseré, coin bas-droit coupé.
+const FRAME_POINTS = `${START},${START} ${END},${START} ${END},${size - cut} ${size - cut},${END} ${START},${END}`;
 
 interface Props {
   picture: string | null;
@@ -20,7 +24,7 @@ export default function ProfileAvatar({ picture, username, highlighted = false }
   const borderColor = highlighted ? colors.accent : colors.borderStrong;
 
   return (
-    <View style={[styles.avatar, { backgroundColor: borderColor }]}>
+    <View style={styles.avatar}>
       <View style={styles.avatarInner}>
         {picture ? (
           <Image
@@ -36,14 +40,7 @@ export default function ProfileAvatar({ picture, username, highlighted = false }
       </View>
       <View style={styles.avatarCut} />
       <Svg width={size} height={size} style={styles.avatarFrame}>
-        <Line
-          x1={size - cut}
-          y1={size - border / 2}
-          x2={size - border / 2}
-          y2={size - cut}
-          stroke={borderColor}
-          strokeWidth={border}
-        />
+        <Polygon points={FRAME_POINTS} fill="none" stroke={borderColor} strokeWidth={border} />
       </Svg>
     </View>
   );
