@@ -109,7 +109,7 @@ test(`charge le profil d'un autre utilisateur avec mon id pour likedByMe`, async
   expect(mockGetUserProfile).toHaveBeenCalledWith(42, 'tok');
 });
 
-test(`isOwnProfile : vrai sans id ou avec mon id, faux pour l'id d'un autre`, async () => {
+test(`isOwnProfile : vrai sans id ou avec mon id, faux pour l'id d'un autre (viewerId reste le mien)`, async () => {
   mockGetUserPosts.mockResolvedValue({ posts: [], nextPage: null });
 
   const mine = await renderHook(() => useProfile());
@@ -124,4 +124,5 @@ test(`isOwnProfile : vrai sans id ou avec mon id, faux pour l'id d'un autre`, as
   const other = await renderHook(() => useProfile(42));
   await waitFor(() => expect(other.result.current.loading).toBe(false));
   expect(other.result.current.isOwnProfile).toBe(false);
+  expect(other.result.current.viewerId).toBe(7);
 });
