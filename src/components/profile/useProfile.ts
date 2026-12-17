@@ -16,10 +16,10 @@ const fetchByTab = {
 const emptyByTab = <T>(value: T): Record<ProfileTab, T> => ({ posts: value, liked: value });
 
 /**
- * Charge le profil de l'utilisateur connecté puis, par onglet (publications / likés),
- * la liste de posts associée avec pagination, refresh et dédup par id.
+ * Charge le profil `profileId` (ou, s'il est absent, celui de l'utilisateur connecté) puis, par
+ * onglet (publications / likés), la liste de posts associée avec pagination, refresh et dédup par id.
  */
-export function useProfile() {
+export function useProfile(profileId?: number) {
   const { getToken } = useAuth();
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -32,15 +32,19 @@ export function useProfile() {
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
 
-  const userIdRef = useRef<number | null>(null);
+  /** Profil affiché : à qui appartiennent les posts chargés. */
+  const ownerIdRef = useRef<number | null>(null);
+  /** Utilisateur connecté : sert à calculer `likedByMe` sur chaque post. */
+  const viewerIdRef = useRef<number | null>(null);
   const nextPageRef = useRef<Record<ProfileTab, number | null>>(emptyByTab(1));
   const loadedRef = useRef<Record<ProfileTab, boolean>>(emptyByTab(false));
   const loadingRef = useRef(false);
 
   const loadList = useCallback(
     async (target: ProfileTab, mode: LoadMode) => {
-      const userId = userIdRef.current;
-      if (userId == null || loadingRef.current) return;
+      const ownerId = ownerIdRef.current;
+      const viewerId = viewerIdRef.current;
+      if (ownerId == null || viewerId == null || loadingRef.current) return;
       const page = mode === 'more' ? nextPageRef.current[target] : 1;
       if (page == null) return;
 
@@ -52,7 +56,7 @@ export function useProfile() {
       try {
         const token = await getToken();
         if (!token) throw new Error('Session expirée, reconnecte-toi.');
-        const result = await fetchByTab[target](userId, userId, page, token);
+        const result = await fetchByTab[target](ownerId, viewerId, page, token);
         nextPageRef.current[target] = result.nextPage;
         loadedRef.current[target] = true;
         setPostsByTab((prev) => {
@@ -76,12 +80,12 @@ export function useProfile() {
   );
 
   const reloadProfile = useCallback(async () => {
-    const userId = userIdRef.current;
-    if (userId == null) return;
+    const ownerId = ownerIdRef.current;
+    if (ownerId == null) return;
     try {
       const token = await getToken();
       if (!token) return;
-      setProfile(await getUserProfile(userId, token));
+      setProfile(await getUserProfile(ownerId, token));
     } catch {
       // on conserve le profil déjà affiché en cas d'échec
     }
@@ -95,8 +99,9 @@ export function useProfile() {
         const token = await getToken();
         if (!token) throw new Error('Session expirée, reconnecte-toi.');
         const me = await getCurrentUser(token);
-        userIdRef.current = me.id;
-        setProfile(await getUserProfile(me.id, token));
+        viewerIdRef.current = me.id;
+        ownerIdRef.current = profileId ?? me.id;
+        setProfile(await getUserProfile(ownerIdRef.current, token));
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Erreur de chargement.');
       } finally {

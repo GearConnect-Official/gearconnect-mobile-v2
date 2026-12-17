@@ -98,3 +98,13 @@ test('loadMore ajoute la page suivante en dédupliquant par id', async () => {
   await waitFor(() => expect(result.current.posts).toHaveLength(3));
   expect(result.current.posts.map((p) => p.id)).toEqual([1, 2, 3]);
 });
+
+test(`charge le profil d'un autre utilisateur avec mon id pour likedByMe`, async () => {
+  mockGetUserPosts.mockResolvedValue({ posts: [post(1)], nextPage: 2 });
+
+  const { result } = await renderHook(() => useProfile(42));
+
+  await waitFor(() => expect(result.current.posts).toHaveLength(1));
+  expect(mockGetUserPosts).toHaveBeenCalledWith(42, 7, 1, 'tok');
+  expect(mockGetUserProfile).toHaveBeenCalledWith(42, 'tok');
+});
