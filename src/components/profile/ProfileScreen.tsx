@@ -54,7 +54,14 @@ export default function ProfileScreen() {
 
   const header = (
     <>
-      <ProfileHeader profile={profile} onEdit={() => setEditing(true)} />
+      <ProfileHeader
+        profile={profile}
+        action={
+          <Pressable style={styles.editButton} onPress={() => setEditing(true)}>
+            <Text style={styles.editButtonText}>Modifier le profil</Text>
+          </Pressable>
+        }
+      />
       <View style={styles.tabs}>
         <TabButton icon="th" active={tab === 'posts'} onPress={() => selectTab('posts')} />
         <TabButton icon="heart-o" active={tab === 'liked'} onPress={() => selectTab('liked')} />

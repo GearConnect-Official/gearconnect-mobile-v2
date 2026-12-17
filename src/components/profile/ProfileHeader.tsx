@@ -1,6 +1,7 @@
 import { FontAwesome } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { Pressable, Text, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { Text, View } from 'react-native';
 import { palette } from '@/styles/colors';
 import { styles } from '@/styles/profile.styles';
 import type { UserProfile } from '@/types/user.types';
@@ -8,11 +9,11 @@ import { withCloudinaryAuto } from '@/utils/mediaUtils';
 
 interface Props {
   profile: UserProfile;
-  onEdit: () => void;
+  action?: ReactNode;
 }
 
-/** En-tête du profil : photo, pseudo, nom, description et bouton de modification. */
-export default function ProfileHeader({ profile, onEdit }: Props) {
+/** En-tête du profil : photo, pseudo, nom, description et l'action fournie par l'écran (modifier, s'abonner…). */
+export default function ProfileHeader({ profile, action }: Props) {
   return (
     <View style={styles.header}>
       <View style={styles.identity}>
@@ -42,9 +43,7 @@ export default function ProfileHeader({ profile, onEdit }: Props) {
         <Text style={styles.description}>{profile.description}</Text>
       )}
 
-      <Pressable style={styles.editButton} onPress={onEdit}>
-        <Text style={styles.editButtonText}>Modifier le profil</Text>
-      </Pressable>
+      {action}
     </View>
   );
 }
