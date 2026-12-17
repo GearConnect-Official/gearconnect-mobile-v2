@@ -5,6 +5,7 @@ export { default as ProfileHeader } from './ProfileHeader';
 export { default as ProfileScreen } from './ProfileScreen';
 export { default as ReverificationModal } from './ReverificationModal';
 export { default as SettingsScreen } from './SettingsScreen';
+export { default as UserProfileScreen } from './UserProfileScreen';
 export { getDeletionDate } from './useAccountReactivation';
 export { useEditProfile } from './useEditProfile';
 export { type ProfileTab, useProfile } from './useProfile';

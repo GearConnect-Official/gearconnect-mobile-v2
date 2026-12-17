@@ -136,12 +136,14 @@ gearconnect-mobile-v2/
 │   │   ├── profile/                       # Composants profil
 │   │   │   ├── AccountReactivationScreen.tsx # Réactivation d'un compte en cours de suppression
 │   │   │   ├── ProfileScreen.tsx          # Écran profil (orchestrateur : useProfile + onglets)
+│   │   │   ├── UserProfileScreen.tsx      # Profil d'un autre utilisateur (lecture + abonnement)
 │   │   │   ├── ProfileHeader.tsx          # Photo, pseudo, description, bouton "Modifier"
 │   │   │   ├── ProfileGrid.tsx            # Grille 3 colonnes des posts (publications / likés)
 │   │   │   ├── EditProfileModal.tsx       # Popup : changer photo + description
 │   │   │   ├── ReverificationModal.tsx    # Popup : mot de passe avant une action sensible
 │   │   │   ├── SettingsScreen.tsx         # Paramètres : CGU, confidentialité, déconnexion, suppression
 │   │   │   ├── useProfile.ts              # Logique : profil + posts/likés paginés
+│   │   │   ├── useFollow.ts               # Logique : s'abonner / se désabonner
 │   │   │   ├── useEditProfile.ts          # Logique : édition photo + description
 │   │   │   ├── useAccountReactivation.ts  # Logique : date de suppression prévue, réactivation
 │   │   │   ├── useDeleteAccount.ts        # Logique : confirmation, vérif. d'identité, suppression du compte
