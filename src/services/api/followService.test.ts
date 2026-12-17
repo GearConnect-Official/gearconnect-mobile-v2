@@ -31,13 +31,24 @@ test('followUser envoie followerId et followingId et renvoie seulement les compt
 test('followUser signale la limite de débit (429)', async () => {
   mockFetch.mockResolvedValue({ ok: false, status: 429 });
 
-  await expect(followUser(7, 42, 'tok')).rejects.toThrow('Trop de requêtes, réessaie plus tard.');
+  await expect(followUser(7, 42, 'tok')).rejects.toThrow('Attends une minute et réessaie.');
 });
 
 test('followUser garde le message générique pour les autres erreurs', async () => {
   mockFetch.mockResolvedValue({ ok: false, status: 403 });
 
-  await expect(followUser(7, 42, 'tok')).rejects.toThrow('Impossible de suivre ce profil.');
+  await expect(followUser(7, 42, 'tok')).rejects.toThrow(
+    'L’abonnement n’a pas pu être enregistré. Réessaie.',
+  );
+});
+
+test('followUser remplace l’erreur réseau brute par un message lisible', async () => {
+  // fetch lève une erreur (et ne renvoie pas de réponse) quand le serveur est injoignable.
+  mockFetch.mockRejectedValue(new TypeError('Network request failed'));
+
+  await expect(followUser(7, 42, 'tok')).rejects.toThrow(
+    'Pas de connexion. Vérifie ton réseau et réessaie.',
+  );
 });
 
 test('unfollowUser appelle /users/unfollow et renvoie les compteurs', async () => {
@@ -57,6 +68,6 @@ test('unfollowUser garde le message générique en cas d’erreur', async () => 
   mockFetch.mockResolvedValue({ ok: false, status: 404 });
 
   await expect(unfollowUser(7, 42, 'tok')).rejects.toThrow(
-    'Impossible de ne plus suivre ce profil.',
+    'Le désabonnement n’a pas pu être enregistré. Réessaie.',
   );
 });

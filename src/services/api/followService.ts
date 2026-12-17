@@ -4,24 +4,34 @@ import type { FollowCounts } from '@/types/follow.types';
 const BASE = ENV.apiUrl;
 
 /**
- * S'abonne à `followingId` (POST /users/follow) et renvoie ses compteurs à jour.
- * `followerId` doit être l'utilisateur connecté (sinon 403 côté API).
+ * Appel commun à /users/follow et /users/unfollow : traduit les échecs en messages
+ * lisibles (réseau coupé, limite de débit, autre erreur) et renvoie les compteurs.
  */
-export async function followUser(
+async function postFollow(
+  path: '/users/follow' | '/users/unfollow',
   followerId: number,
   followingId: number,
   token: string,
+  errorMessage: string,
 ): Promise<FollowCounts> {
-  const res = await fetch(`${BASE}/users/follow`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ followerId, followingId }),
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ followerId, followingId }),
+    });
+  } catch {
+    // fetch ne lève une erreur que si le serveur est injoignable (pas de réseau, API coupée).
+    throw new Error('Pas de connexion. Vérifie ton réseau et réessaie.');
+  }
   if (res.status === 429) {
-    throw new Error('Trop de requêtes, réessaie plus tard.');
+    throw new Error(
+      'Tu t’es abonné à beaucoup de comptes d’un coup. Attends une minute et réessaie.',
+    );
   }
   if (!res.ok) {
-    throw new Error('Impossible de suivre ce profil.');
+    throw new Error(errorMessage);
   }
   const data = await res.json();
   return {
@@ -30,26 +40,35 @@ export async function followUser(
   };
 }
 
-/** Se désabonne de `followingId` (POST /users/unfollow) et renvoie ses compteurs à jour. */
-export async function unfollowUser(
+/**
+ * S'abonne à `followingId` (POST /users/follow) et renvoie ses compteurs à jour.
+ * `followerId` doit être l'utilisateur connecté (sinon 403 côté API).
+ */
+export function followUser(
   followerId: number,
   followingId: number,
   token: string,
 ): Promise<FollowCounts> {
-  const res = await fetch(`${BASE}/users/unfollow`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ followerId, followingId }),
-  });
-  if (res.status === 429) {
-    throw new Error('Trop de requêtes, réessaie plus tard.');
-  }
-  if (!res.ok) {
-    throw new Error('Impossible de ne plus suivre ce profil.');
-  }
-  const data = await res.json();
-  return {
-    followersCount: data.followersCount,
-    followingCount: data.followingCount,
-  };
+  return postFollow(
+    '/users/follow',
+    followerId,
+    followingId,
+    token,
+    'L’abonnement n’a pas pu être enregistré. Réessaie.',
+  );
+}
+
+/** Se désabonne de `followingId` (POST /users/unfollow) et renvoie ses compteurs à jour. */
+export function unfollowUser(
+  followerId: number,
+  followingId: number,
+  token: string,
+): Promise<FollowCounts> {
+  return postFollow(
+    '/users/unfollow',
+    followerId,
+    followingId,
+    token,
+    'Le désabonnement n’a pas pu être enregistré. Réessaie.',
+  );
 }
