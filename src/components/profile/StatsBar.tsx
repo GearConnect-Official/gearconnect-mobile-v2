@@ -10,8 +10,12 @@ const ITEMS: { key: keyof ProfileStats; label: string }[] = [
   { key: 'events', label: 'Événements' },
 ];
 
+interface Props {
+  stats: ProfileStats;
+}
+
 /** Compteurs du profil. Une colonne sans valeur est masquée, et la barre entière si aucune n'en a. */
-export default function StatsBar({ stats }: { stats: ProfileStats }) {
+export default function StatsBar({ stats }: Props) {
   const visible = ITEMS.filter((item) => stats[item.key] != null);
   if (visible.length === 0) return null;
 
