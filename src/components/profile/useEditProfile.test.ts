@@ -15,7 +15,15 @@ jest.mock('@/services/api/userService', () => ({
 }));
 
 function profile(description: string | null = 'bio'): UserProfile {
-  return { id: 1, username: 'me', name: 'Me', description, profilePicture: null, isVerify: false };
+  return {
+    id: 1,
+    username: 'me',
+    name: 'Me',
+    description,
+    profilePicture: null,
+    isVerify: false,
+    stats: {},
+  };
 }
 
 beforeEach(() => {

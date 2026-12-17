@@ -13,6 +13,16 @@ export interface UserProfile {
   description: string | null;
   profilePicture: string | null;
   isVerify: boolean;
+  /** Compteurs du profil ; une valeur absente = l'API ne la fournit pas encore (colonne masquée). */
+  stats: ProfileStats;
+}
+
+/** Compteurs affichés sous l'identité (issus du `_count` de GET /users/:id). */
+export interface ProfileStats {
+  posts?: number;
+  followers?: number;
+  following?: number;
+  events?: number;
 }
 
 /** Champs modifiables du profil envoyés à PUT /users/:id. */

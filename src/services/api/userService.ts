@@ -13,6 +13,12 @@ function toUserProfile(raw: {
   description?: string | null;
   profilePicture?: string | null;
   isVerify?: boolean;
+  _count?: {
+    posts?: number;
+    followers?: number;
+    following?: number;
+    eventParticipations?: number;
+  };
 }): UserProfile {
   return {
     id: raw.id,
@@ -21,6 +27,12 @@ function toUserProfile(raw: {
     description: raw.description ?? null,
     profilePicture: raw.profilePicture ?? null,
     isVerify: Boolean(raw.isVerify),
+    stats: {
+      posts: raw._count?.posts,
+      followers: raw._count?.followers,
+      following: raw._count?.following,
+      events: raw._count?.eventParticipations,
+    },
   };
 }
 

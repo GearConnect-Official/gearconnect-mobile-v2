@@ -31,5 +31,21 @@ test('getUserProfile normalise le profil renvoyé par l’API', async () => {
     description: null,
     profilePicture: null,
     isVerify: true,
+    stats: { posts: undefined, followers: undefined, following: undefined, events: undefined },
   });
+});
+
+test('getUserProfile reprend les compteurs du _count de l’API', async () => {
+  mockFetch.mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      id: 3,
+      username: 'bob',
+      _count: { posts: 24, followers: 248, following: 186, eventParticipations: 7 },
+    }),
+  });
+
+  const profile = await getUserProfile(3, 'tok');
+  expect(profile.stats).toEqual({ posts: 24, followers: 248, following: 186, events: 7 });
 });

@@ -44,6 +44,7 @@ beforeEach(() => {
     description: 'bio',
     profilePicture: null,
     isVerify: false,
+    stats: {},
   });
 });
 
