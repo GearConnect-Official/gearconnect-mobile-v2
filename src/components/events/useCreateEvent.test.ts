@@ -647,30 +647,92 @@ test("submit — sans média, n'appelle pas l'envoi des médias", async () => {
   expect(uploadEventMedia).not.toHaveBeenCalled();
 });
 
-test('submit — échec des médias : événement non recréé, échec signalé, retry ciblé', async () => {
+test('submit — échec des médias : affiche le message du back, retry avec la sélection actuelle', async () => {
   (createEvent as jest.Mock).mockResolvedValue({ id: 99 });
   (uploadEventMedia as jest.Mock)
-    .mockRejectedValueOnce(new Error('502'))
+    .mockRejectedValueOnce(new Error('Une image dépasse 10 Mo'))
     .mockResolvedValueOnce(undefined);
   const { result } = await renderHook(() => useCreateEvent());
   await fillRequired(result);
-  mockGalleryPick(['file:///logo.jpg']);
+  mockGalleryPick(['file:///trop-lourde.jpg', 'file:///ok.jpg']);
   await act(async () => {
-    await result.current.pickLogo();
+    await result.current.pickImages();
   });
 
   await act(async () => {
     await result.current.submit();
   });
 
-  expect(result.current.error).toMatch(/créé.*logo et images/i);
+  expect(result.current.error).toMatch(/créé/i);
+  expect(result.current.error).toMatch(/Une image dépasse 10 Mo/);
   expect(mockBack).not.toHaveBeenCalled();
 
+  // L'utilisateur retire l'image fautive puis réessaie.
+  await act(async () => {
+    result.current.removeImage(0);
+  });
   await act(async () => {
     await result.current.submit();
   });
 
   expect(createEvent).toHaveBeenCalledTimes(1);
-  expect(uploadEventMedia).toHaveBeenCalledTimes(2);
+  expect(uploadEventMedia).toHaveBeenLastCalledWith(
+    99,
+    { logo: null, images: [expect.objectContaining({ uri: 'file:///ok.jpg' })] },
+    'token-abc',
+  );
   expect(mockBack).toHaveBeenCalled();
+});
+
+test('submit — médias tous retirés après un échec : plus rien à envoyer, on quitte', async () => {
+  (createEvent as jest.Mock).mockResolvedValue({ id: 99 });
+  (uploadEventMedia as jest.Mock).mockRejectedValueOnce(
+    new Error('Seules les images sont acceptées'),
+  );
+  const { result } = await renderHook(() => useCreateEvent());
+  await fillRequired(result);
+  mockGalleryPick(['file:///a.jpg']);
+  await act(async () => {
+    await result.current.pickImages();
+  });
+  await act(async () => {
+    await result.current.submit();
+  });
+  await act(async () => {
+    result.current.removeImage(0);
+  });
+
+  await act(async () => {
+    await result.current.submit();
+  });
+
+  expect(uploadEventMedia).toHaveBeenCalledTimes(1);
+  expect(mockBack).toHaveBeenCalled();
+});
+
+test('pickImages — refuse une image de plus de 10 Mo avec un message clair', async () => {
+  (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({
+    canceled: false,
+    assets: [{ uri: 'file:///lourde.jpg', width: 4000, height: 3000, fileSize: 11 * 1024 * 1024 }],
+  });
+  const { result } = await renderHook(() => useCreateEvent());
+
+  await act(async () => {
+    await result.current.pickImages();
+  });
+
+  expect(result.current.images).toHaveLength(0);
+  expect(result.current.error).toMatch(/dépasse 10 Mo/i);
+});
+
+test('pickImages — taille inconnue : on laisse passer, le back tranchera', async () => {
+  mockGalleryPick(['file:///inconnue.jpg']);
+  const { result } = await renderHook(() => useCreateEvent());
+
+  await act(async () => {
+    await result.current.pickImages();
+  });
+
+  expect(result.current.images).toHaveLength(1);
+  expect(result.current.error).toBeUndefined();
 });

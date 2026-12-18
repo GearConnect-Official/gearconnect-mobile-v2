@@ -41,8 +41,10 @@ const EMPTY_PRODUCT: ProductDraft = { name: '', price: '', link: '' };
 
 /** Nombre max d'images par événement, logo non compris (limite du back). */
 const MAX_EVENT_IMAGES = 10;
+/** Taille max d'une image (limite du back) : au-delà, il la refuse après la création de l'événement. */
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
-/** Ouvre la galerie (images seulement, compressées sous la limite de 10 Mo de Cloudinary). */
+/** Ouvre la galerie (images seulement, compressées, et refusées si elles dépassent 10 Mo). */
 async function pickImagesFromGallery(limit: number): Promise<SelectedMedia[]> {
   const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!permission.granted) {
@@ -55,6 +57,13 @@ async function pickImagesFromGallery(limit: number): Promise<SelectedMedia[]> {
     selectionLimit: limit,
   });
   if (result.canceled) return [];
+  // `fileSize` peut être absent selon la plateforme : dans ce cas le back tranche.
+  const tooBig = result.assets.some(
+    (asset) => asset.fileSize !== undefined && asset.fileSize > MAX_IMAGE_BYTES,
+  );
+  if (tooBig) {
+    throw new Error('Une image dépasse 10 Mo : choisis-en une plus légère.');
+  }
   return result.assets.map((asset) => ({
     uri: asset.uri,
     type: 'IMAGE',
@@ -72,9 +81,14 @@ function toErrorMessage(e: unknown, fallback: string): string {
   return e.message;
 }
 
-/** Rattache les tags puis crée les produits ; renvoie ce qui a échoué. */
-async function saveExtras(eventId: number, work: ExtrasWork, token: string): Promise<ExtrasWork> {
-  const failed: ExtrasWork = { tags: [], products: [], media: null };
+/** Ce qui a échoué à l'étape 2 ; `mediaError` est le message de l'API pour le logo et les images. */
+interface FailedExtras extends ExtrasWork {
+  mediaError: string | null;
+}
+
+/** Rattache les tags, crée les produits puis envoie les médias ; renvoie ce qui a échoué. */
+async function saveExtras(eventId: number, work: ExtrasWork, token: string): Promise<FailedExtras> {
+  const failed: FailedExtras = { tags: [], products: [], media: null, mediaError: null };
 
   for (const tag of work.tags) {
     let current = tag;
@@ -109,8 +123,9 @@ async function saveExtras(eventId: number, work: ExtrasWork, token: string): Pro
   if (work.media) {
     try {
       await uploadEventMedia(eventId, work.media, token);
-    } catch {
+    } catch (e) {
       failed.media = work.media;
+      failed.mediaError = toErrorMessage(e, "L'envoi a échoué.");
     }
   }
 
@@ -379,17 +394,22 @@ export function useCreateEvent() {
         setCreatedEventId(eventId);
       }
 
-      const work: ExtrasWork = remainingExtras ?? {
-        tags: [
-          ...selectedTagIds.map((id) => ({
-            id,
-            name: availableTags.find((t) => t.id === id)?.name ?? `#${id}`,
-          })),
-          ...newTags.map((tagName) => ({ id: null, name: tagName })),
-        ],
-        products,
-        media: logo || images.length > 0 ? { logo, images } : null,
-      };
+      // Les médias se renvoient avec la sélection actuelle : l'utilisateur peut avoir retiré
+      // l'image refusée par le back entre-temps.
+      const currentMedia = logo || images.length > 0 ? { logo, images } : null;
+      const work: ExtrasWork = remainingExtras
+        ? { ...remainingExtras, media: remainingExtras.media ? currentMedia : null }
+        : {
+            tags: [
+              ...selectedTagIds.map((id) => ({
+                id,
+                name: availableTags.find((t) => t.id === id)?.name ?? `#${id}`,
+              })),
+              ...newTags.map((tagName) => ({ id: null, name: tagName })),
+            ],
+            products,
+            media: currentMedia,
+          };
       const failed = await saveExtras(eventId, work, token);
 
       if (failed.tags.length === 0 && failed.products.length === 0 && !failed.media) {
@@ -397,14 +417,22 @@ export function useCreateEvent() {
         return;
       }
       setRemainingExtras(failed);
-      const parts = [
+
+      const unsaved = [
         ...failed.tags.map((t) => `tag « ${t.name} »`),
         ...failed.products.map((p) => `produit « ${p.name} »`),
-        ...(failed.media ? ['logo et images'] : []),
       ];
-      setError(
-        `L'événement est créé, mais n'a pas pu être enregistré : ${parts.join(', ')}. Réessaie pour renvoyer uniquement ces éléments.`,
-      );
+      const sentences = ["L'événement est créé."];
+      if (unsaved.length > 0) sentences.push(`Non enregistré : ${unsaved.join(', ')}.`);
+      if (failed.media) {
+        sentences.push(`Logo et images non envoyés : ${failed.mediaError?.replace(/\.$/, '')}.`);
+        sentences.push(
+          'Modifie ta sélection si besoin, puis réessaie : seuls ces éléments seront renvoyés.',
+        );
+      } else {
+        sentences.push('Réessaie pour renvoyer uniquement ces éléments.');
+      }
+      setError(sentences.join(' '));
     } catch (e) {
       setError(toErrorMessage(e, 'Erreur lors de la création.'));
     } finally {
