@@ -1,8 +1,9 @@
 import { StyleSheet } from 'react-native';
-import { palette } from './colors';
-import { radius } from './sizes';
+import { colors } from './colors';
+import { radius } from './radius';
 
-const ICON_BUTTON_SIZE = 40;
+// Même hauteur qu'un champ Input, pour s'aligner à côté.
+const ICON_BUTTON_SIZE = 44;
 
 export const styles = StyleSheet.create({
   button: {
@@ -11,12 +12,18 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: palette.gray200,
+    borderColor: colors.border,
     borderRadius: radius.md,
-    backgroundColor: palette.white,
+    backgroundColor: colors.surface1,
   },
-  buttonHighlighted: {
-    borderColor: palette.primary,
-    backgroundColor: palette.primary,
+  pressed: {
+    borderColor: colors.borderStrong,
+  },
+  highlighted: {
+    borderColor: colors.accent,
+    backgroundColor: colors.accent,
+  },
+  disabled: {
+    opacity: 0.4,
   },
 });

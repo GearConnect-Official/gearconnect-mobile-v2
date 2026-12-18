@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
-import { palette } from './colors';
-import { radius } from './sizes';
+import { colors } from './colors';
+import { radius } from './radius';
 import { spacing } from './spacing';
-import { typography } from './typography';
+import { textStyles } from './typography';
 
 const MULTILINE_MIN_HEIGHT = 96;
 const MAP_HEIGHT = 200;
@@ -10,123 +10,116 @@ const MAP_HEIGHT = 200;
 export const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: palette.white,
+    backgroundColor: colors.background,
   },
   flex: {
     flex: 1,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
+  errorBanner: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: palette.gray200,
+    backgroundColor: colors.surface1,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.danger,
   },
-  headerTitle: {
-    fontSize: typography.subtitle.fontSize,
-    fontWeight: typography.subtitle.fontWeight,
-    color: palette.black,
-  },
-  container: {
-    flex: 1,
-    backgroundColor: palette.gray100,
-    padding: spacing.xl,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: palette.gray200,
-    borderRadius: radius.sm,
+  content: {
     padding: spacing.md,
-    fontSize: typography.body.fontSize,
-    color: palette.gray900,
-    backgroundColor: palette.white,
-    marginBottom: spacing.md,
+    paddingBottom: spacing.xl,
+    gap: spacing.md,
+  },
+  section: {
     marginTop: spacing.md,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
   },
-  button: {
-    backgroundColor: palette.primary,
-    borderRadius: radius.sm,
-    paddingVertical: spacing.md,
+  field: {
+    gap: spacing.xs,
+  },
+  // Champ cliquable (date sur Android) aligné sur le style des Input.
+  fakeInput: {
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface1,
+  },
+  dateRow: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.sm,
   },
-  buttonText: {
-    fontSize: typography.label.fontSize,
-    fontWeight: typography.label.fontWeight,
-    color: palette.white,
-  },
-  buttonSubmit: {
-    backgroundColor: palette.primary,
-    borderRadius: radius.sm,
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-    marginTop: spacing.md,
-  },
-  errorBanner: {
-    color: palette.error,
-    fontSize: typography.body.fontSize,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.sm,
-    backgroundColor: palette.white,
-  },
-  sectionTitle: {
-    fontSize: typography.label.fontSize,
-    fontWeight: typography.label.fontWeight,
-    color: palette.gray900,
-    marginTop: spacing.lg,
-  },
-  required: {
-    color: palette.error,
-  },
-  inputMultiline: {
+  multiline: {
     minHeight: MULTILINE_MIN_HEIGHT,
     textAlignVertical: 'top',
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  hint: {
-    marginTop: spacing.md,
-    fontSize: typography.body.fontSize,
-    color: palette.gray500,
+  map: {
+    height: MAP_HEIGHT,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden',
   },
   inlineRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     gap: spacing.sm,
   },
   inlineInput: {
     flex: 1,
   },
-  chip: {
+  listRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingLeft: spacing.md,
     borderWidth: 1,
-    borderColor: palette.gray200,
-    borderRadius: radius.full,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface1,
+  },
+  listText: {
+    flex: 1,
+  },
+  result: {
     paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  mediaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  chip: {
+    paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
-    backgroundColor: palette.white,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surface1,
   },
   chipSelected: {
-    borderColor: palette.primary,
+    borderColor: colors.accent,
+    backgroundColor: colors.surface2,
   },
-  chipText: {
-    fontSize: typography.body.fontSize,
-    color: palette.gray900,
+  footer: {
+    padding: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    backgroundColor: colors.background,
   },
-  listItem: {
-    paddingVertical: spacing.sm,
-    color: palette.gray900,
-    fontSize: typography.body.fontSize,
-  },
-  map: {
-    height: MAP_HEIGHT,
-    borderRadius: radius.sm,
-    marginVertical: spacing.md,
+  mono: {
+    ...textStyles.mono,
+    color: colors.textPrimary,
   },
 });
-
-export const placeholderColor = palette.gray500;

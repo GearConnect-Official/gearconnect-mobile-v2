@@ -1,7 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { Pressable, View } from 'react-native';
-import { palette } from '@/styles/colors';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/mediaThumbnail.styles';
 
 interface Props {
@@ -21,7 +21,7 @@ export default function MediaThumbnail({ uri, onRemove }: Props) {
         accessibilityRole="button"
         accessibilityLabel="Retirer l'image"
       >
-        <Feather name="x" size={14} color={palette.white} />
+        <Feather name="x" size={14} color={colors.textPrimary} />
       </Pressable>
     </View>
   );

@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
-import { TouchableOpacity } from 'react-native';
-import { palette } from '@/styles/colors';
+import { Pressable } from 'react-native';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/iconButton.styles';
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
   onPress: () => void;
   disabled?: boolean;
   color?: string;
-  /** Met le bouton en avant (fond plein) pour inviter à cliquer dessus. */
+  /** Met le bouton en avant (fond rouge) pour inviter à cliquer dessus. */
   highlighted?: boolean;
 }
 
@@ -20,19 +20,24 @@ export default function IconButton({
   label,
   onPress,
   disabled,
-  color = palette.primary,
+  color = colors.textPrimary,
   highlighted = false,
 }: Props) {
   return (
-    <TouchableOpacity
-      style={[styles.button, highlighted && styles.buttonHighlighted]}
+    <Pressable
+      style={({ pressed }) => [
+        styles.button,
+        pressed && styles.pressed,
+        highlighted && styles.highlighted,
+        disabled && styles.disabled,
+      ]}
       onPress={onPress}
       disabled={disabled}
       hitSlop={10}
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <Feather name={icon} size={18} color={highlighted ? palette.white : color} />
-    </TouchableOpacity>
+      <Feather name={icon} size={18} color={highlighted ? colors.onAccent : color} />
+    </Pressable>
   );
 }

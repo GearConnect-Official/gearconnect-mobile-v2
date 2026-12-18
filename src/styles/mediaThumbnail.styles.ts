@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { palette } from './colors';
-import { radius } from './sizes';
+import { colors } from './colors';
+import { radius } from './radius';
+import { spacing } from './spacing';
 
 const THUMB_SIZE = 72;
 
@@ -8,20 +9,22 @@ export const styles = StyleSheet.create({
   wrapper: {
     width: THUMB_SIZE,
     height: THUMB_SIZE,
-    borderRadius: radius.sm,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
     overflow: 'hidden',
   },
   image: {
     width: '100%',
     height: '100%',
-    backgroundColor: palette.gray200,
+    backgroundColor: colors.surface2,
   },
   remove: {
     position: 'absolute',
-    top: 2,
-    right: 2,
+    top: spacing.xxs,
+    right: spacing.xxs,
     borderRadius: radius.full,
-    backgroundColor: palette.gray900,
-    padding: 2,
+    backgroundColor: colors.overlay,
+    padding: spacing.xxs,
   },
 });
