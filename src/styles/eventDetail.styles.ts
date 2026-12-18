@@ -4,11 +4,28 @@ import { spacing } from './spacing';
 import { typography } from './typography';
 
 export const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: palette.white,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: palette.gray200,
+  },
+  headerTitle: {
+    fontSize: typography.subtitle.fontSize,
+    fontWeight: typography.subtitle.fontWeight,
+    color: palette.black,
+  },
   container: {
     flex: 1,
     backgroundColor: palette.gray100,
     padding: spacing.md,
-    paddingTop: spacing.header,
   },
   title: {
     fontSize: typography.title.fontSize,
