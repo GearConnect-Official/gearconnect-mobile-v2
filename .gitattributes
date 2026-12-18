@@ -1,0 +1,2 @@
+# Force LF partout (Biome attend du LF, évite les CRLF au checkout sous Windows)
+* text=auto eol=lf

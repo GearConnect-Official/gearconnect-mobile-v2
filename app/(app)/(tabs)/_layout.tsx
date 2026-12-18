@@ -8,7 +8,14 @@ function TabBarIcon(props: {
   name: React.ComponentProps<typeof FontAwesome>['name'];
   color: ColorValue;
 }) {
-  return <FontAwesome size={24} {...props} />;
+  // RN 0.88 : ColorValue inclut null/number, refusés par FontAwesome. Nos couleurs de tab sont des strings.
+  return (
+    <FontAwesome
+      size={24}
+      name={props.name}
+      color={typeof props.color === 'string' ? props.color : undefined}
+    />
+  );
 }
 
 export default function TabLayout() {

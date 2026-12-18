@@ -1,9 +1,9 @@
 import { ENV } from '@/config/env';
+import { File } from 'expo-file-system';
 import type { CreatePostInput, FeedPost, Post, PostsPage, SelectedMedia } from '@/types/post.types';
 import type { CurrentUser } from '@/types/user.types';
 
 const BASE = ENV.apiUrl;
-
 const PAGE_SIZE = 10;
 
 /** Transforme un post brut de l'API en FeedPost : compteurs dérivés des interactions. */
@@ -21,7 +21,9 @@ function toFeedPost(post: Post, currentUserId: number): FeedPost {
     },
     media: post.media,
     likeCount: interactions.filter((i) => i.like).length,
-    commentCount: interactions.filter((i) => Boolean(i.comment)).length,
+    commentCount: post._count?.comments ?? 0,
+    // Le partage est un événement append-only (modèle Share dédié) : compté via _count.
+    shareCount: post._count?.shares ?? 0,
     likedByMe: interactions.some((i) => i.userId === currentUserId && i.like),
   };
 }
@@ -45,6 +47,21 @@ export async function getPosts(
   };
 }
 
+/** Récupère un post seul (GET /posts/:id) et le normalise en FeedPost. */
+export async function getPostById(
+  id: number,
+  currentUserId: number,
+  token: string,
+): Promise<FeedPost> {
+  const res = await fetch(`${BASE}/posts/${id}?userId=${currentUserId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    throw new Error('Impossible de charger le post partagé.');
+  }
+  const data: Post = await res.json();
+  return toFeedPost(data, currentUserId);
+}
 /** Réponse brute des endpoints profil (/posts/user/:id, /posts/liked/:id) : posts + méta utilisateur. */
 interface UserPostsResponse {
   posts: Post[];
@@ -110,14 +127,13 @@ export async function getCurrentUser(token: string): Promise<CurrentUser> {
   };
 }
 
-/** Construit l'objet fichier RN ({ uri, name, type }) attendu par FormData. */
-function toFormFile(media: SelectedMedia) {
-  const ext =
-    media.uri.split('.').pop()?.split('?')[0]?.toLowerCase() ??
-    (media.type === 'VIDEO' ? 'mp4' : 'jpg');
-  const name = `upload.${ext}`;
-  const type = media.type === 'VIDEO' ? `video/${ext}` : `image/${ext === 'jpg' ? 'jpeg' : ext}`;
-  return { uri: media.uri, name, type };
+/**
+ * Depuis Expo SDK 58, le `fetch` global est `expo/fetch`, qui refuse les objets
+ * RN `{ uri, name, type }` dans un FormData. On passe donc un `File`
+ * d'expo-file-system (il expose `name`, `type` et `bytes()`).
+ */
+function toFormFile(media: SelectedMedia): Blob {
+  return new File(media.uri) as unknown as Blob;
 }
 
 /**
@@ -129,8 +145,7 @@ export async function createPost(input: CreatePostInput, token: string): Promise
   form.append('body', input.body);
   form.append('userId', String(input.userId));
   for (const m of input.media) {
-    // RN's FormData accepts { uri, name, type } objects, not actual Blobs.
-    form.append('media', toFormFile(m) as unknown as Blob);
+    form.append('media', toFormFile(m));
   }
 
   const res = await fetch(`${BASE}/posts`, {

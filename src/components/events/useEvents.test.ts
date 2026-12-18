@@ -6,6 +6,12 @@ jest.mock('@/services/api/eventService', () => ({
   getAllEvents: jest.fn(),
 }));
 
+jest.mock('@clerk/expo', () => ({
+  useAuth: () => ({
+    getToken: jest.fn().mockResolvedValue('token123'),
+  }),
+}));
+
 test('Events retournés', async () => {
   (getAllEvents as jest.Mock).mockResolvedValue([
     {
@@ -14,7 +20,7 @@ test('Events retournés', async () => {
       location: { name: 'Circuit de Monaco', latitude: 43.7, longitude: 7.4 },
       date: '2026-07-15T10:00:00Z',
       organizerId: 'user1',
-      participantIds: [],
+      participantsCount: 0,
     },
   ]);
 
@@ -28,10 +34,11 @@ test('Events retournés', async () => {
       location: { name: 'Circuit de Monaco', latitude: 43.7, longitude: 7.4 },
       date: '2026-07-15T10:00:00Z',
       organizerId: 'user1',
-      participantIds: [],
+      participantsCount: 0,
     },
   ]);
   expect(result.current.isLoading).toBe(false);
+  expect(getAllEvents).toHaveBeenCalledWith('token123');
 });
 
 test('List vide', async () => {

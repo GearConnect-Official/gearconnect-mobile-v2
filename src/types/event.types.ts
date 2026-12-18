@@ -7,5 +7,8 @@ export type Event = {
   longitude: number | null;
   date: string;
   organizerId: string;
-  participantIds: number[];
+  participantsCount: number;
+  /** Renseigné par GET /events/:id uniquement. */
+  isParticipant?: boolean;
+  distanceKm: number;
 };

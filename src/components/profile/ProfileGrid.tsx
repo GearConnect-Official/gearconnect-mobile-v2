@@ -53,7 +53,9 @@ export default function ProfileGrid({
         )
       }
       ListFooterComponent={
-        loadingMore ? <ActivityIndicator style={styles.footer} color={palette.primary} /> : null
+        loadingMore ? (
+          <ActivityIndicator style={styles.footer} color={palette.primary} />
+        ) : undefined
       }
     />
   );

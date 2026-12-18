@@ -35,6 +35,12 @@ export const styles = StyleSheet.create({
     color: palette.gray500,
     marginBottom: spacing.lg,
   },
+  message: {
+    fontSize: typography.body.fontSize,
+    fontWeight: typography.body.fontWeight,
+    color: palette.gray500,
+    marginTop: spacing.md,
+  },
   joinBtn: {
     backgroundColor: palette.primary,
     borderRadius: 8,
