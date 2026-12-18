@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { CONTROL_SIZE } from './map.styles';
 import { radius } from './radius';
+import { borderWidth } from './sizing';
 import { spacing } from './spacing';
 
 export const styles = StyleSheet.create({
@@ -15,7 +16,7 @@ export const styles = StyleSheet.create({
     margin: spacing.md,
     padding: spacing.xs,
     gap: spacing.xs,
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     borderRadius: radius.md,
     backgroundColor: colors.surface1,
@@ -28,7 +29,7 @@ export const styles = StyleSheet.create({
   },
   toggleBtnActive: {
     backgroundColor: colors.surface2,
-    borderBottomWidth: 2,
+    borderBottomWidth: borderWidth.medium,
     borderBottomColor: colors.accent,
   },
   // Même taille et mêmes coins que « Me recentrer », en rouge, posé juste au-dessus.

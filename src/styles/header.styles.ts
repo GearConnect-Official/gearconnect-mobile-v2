@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native';
+import { opacity } from './sizing';
 import { spacing } from './spacing';
 
 export const styles = StyleSheet.create({
@@ -6,6 +7,6 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   disabled: {
-    opacity: 0.4,
+    opacity: opacity.disabled,
   },
 });

@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/commentItem.styles';
+import { iconSize } from '@/styles/sizing';
 import type { FeedComment } from '@/types/comment.types';
 import { withCloudinaryAuto } from '@/utils/mediaUtils';
 import { LikeButton } from '../likes';
@@ -59,7 +60,7 @@ export default function CommentItem({
             />
           ) : (
             <View style={[styles.avatar, styles.avatarFallback]}>
-              <Feather name="user" size={14} color={colors.textMuted} />
+              <Feather name="user" size={iconSize.sm} color={colors.textMuted} />
             </View>
           )}
         </Pressable>
@@ -70,7 +71,9 @@ export default function CommentItem({
                 {author.username}
               </Text>
             </Pressable>
-            {author.isVerify && <FontAwesome name="check-circle" size={12} color={colors.accent} />}
+            {author.isVerify && (
+              <FontAwesome name="check-circle" size={iconSize.xs} color={colors.accent} />
+            )}
           </View>
           {replyTo && comment.replyToId != null && onGoToComment ? (
             <Pressable onPress={() => onGoToComment(comment.replyToId as number)} hitSlop={8}>

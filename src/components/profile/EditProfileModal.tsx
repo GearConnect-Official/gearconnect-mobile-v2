@@ -11,6 +11,7 @@ import {
 import { Button, Input, Text } from '@/components/ui';
 import { styles } from '@/styles/editProfileModal.styles';
 import { sheetStyles } from '@/styles/sheet.styles';
+import { hitSlop } from '@/styles/sizing';
 import type { UserProfile } from '@/types/user.types';
 import ProfileAvatar from './ProfileAvatar';
 import { useEditProfile } from './useEditProfile';
@@ -68,7 +69,7 @@ export default function EditProfileModal({ visible, profile, onClose, onSaved }:
             <Pressable
               style={styles.avatarPicker}
               onPress={pickImage}
-              hitSlop={8}
+              hitSlop={hitSlop.sm}
               accessibilityRole="button"
               accessibilityLabel="Changer la photo"
             >

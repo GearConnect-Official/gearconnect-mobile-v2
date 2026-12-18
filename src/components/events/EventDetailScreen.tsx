@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, DateBlock, ScreenHeader, Text } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/eventDetail.styles';
+import { iconSize } from '@/styles/sizing';
 import { formatEventTime } from '@/utils/dateUtils';
 import { useEventDetail } from './useEventDetail';
 
@@ -34,11 +35,11 @@ export default function EventDetailScreen() {
               <View style={styles.heroText}>
                 <Text variant="title">{event.name}</Text>
                 <View style={styles.meta}>
-                  <Feather name="map-pin" size={14} color={colors.textSecondary} />
+                  <Feather name="map-pin" size={iconSize.sm} color={colors.textSecondary} />
                   <Text color="textSecondary">{event.location}</Text>
                 </View>
                 <View style={styles.meta}>
-                  <Feather name="clock" size={14} color={colors.textSecondary} />
+                  <Feather name="clock" size={iconSize.sm} color={colors.textSecondary} />
                   <Text variant="mono" color="textSecondary">
                     {formatEventTime(event.date)}
                   </Text>

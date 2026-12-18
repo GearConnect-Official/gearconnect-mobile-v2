@@ -3,6 +3,7 @@ import { Pressable } from 'react-native';
 import Text from '@/components/ui/Text';
 import { styles } from '@/styles/actionButton.styles';
 import { colors } from '@/styles/colors';
+import { hitSlop } from '@/styles/sizing';
 
 interface Props {
   liked: boolean;
@@ -17,7 +18,7 @@ export default function LikeButton({ liked, count, onPress, size = 20 }: Props) 
     <Pressable
       style={styles.button}
       onPress={onPress}
-      hitSlop={8}
+      hitSlop={hitSlop.sm}
       accessibilityRole="button"
       accessibilityState={{ selected: liked }}
       accessibilityLabel={liked ? 'Retirer le like' : 'Liker'}

@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { radius } from './radius';
+import { borderWidth } from './sizing';
 import { spacing } from './spacing';
 
 export const styles = StyleSheet.create({
@@ -34,7 +35,7 @@ export const styles = StyleSheet.create({
   },
   stats: {
     flexDirection: 'row',
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     borderRadius: radius.md,
     backgroundColor: colors.surface1,
@@ -49,7 +50,7 @@ export const styles = StyleSheet.create({
   },
   footer: {
     padding: spacing.md,
-    borderTopWidth: 1,
+    borderTopWidth: borderWidth.thin,
     borderTopColor: colors.border,
   },
 });

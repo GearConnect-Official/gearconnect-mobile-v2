@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { Pressable } from 'react-native';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/iconButton.styles';
+import { iconSize } from '@/styles/sizing';
 
 interface Props {
   icon: keyof typeof Feather.glyphMap;
@@ -37,7 +38,7 @@ export default function IconButton({
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <Feather name={icon} size={18} color={highlighted ? colors.onAccent : color} />
+      <Feather name={icon} size={iconSize.lg} color={highlighted ? colors.onAccent : color} />
     </Pressable>
   );
 }

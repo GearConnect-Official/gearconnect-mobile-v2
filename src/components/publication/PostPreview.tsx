@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { MediaCarousel } from '@/components/feed';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/postPreview.styles';
+import { iconSize } from '@/styles/sizing';
 import type { SelectedMedia } from '@/types/post.types';
 import { withCloudinaryAuto } from '@/utils/mediaUtils';
 
@@ -26,7 +27,7 @@ export default function PostPreview({ author, media, body = '' }: Props) {
           />
         ) : (
           <View style={[styles.avatar, styles.avatarFallback]}>
-            <Feather name="user" size={14} color={colors.textMuted} />
+            <Feather name="user" size={iconSize.sm} color={colors.textMuted} />
           </View>
         )}
         <Text style={styles.username}>{author.username}</Text>

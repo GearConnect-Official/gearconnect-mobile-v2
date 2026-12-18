@@ -2,6 +2,7 @@ import { ActivityIndicator, Pressable } from 'react-native';
 import { ScreenHeader, Text } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/header.styles';
+import { hitSlop } from '@/styles/sizing';
 
 interface Props {
   title: string;
@@ -33,7 +34,7 @@ export default function Header({
           style={[styles.action, rightDisabled && styles.disabled]}
           onPress={onRight}
           disabled={rightDisabled || rightLoading}
-          hitSlop={10}
+          hitSlop={hitSlop.md}
           accessibilityRole="button"
         >
           {rightLoading ? (

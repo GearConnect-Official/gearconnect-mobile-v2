@@ -2,6 +2,9 @@ import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { spacing } from './spacing';
 
+/** Hauteur mini d'une ligne de réglage. */
+const ROW_HEIGHT = 52;
+
 export const styles = StyleSheet.create({
   safe: {
     flex: 1,
@@ -17,7 +20,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     paddingHorizontal: spacing.md,
-    minHeight: 52,
+    minHeight: ROW_HEIGHT,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },

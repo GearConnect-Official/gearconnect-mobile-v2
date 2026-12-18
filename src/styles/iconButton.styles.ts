@@ -1,9 +1,10 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { radius } from './radius';
+import { opacity, sizing } from './sizing';
 
 // Même hauteur qu'un champ Input, pour s'aligner à côté.
-const ICON_BUTTON_SIZE = 44;
+const ICON_BUTTON_SIZE = sizing.touchTarget;
 
 export const styles = StyleSheet.create({
   button: {
@@ -24,6 +25,6 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.accent,
   },
   disabled: {
-    opacity: 0.4,
+    opacity: opacity.disabled,
   },
 });

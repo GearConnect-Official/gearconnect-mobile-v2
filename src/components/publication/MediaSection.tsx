@@ -5,6 +5,7 @@ import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/mediaSection.styles';
+import { hitSlop, iconSize } from '@/styles/sizing';
 import type { MediaType, SelectedMedia } from '@/types/post.types';
 
 const MAX_MEDIA = 10;
@@ -88,7 +89,7 @@ export default function MediaSection({ media, onChange }: Props) {
           disabled={full}
           accessibilityRole="button"
         >
-          <Feather name="camera" size={18} color={colors.accent} />
+          <Feather name="camera" size={iconSize.lg} color={colors.accent} />
           <Text variant="label">Photo</Text>
         </Pressable>
         <Pressable
@@ -101,14 +102,14 @@ export default function MediaSection({ media, onChange }: Props) {
           disabled={full}
           accessibilityRole="button"
         >
-          <Feather name="image" size={18} color={colors.accent} />
+          <Feather name="image" size={iconSize.lg} color={colors.accent} />
           <Text variant="label">Galerie</Text>
         </Pressable>
       </View>
 
       {media.length === 0 ? (
         <View style={styles.empty}>
-          <Feather name="plus-square" size={40} color={colors.textMuted} />
+          <Feather name="plus-square" size={iconSize.display} color={colors.textMuted} />
           <Text color="textSecondary">Ajoute photos et vidéos</Text>
         </View>
       ) : (
@@ -119,16 +120,16 @@ export default function MediaSection({ media, onChange }: Props) {
               <Image source={item.uri} style={styles.thumb} contentFit="cover" />
               {item.type === 'VIDEO' && (
                 <View style={styles.videoBadge}>
-                  <Feather name="play" size={10} color={colors.textPrimary} />
+                  <Feather name="play" size={iconSize.xs} color={colors.textPrimary} />
                 </View>
               )}
               <Pressable
                 style={styles.remove}
                 onPress={() => removeAt(i)}
-                hitSlop={8}
+                hitSlop={hitSlop.sm}
                 accessibilityLabel="Retirer"
               >
-                <Feather name="x" size={14} color={colors.textPrimary} />
+                <Feather name="x" size={iconSize.sm} color={colors.textPrimary} />
               </Pressable>
             </View>
           ))}

@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { radius } from './radius';
+import { borderWidth } from './sizing';
 import { spacing } from './spacing';
 
 const THUMB = 96;
@@ -20,7 +21,7 @@ export const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.md,
     borderRadius: radius.md,
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     backgroundColor: colors.surface1,
   },
@@ -42,7 +43,7 @@ export const styles = StyleSheet.create({
     width: THUMB,
     height: THUMB,
     borderRadius: radius.md,
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     overflow: 'hidden',
   },

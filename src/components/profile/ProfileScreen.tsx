@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader, Button, Text } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/profile.styles';
+import { hitSlop, iconSize } from '@/styles/sizing';
 import EditProfileModal from './EditProfileModal';
 import ProfileGrid from './ProfileGrid';
 import ProfileHeader from './ProfileHeader';
@@ -75,10 +76,10 @@ export default function ProfileScreen() {
         <Pressable
           style={styles.topBarSide}
           onPress={() => router.push('/settings')}
-          hitSlop={10}
+          hitSlop={hitSlop.md}
           accessibilityLabel="Paramètres"
         >
-          <Feather name="settings" size={20} color={colors.textPrimary} />
+          <Feather name="settings" size={iconSize.xl} color={colors.textPrimary} />
         </Pressable>
       </AppHeader>
 

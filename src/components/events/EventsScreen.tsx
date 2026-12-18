@@ -6,6 +6,7 @@ import MapScreen from '@/components/map/MapScreen';
 import { Text } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/eventsScreen.styles';
+import { iconSize } from '@/styles/sizing';
 import EventListScreen from './EventListScreen';
 
 type ActiveView = 'map' | 'list';
@@ -56,7 +57,7 @@ export default function EventsScreen() {
           accessibilityRole="button"
           accessibilityLabel="Créer un événement"
         >
-          <Feather name="plus" size={18} color={colors.onAccent} />
+          <Feather name="plus" size={iconSize.lg} color={colors.onAccent} />
         </Pressable>
       )}
     </View>

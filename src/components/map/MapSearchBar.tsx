@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/map.styles';
+import { hitSlop, iconSize } from '@/styles/sizing';
 import { QUICK_FILTERS, type QuickFilter } from './mapFilters';
 
 interface Props {
@@ -26,7 +27,7 @@ export default function MapSearchBar({
     <View style={styles.overlay} pointerEvents="box-none">
       <View style={styles.searchRow}>
         <View style={styles.search}>
-          <Feather name="search" size={16} color={colors.textSecondary} />
+          <Feather name="search" size={iconSize.md} color={colors.textSecondary} />
           <TextInput
             style={styles.searchInput}
             value={query}
@@ -40,11 +41,11 @@ export default function MapSearchBar({
           {query.length > 0 && (
             <Pressable
               onPress={() => onQueryChange('')}
-              hitSlop={10}
+              hitSlop={hitSlop.md}
               accessibilityRole="button"
               accessibilityLabel="Effacer la recherche"
             >
-              <Feather name="x" size={16} color={colors.textSecondary} />
+              <Feather name="x" size={iconSize.md} color={colors.textSecondary} />
             </Pressable>
           )}
         </View>
@@ -55,7 +56,7 @@ export default function MapSearchBar({
           accessibilityLabel={showFilters ? 'Masquer les filtres' : 'Afficher les filtres'}
           accessibilityState={{ expanded: showFilters }}
         >
-          <Feather name="sliders" size={18} color={colors.textPrimary} />
+          <Feather name="sliders" size={iconSize.lg} color={colors.textPrimary} />
         </Pressable>
       </View>
 

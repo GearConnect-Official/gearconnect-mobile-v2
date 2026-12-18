@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/screenHeader.styles';
+import { hitSlop, iconSize } from '@/styles/sizing';
 import Text from './Text';
 
 interface Props {
@@ -22,13 +23,13 @@ export default function ScreenHeader({ title, right, onBack, backIcon = 'back' }
       <Pressable
         style={styles.side}
         onPress={onBack}
-        hitSlop={6}
+        hitSlop={hitSlop.sm}
         accessibilityRole="button"
         accessibilityLabel={backIcon === 'close' ? 'Fermer' : 'Retour'}
       >
         <Feather
           name={backIcon === 'close' ? 'x' : 'chevron-left'}
-          size={24}
+          size={iconSize.xxl}
           color={colors.textPrimary}
         />
       </Pressable>

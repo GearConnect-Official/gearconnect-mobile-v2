@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { radius } from './radius';
+import { borderWidth, opacity } from './sizing';
 import { spacing } from './spacing';
 import { textStyles } from './typography';
 
@@ -38,7 +39,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     backgroundColor: colors.surface1,
-    borderTopWidth: 1,
+    borderTopWidth: borderWidth.thin,
     borderTopColor: colors.border,
   },
   composer: {
@@ -55,7 +56,7 @@ export const styles = StyleSheet.create({
     ...textStyles.body,
     color: colors.textPrimary,
     backgroundColor: colors.surface1,
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
@@ -66,6 +67,6 @@ export const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   sendDisabled: {
-    opacity: 0.4,
+    opacity: opacity.disabled,
   },
 });

@@ -9,6 +9,7 @@ import { ScreenHeader, Text } from '@/components/ui';
 import { PRIVACY_URL, TERMS_URL } from '@/config/constants';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/settingsScreen.styles';
+import { iconSize } from '@/styles/sizing';
 import ReverificationModal from './ReverificationModal';
 import { useDeleteAccount } from './useDeleteAccount';
 
@@ -98,13 +99,13 @@ function Row({ icon, label, onPress, disabled, danger = false, external = false 
       disabled={disabled}
       accessibilityRole="button"
     >
-      <Feather name={icon} size={18} color={tint} />
+      <Feather name={icon} size={iconSize.lg} color={tint} />
       <Text color={danger ? 'danger' : 'textPrimary'} style={styles.rowLabel}>
         {label}
       </Text>
       <Feather
         name={external ? 'arrow-up-right' : 'chevron-right'}
-        size={18}
+        size={iconSize.lg}
         color={colors.textMuted}
       />
     </Pressable>

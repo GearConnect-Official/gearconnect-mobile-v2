@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { radius } from './radius';
+import { borderWidth, sizing } from './sizing';
 import { spacing } from './spacing';
 import { textStyles } from './typography';
 
@@ -19,7 +20,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     backgroundColor: colors.surface1,
-    borderLeftWidth: 3,
+    borderLeftWidth: borderWidth.thick,
     borderLeftColor: colors.danger,
   },
   content: {
@@ -30,7 +31,7 @@ export const styles = StyleSheet.create({
   section: {
     marginTop: spacing.md,
     paddingTop: spacing.md,
-    borderTopWidth: 1,
+    borderTopWidth: borderWidth.thin,
     borderTopColor: colors.border,
   },
   field: {
@@ -39,9 +40,9 @@ export const styles = StyleSheet.create({
   // Champ cliquable (date sur Android) aligné sur le style des Input.
   fakeInput: {
     justifyContent: 'center',
-    minHeight: 44,
+    minHeight: sizing.touchTarget,
     paddingHorizontal: spacing.md,
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     borderRadius: radius.md,
     backgroundColor: colors.surface1,
@@ -58,7 +59,7 @@ export const styles = StyleSheet.create({
   map: {
     height: MAP_HEIGHT,
     borderRadius: radius.md,
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     overflow: 'hidden',
   },
@@ -75,7 +76,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     paddingLeft: spacing.md,
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     borderRadius: radius.md,
     backgroundColor: colors.surface1,
@@ -86,7 +87,7 @@ export const styles = StyleSheet.create({
   result: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
+    borderBottomWidth: borderWidth.thin,
     borderBottomColor: colors.border,
   },
   mediaRow: {
@@ -103,7 +104,7 @@ export const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     borderRadius: radius.sm,
     backgroundColor: colors.surface1,
@@ -114,7 +115,7 @@ export const styles = StyleSheet.create({
   },
   footer: {
     padding: spacing.md,
-    borderTopWidth: 1,
+    borderTopWidth: borderWidth.thin,
     borderTopColor: colors.border,
     backgroundColor: colors.background,
   },

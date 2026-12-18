@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
+import { sizing } from './sizing';
 import { spacing } from './spacing';
 
 export const styles = StyleSheet.create({
@@ -13,7 +14,7 @@ export const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
     width: '100%',
-    maxWidth: 400,
+    maxWidth: sizing.maxContentWidth,
     alignSelf: 'center',
   },
   brand: {

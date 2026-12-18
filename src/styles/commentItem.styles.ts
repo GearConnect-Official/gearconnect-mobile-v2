@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
+import { borderWidth } from './sizing';
 import { spacing } from './spacing';
 
 const AVATAR_SIZE = 28;
@@ -39,12 +40,12 @@ export const styles = StyleSheet.create({
   },
   reply: {
     marginLeft: spacing.lg,
-    borderLeftWidth: 1,
+    borderLeftWidth: borderWidth.thin,
     borderLeftColor: colors.border,
   },
   highlighted: {
     backgroundColor: colors.surface1,
-    borderLeftWidth: 2,
+    borderLeftWidth: borderWidth.medium,
     borderLeftColor: colors.accent,
   },
 });

@@ -1,9 +1,10 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
+import { borderWidth, sizing } from './sizing';
 import { spacing } from './spacing';
 
 /** Zone tactile des boutons de l'en-tête (retour, action à droite). */
-const SIDE = 44;
+const SIDE = sizing.touchTarget;
 
 export const styles = StyleSheet.create({
   bar: {
@@ -12,7 +13,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: spacing.sm,
     height: spacing.header,
-    borderBottomWidth: 1,
+    borderBottomWidth: borderWidth.thin,
     borderBottomColor: colors.border,
     backgroundColor: colors.background,
   },

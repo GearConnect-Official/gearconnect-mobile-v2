@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader, Text } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/commentsScreen.styles';
+import { hitSlop, iconSize } from '@/styles/sizing';
 import CommentItem from './CommentItem';
 import { type CommentRow, toggleRepliesLabel } from './commentRows';
 import { useComments } from './useComments';
@@ -173,11 +174,11 @@ export default function CommentsScreen() {
             style={[styles.send, draft.trim().length === 0 && styles.sendDisabled]}
             onPress={submit}
             disabled={draft.trim().length === 0}
-            hitSlop={8}
+            hitSlop={hitSlop.sm}
             accessibilityRole="button"
             accessibilityLabel="Envoyer"
           >
-            <Feather name="send" size={20} color={colors.accent} />
+            <Feather name="send" size={iconSize.xl} color={colors.accent} />
           </Pressable>
         </View>
       </KeyboardAvoidingView>

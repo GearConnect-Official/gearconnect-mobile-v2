@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Text } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/profile.styles';
+import { hitSlop, iconSize } from '@/styles/sizing';
 import ProfileGrid from './ProfileGrid';
 import ProfileHeader from './ProfileHeader';
 import ProfileTabs from './ProfileTabs';
@@ -120,10 +121,10 @@ function UserProfileContent({ profileId }: { profileId: number }) {
         <Pressable
           style={styles.topBarSide}
           onPress={() => router.back()}
-          hitSlop={10}
+          hitSlop={hitSlop.md}
           accessibilityLabel="Retour"
         >
-          <Feather name="chevron-left" size={24} color={colors.textPrimary} />
+          <Feather name="chevron-left" size={iconSize.xxl} color={colors.textPrimary} />
         </Pressable>
         <Text variant="label" numberOfLines={1}>
           {profile.username}

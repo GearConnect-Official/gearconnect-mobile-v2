@@ -5,6 +5,7 @@ import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native'
 import { Text } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/profileGrid.styles';
+import { iconSize } from '@/styles/sizing';
 import type { FeedPost } from '@/types/post.types';
 import { withCloudinaryAuto } from '@/utils/mediaUtils';
 
@@ -70,11 +71,16 @@ function Thumb({ post }: { post: FeedPost }) {
         <Image source={withCloudinaryAuto(cover.url)} style={styles.tileImage} contentFit="cover" />
       ) : (
         <View style={[styles.tileImage, styles.tileFallback]}>
-          <FontAwesome name="file-text-o" size={20} color={colors.textMuted} />
+          <FontAwesome name="file-text-o" size={iconSize.xl} color={colors.textMuted} />
         </View>
       )}
       {post.media.length > 1 && (
-        <FontAwesome name="clone" size={14} color={colors.textPrimary} style={styles.multiBadge} />
+        <FontAwesome
+          name="clone"
+          size={iconSize.sm}
+          color={colors.textPrimary}
+          style={styles.multiBadge}
+        />
       )}
     </View>
   );
