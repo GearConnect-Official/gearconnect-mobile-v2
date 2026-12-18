@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
-import { palette } from './colors';
-import { avatarSize, radius } from './sizes';
+import { colors } from './colors';
 import { spacing } from './spacing';
-import { typography } from './typography';
+
+const AVATAR_SIZE = 28;
 
 export const styles = StyleSheet.create({
   container: {
@@ -14,15 +14,14 @@ export const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   avatar: {
-    width: avatarSize.sm,
-    height: avatarSize.sm,
-    borderRadius: radius.full,
-    backgroundColor: palette.gray200,
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2,
+    backgroundColor: colors.surface2,
   },
   avatarFallback: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: palette.gray500,
   },
   body: {
     flex: 1,
@@ -33,35 +32,19 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
   },
-  username: {
-    fontSize: typography.label.fontSize,
-    fontWeight: typography.label.fontWeight,
-    color: palette.black,
-  },
-  replyTo: {
-    fontSize: typography.body.fontSize,
-    color: palette.gray500,
-  },
-  replyToLink: {
-    color: palette.primary,
-  },
-  content: {
-    fontSize: typography.body.fontSize,
-    color: palette.black,
-  },
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
   },
-  actionText: {
-    fontSize: typography.label.fontSize,
-    color: palette.gray500,
-  },
   reply: {
     marginLeft: spacing.lg,
+    borderLeftWidth: 1,
+    borderLeftColor: colors.border,
   },
   highlighted: {
-    backgroundColor: palette.gray100,
+    backgroundColor: colors.surface1,
+    borderLeftWidth: 2,
+    borderLeftColor: colors.accent,
   },
 });
