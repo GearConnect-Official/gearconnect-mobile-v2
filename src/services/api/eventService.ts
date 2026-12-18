@@ -1,5 +1,13 @@
+import { File } from 'expo-file-system';
 import { ENV } from '@/config/env';
-import type { CreateEventInput, Event, RelatedProductInput, Tag } from '@/types/event.types';
+import type {
+  CreateEventInput,
+  Event,
+  EventMediaInput,
+  RelatedProductInput,
+  Tag,
+} from '@/types/event.types';
+import type { SelectedMedia } from '@/types/post.types';
 
 const BASE = ENV.apiUrl;
 
@@ -118,5 +126,36 @@ export async function createRelatedProduct(
   });
   if (!res.ok) {
     throw new Error(await apiErrorMessage(res, 'Impossible de créer le produit.'));
+  }
+}
+
+/**
+ * Depuis Expo SDK 58, le `fetch` global est `expo/fetch`, qui refuse les objets
+ * RN `{ uri, name, type }` dans un FormData : on passe un `File` d'expo-file-system.
+ */
+function toFormFile(media: SelectedMedia): Blob {
+  return new File(media.uri) as unknown as Blob;
+}
+
+/** Envoie le logo et les images d'un événement (POST /events/:id/media, multipart). */
+export async function uploadEventMedia(
+  eventId: number,
+  media: EventMediaInput,
+  token: string,
+): Promise<void> {
+  const form = new FormData();
+  if (media.logo) form.append('logo', toFormFile(media.logo));
+  for (const image of media.images) {
+    form.append('images', toFormFile(image));
+  }
+
+  const res = await fetch(`${BASE}/events/${eventId}/media`, {
+    method: 'POST',
+    // Pas de Content-Type manuel : fetch ajoute le boundary multipart lui-même.
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  });
+  if (!res.ok) {
+    throw new Error(await apiErrorMessage(res, "Impossible d'envoyer le logo et les images."));
   }
 }
