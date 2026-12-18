@@ -71,3 +71,26 @@ export function sortMarkers(markers: MapMarker[], sort: MarkerSort): MapMarker[]
       : new Date(a.date).getTime() - new Date(b.date).getTime(),
   );
 }
+
+/** Clé d'un emplacement : coordonnées arrondies à ~1 m, pour regrouper les événements au même endroit. */
+export function locationKey(marker: MapMarker): string {
+  return `${marker.latitude.toFixed(5)},${marker.longitude.toFixed(5)}`;
+}
+
+/**
+ * Regroupe les événements situés au même endroit, dans l'ordre de la liste.
+ * Leurs pins seraient superposés : on n'en affiche qu'un par groupe.
+ */
+export function groupByLocation(markers: MapMarker[]): MapMarker[][] {
+  const groups = new Map<string, MapMarker[]>();
+  for (const marker of markers) {
+    const key = locationKey(marker);
+    const group = groups.get(key);
+    if (group) {
+      group.push(marker);
+    } else {
+      groups.set(key, [marker]);
+    }
+  }
+  return [...groups.values()];
+}
