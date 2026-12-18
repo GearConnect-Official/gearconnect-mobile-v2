@@ -1,6 +1,7 @@
 import { useAuth } from '@clerk/expo';
 import * as Location from 'expo-location';
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { getEventsNearby } from '@/services/api/eventService';
 import type { Event } from '@/types/event.types';
@@ -57,13 +58,15 @@ export function useMap() {
     null,
   );
 
-  // Chargé une seule fois au montage : `getToken` change de référence à chaque render.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: chargement unique au montage, getToken est volontairement exclu.
+  // Localise l'utilisateur une seule fois au montage, et centre la carte sur lui.
   useEffect(() => {
     async function locateUser() {
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== 'granted') return;
+        if (status !== 'granted') {
+          setIsLoading(false);
+          return;
+        }
         const location = await Location.getCurrentPositionAsync({});
         setUserLocation({
           latitude: location.coords.latitude,
@@ -76,14 +79,6 @@ export function useMap() {
           },
           zoom: 14,
         });
-        const token = await getToken();
-        const events = await getEventsNearby(
-          location.coords.latitude,
-          location.coords.longitude,
-          1000,
-          token,
-        );
-        setMarkers(toMapMarkers(events, location.coords.latitude, location.coords.longitude));
       } catch (e) {
         Alert.alert(
           'Erreur',
@@ -95,6 +90,27 @@ export function useMap() {
     }
     locateUser();
   }, []);
+
+  // Recharge les événements à chaque retour sur la carte (ex. après en avoir créé un).
+  useFocusEffect(
+    // biome-ignore lint/correctness/useExhaustiveDependencies: getToken est volontairement exclu.
+    useCallback(() => {
+      if (!userLocation) return;
+      async function loadEvents(lat: number, lng: number) {
+        try {
+          const token = await getToken();
+          const events = await getEventsNearby(lat, lng, 1000, token);
+          setMarkers(toMapMarkers(events, lat, lng));
+        } catch (e) {
+          Alert.alert(
+            'Erreur',
+            e instanceof Error ? e.message : 'Impossible de charger les événements.',
+          );
+        }
+      }
+      loadEvents(userLocation.latitude, userLocation.longitude);
+    }, [userLocation]),
+  );
 
   return {
     cameraPosition,
