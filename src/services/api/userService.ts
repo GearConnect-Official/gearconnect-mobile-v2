@@ -1,7 +1,7 @@
 import { File } from 'expo-file-system';
 import { ENV } from '@/config/env';
 import type { SelectedMedia } from '@/types/post.types';
-import type { UpdateProfileInput, UserProfile } from '@/types/user.types';
+import type { UpdateProfileInput, UserProfile, UserSearchResult } from '@/types/user.types';
 
 const BASE = ENV.apiUrl;
 
@@ -45,6 +45,18 @@ export async function getUserProfile(userId: number, token: string): Promise<Use
     throw new Error('Impossible de charger le profil.');
   }
   return toUserProfile(await res.json());
+}
+
+/** Recherche des membres par nom ou pseudo (GET /users/search). */
+export async function searchUsers(query: string, token: string): Promise<UserSearchResult[]> {
+  const res = await fetch(`${BASE}/users/search?query=${encodeURIComponent(query)}&limit=10`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    throw new Error('Impossible de rechercher des membres.');
+  }
+  const data = await res.json();
+  return data.users;
 }
 
 /** Met à jour les champs texte du profil (PUT /users/:id) et renvoie le profil à jour. */

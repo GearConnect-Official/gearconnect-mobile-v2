@@ -8,7 +8,7 @@ import { textStyles } from './typography';
 export const SHEET_COLLAPSED = 220;
 
 /** Hauteur d'un bouton carré de la carte (cible tactile minimale). */
-const CONTROL_SIZE = 44;
+export const CONTROL_SIZE = 44;
 /** Marge intérieure horizontale des champs et filtres de la carte. */
 const FIELD_PADDING = 12;
 
