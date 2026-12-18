@@ -1,22 +1,18 @@
-import { FontAwesome } from '@expo/vector-icons';
-import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import {
-  ActivityIndicator,
   Alert,
   Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
-  Text,
-  TextInput,
   View,
 } from 'react-native';
-import { palette } from '@/styles/colors';
+import { Button, Input, Text } from '@/components/ui';
 import { styles } from '@/styles/editProfileModal.styles';
+import { sheetStyles } from '@/styles/sheet.styles';
 import type { UserProfile } from '@/types/user.types';
-import { withCloudinaryAuto } from '@/utils/mediaUtils';
+import ProfileAvatar from './ProfileAvatar';
 import { useEditProfile } from './useEditProfile';
 
 interface Props {
@@ -56,60 +52,53 @@ export default function EditProfileModal({ visible, profile, onClose, onSaved }:
     setPickedImage({ uri: asset.uri, type: 'IMAGE', width: asset.width, height: asset.height });
   };
 
-  const previewUri = pickedImage
-    ? pickedImage.uri
-    : profile.profilePicture
-      ? withCloudinaryAuto(profile.profilePicture)
-      : null;
-
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
-        style={styles.flex}
+        style={sheetStyles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <Pressable style={styles.backdrop} onPress={Keyboard.dismiss}>
-          <Pressable style={styles.card} onPress={Keyboard.dismiss}>
-            <Text style={styles.title}>Modifier le profil</Text>
+        <Pressable style={sheetStyles.backdrop} onPress={Keyboard.dismiss}>
+          <Pressable style={sheetStyles.card} onPress={Keyboard.dismiss}>
+            <View style={sheetStyles.handle} />
+            <Text variant="title" style={sheetStyles.title}>
+              Modifier le profil
+            </Text>
 
-            <Pressable style={styles.avatarPicker} onPress={pickImage} hitSlop={8}>
-              {previewUri ? (
-                <Image source={previewUri} style={styles.avatar} contentFit="cover" />
-              ) : (
-                <View style={[styles.avatar, styles.avatarFallback]}>
-                  <FontAwesome name="user" size={32} color={palette.white} />
-                </View>
-              )}
-              <Text style={styles.changePhoto}>Changer la photo</Text>
+            <Pressable
+              style={styles.avatarPicker}
+              onPress={pickImage}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Changer la photo"
+            >
+              <ProfileAvatar
+                picture={pickedImage?.uri ?? profile.profilePicture}
+                username={profile.username}
+                highlighted
+              />
+              <Text variant="micro" color="accent">
+                Changer la photo
+              </Text>
             </Pressable>
 
-            <Text style={styles.label}>Description</Text>
-            <TextInput
-              style={styles.input}
+            <Input
+              label="Description"
               value={description}
               onChangeText={setDescription}
               placeholder="Parle un peu de toi…"
-              placeholderTextColor={palette.gray500}
               multiline
               maxLength={150}
+              style={styles.description}
             />
 
-            <View style={styles.actions}>
-              <Pressable style={styles.cancel} onPress={onClose} disabled={saving} hitSlop={6}>
-                <Text style={styles.cancelText}>Annuler</Text>
-              </Pressable>
-              <Pressable
-                style={[styles.save, (!dirty || saving) && styles.saveDisabled]}
-                onPress={save}
-                disabled={!dirty || saving}
-                hitSlop={6}
-              >
-                {saving ? (
-                  <ActivityIndicator color={palette.white} />
-                ) : (
-                  <Text style={styles.saveText}>Enregistrer</Text>
-                )}
-              </Pressable>
+            <View style={sheetStyles.actions}>
+              <View style={sheetStyles.action}>
+                <Button label="Annuler" variant="secondary" onPress={onClose} disabled={saving} />
+              </View>
+              <View style={sheetStyles.action}>
+                <Button label="Enregistrer" onPress={save} disabled={!dirty} loading={saving} />
+              </View>
             </View>
           </Pressable>
         </Pressable>

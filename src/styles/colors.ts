@@ -65,6 +65,8 @@ export const colors = {
   success: scale.green500,
   warning: scale.amber500,
   danger: scale.red400,
+  /** Voile derrière les popups (fond carbone à 70 %). */
+  overlay: 'rgba(11, 12, 14, 0.7)',
 } as const;
 
 /** Couleurs propres à la carte : fond Google (Android) et zone du rayon de recherche. */
