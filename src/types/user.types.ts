@@ -19,3 +19,12 @@ export interface UserProfile {
 export interface UpdateProfileInput {
   description: string;
 }
+
+/** Membre renvoyé par GET /users/search. */
+export interface UserSearchResult {
+  id: number;
+  username: string;
+  name: string | null;
+  profilePicture: string | null;
+  isVerify: boolean;
+}

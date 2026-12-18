@@ -1,25 +1,148 @@
 import { useAuth } from '@clerk/expo';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { createEvent } from '@/services/api/eventService';
-import { getCurrentUser } from '@/services/api/postService';
+import { useEffect, useState } from 'react';
+import {
+  addEventTag,
+  createEvent,
+  createRelatedProduct,
+  createTag,
+  getTags,
+} from '@/services/api/eventService';
+import { searchUsers } from '@/services/api/userService';
+import type { CreateEventInput, EventOrganizer, Tag } from '@/types/event.types';
+import type { UserSearchResult } from '@/types/user.types';
+import { isValidPrice, isValidUrl } from './events.validation';
 
+/** Produit saisi dans le formulaire ; le prix reste une chaîne jusqu'à l'envoi. */
+interface ProductDraft {
+  name: string;
+  price: string;
+  link: string;
+}
+
+/** Tag à rattacher ; `id` est null tant que le tag n'existe pas côté back. */
+interface PendingTag {
+  id: number | null;
+  name: string;
+}
+
+/** Ce qu'il reste à enregistrer après la création de l'événement. */
+interface ExtrasWork {
+  tags: PendingTag[];
+  products: ProductDraft[];
+}
+
+const EMPTY_PRODUCT: ProductDraft = { name: '', price: '', link: '' };
+
+/** Message affiché pour une erreur : une coupure réseau est traduite, le reste vient de l'API. */
+function toErrorMessage(e: unknown, fallback: string): string {
+  if (!(e instanceof Error)) return fallback;
+  if (e instanceof TypeError || /network|failed to fetch/i.test(e.message)) {
+    return 'Connexion impossible. Vérifie ta connexion internet.';
+  }
+  return e.message;
+}
+
+/** Rattache les tags puis crée les produits ; renvoie ce qui a échoué. */
+async function saveExtras(eventId: number, work: ExtrasWork, token: string): Promise<ExtrasWork> {
+  const failed: ExtrasWork = { tags: [], products: [] };
+
+  for (const tag of work.tags) {
+    let current = tag;
+    try {
+      let tagId = current.id;
+      if (tagId === null) {
+        tagId = (await createTag(current.name, token)).id;
+        current = { id: tagId, name: current.name };
+      }
+      await addEventTag(eventId, tagId, token);
+    } catch {
+      failed.tags.push(current);
+    }
+  }
+
+  for (const product of work.products) {
+    try {
+      await createRelatedProduct(
+        {
+          name: product.name.trim(),
+          price: Number(product.price.trim().replace(',', '.')),
+          link: product.link.trim(),
+          eventId,
+        },
+        token,
+      );
+    } catch {
+      failed.products.push(product);
+    }
+  }
+
+  return failed;
+}
+
+/** Logique du formulaire de création d'événement : saisie, validation et envoi en deux étapes. */
 export function useCreateEvent() {
   const { getToken } = useAuth();
   const router = useRouter();
 
   const [name, setName] = useState('');
-  const [date, setDate] = useState('');
-  const [address, setAddress] = useState('');
+  const [date, setDate] = useState<Date | null>(null);
+  const [address, setAddressState] = useState('');
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
+  const [description, setDescription] = useState('');
+  const [website, setWebsite] = useState('');
+  const [urlTicket, setUrlTicket] = useState('');
+  const [sponsors, setSponsors] = useState('');
+
+  const [organizers, setOrganizers] = useState<EventOrganizer[]>([]);
+  const [organizerQuery, setOrganizerQuery] = useState('');
+  const [freeOrganizerName, setFreeOrganizerName] = useState('');
+  const [organizerResults, setOrganizerResults] = useState<UserSearchResult[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+
+  const [availableTags, setAvailableTags] = useState<Tag[]>([]);
+  const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
+  const [newTags, setNewTags] = useState<string[]>([]);
+  const [newTagName, setNewTagName] = useState('');
+
+  const [products, setProducts] = useState<ProductDraft[]>([]);
+  const [productDraft, setProductDraft] = useState<ProductDraft>(EMPTY_PRODUCT);
+
   const [isGeocoding, setIsGeocoding] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | undefined>();
 
+  // Une fois l'événement créé, on ne le recrée pas : on ne réessaie que ce qui a échoué.
+  const [createdEventId, setCreatedEventId] = useState<number | null>(null);
+  const [remainingExtras, setRemainingExtras] = useState<ExtrasWork | null>(null);
+
+  useEffect(() => {
+    async function loadTags() {
+      try {
+        const token = await getToken();
+        if (!token) return;
+        setAvailableTags(await getTags(token));
+      } catch {
+        setError('Impossible de charger les tags.');
+      }
+    }
+    loadTags();
+  }, [getToken]);
+
+  /** Modifier l'adresse invalide le géocodage précédent. */
+  function setAddress(value: string) {
+    setAddressState(value);
+    setLatitude(null);
+    setLongitude(null);
+  }
+
   async function geocodeAddress() {
-    if (!address.trim()) return;
+    if (!address.trim()) {
+      setError('Saisis une adresse avant de la valider.');
+      return;
+    }
     setIsGeocoding(true);
     try {
       const results = await Location.geocodeAsync(address);
@@ -37,11 +160,136 @@ export function useCreateEvent() {
     }
   }
 
-  async function submit() {
-    if (!name.trim() || !date.trim() || !address.trim()) {
-      setError('Nom, date et adresse sont requis.');
+  // --- Organisateurs ---
+
+  async function searchOrganizers() {
+    if (!organizerQuery.trim()) {
+      setError('Saisis un nom ou un pseudo à rechercher.');
       return;
     }
+    setIsSearching(true);
+    try {
+      const token = await getToken();
+      if (!token) {
+        setError('Session expirée. Reconnecte-toi.');
+        return;
+      }
+      setOrganizerResults(await searchUsers(organizerQuery.trim(), token));
+      setError(undefined);
+    } catch (e) {
+      setError(toErrorMessage(e, 'Impossible de rechercher des membres.'));
+    } finally {
+      setIsSearching(false);
+    }
+  }
+
+  function addMemberOrganizer(user: UserSearchResult) {
+    if (organizers.some((o) => o.userId === user.id)) {
+      setError('Ce membre est déjà organisateur.');
+      return;
+    }
+    setOrganizers([...organizers, { userId: user.id, name: user.name || user.username }]);
+    setOrganizerQuery('');
+    setOrganizerResults([]);
+    setError(undefined);
+  }
+
+  function addFreeOrganizer() {
+    const organizerName = freeOrganizerName.trim();
+    if (!organizerName) return;
+    setOrganizers([...organizers, { userId: null, name: organizerName }]);
+    setFreeOrganizerName('');
+  }
+
+  function removeOrganizer(index: number) {
+    setOrganizers(organizers.filter((_, i) => i !== index));
+  }
+
+  // --- Tags ---
+
+  function toggleTag(tagId: number) {
+    setSelectedTagIds((ids) =>
+      ids.includes(tagId) ? ids.filter((id) => id !== tagId) : [...ids, tagId],
+    );
+  }
+
+  function addNewTag() {
+    const tagName = newTagName.trim();
+    if (!tagName) return;
+    const existing = availableTags.find((t) => t.name.toLowerCase() === tagName.toLowerCase());
+    if (existing) {
+      setSelectedTagIds((ids) => (ids.includes(existing.id) ? ids : [...ids, existing.id]));
+    } else if (!newTags.some((t) => t.toLowerCase() === tagName.toLowerCase())) {
+      setNewTags([...newTags, tagName]);
+    }
+    setNewTagName('');
+  }
+
+  function removeNewTag(tagName: string) {
+    setNewTags(newTags.filter((t) => t !== tagName));
+  }
+
+  // --- Produits liés ---
+
+  function updateProductDraft(field: keyof ProductDraft, value: string) {
+    setProductDraft({ ...productDraft, [field]: value });
+  }
+
+  function addProduct() {
+    if (!productDraft.name.trim()) {
+      setError('Le nom du produit est requis.');
+      return;
+    }
+    if (!isValidPrice(productDraft.price)) {
+      setError('Le prix du produit doit être un nombre.');
+      return;
+    }
+    if (!isValidUrl(productDraft.link)) {
+      setError('Le lien du produit doit être une URL valide (http:// ou https://).');
+      return;
+    }
+    setProducts([...products, productDraft]);
+    setProductDraft(EMPTY_PRODUCT);
+    setError(undefined);
+  }
+
+  function removeProduct(index: number) {
+    setProducts(products.filter((_, i) => i !== index));
+  }
+
+  // --- Envoi ---
+
+  /** Valide les champs obligatoires et construit le corps de POST /events, ou renvoie l'erreur. */
+  function buildEventInput(): CreateEventInput | string {
+    if (!name.trim()) return 'Le nom est requis.';
+    if (!date) return "La date et l'heure sont requises.";
+    if (latitude === null || longitude === null) {
+      return "L'adresse est requise et doit être validée.";
+    }
+    if (website.trim() && !isValidUrl(website)) {
+      return "Le site de l'organisateur doit être une URL valide (http:// ou https://).";
+    }
+    if (urlTicket.trim() && !isValidUrl(urlTicket)) {
+      return 'La billetterie doit être une URL valide (http:// ou https://).';
+    }
+
+    const data: CreateEventInput = {
+      name: name.trim(),
+      date: date.toISOString(),
+      location: address.trim(),
+      latitude,
+      longitude,
+    };
+    if (description.trim()) data.description = description.trim();
+    if (website.trim()) data.website = website.trim();
+    if (urlTicket.trim()) data.urlTicket = urlTicket.trim();
+    if (sponsors.trim()) data.sponsors = sponsors.trim();
+    if (organizers.length > 0) data.organizers = organizers;
+    return data;
+  }
+
+  async function submit() {
+    setError(undefined);
     setIsSubmitting(true);
     try {
       const token = await getToken();
@@ -49,18 +297,53 @@ export function useCreateEvent() {
         setError('Session expirée. Reconnecte-toi.');
         return;
       }
-      const me = await getCurrentUser(token);
-      await createEvent(
-        { name, date, location: address, latitude, longitude, creatorId: me.id },
-        token,
+
+      let eventId = createdEventId;
+      if (eventId === null) {
+        const input = buildEventInput();
+        if (typeof input === 'string') {
+          setError(input);
+          return;
+        }
+        eventId = (await createEvent(input, token)).id;
+        setCreatedEventId(eventId);
+      }
+
+      const work: ExtrasWork = remainingExtras ?? {
+        tags: [
+          ...selectedTagIds.map((id) => ({
+            id,
+            name: availableTags.find((t) => t.id === id)?.name ?? `#${id}`,
+          })),
+          ...newTags.map((tagName) => ({ id: null, name: tagName })),
+        ],
+        products,
+      };
+      const failed = await saveExtras(eventId, work, token);
+
+      if (failed.tags.length === 0 && failed.products.length === 0) {
+        router.back();
+        return;
+      }
+      setRemainingExtras(failed);
+      const parts = [
+        ...failed.tags.map((t) => `tag « ${t.name} »`),
+        ...failed.products.map((p) => `produit « ${p.name} »`),
+      ];
+      setError(
+        `L'événement est créé, mais n'a pas pu être enregistré : ${parts.join(', ')}. Réessaie pour renvoyer uniquement ces éléments.`,
       );
-      router.back();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Erreur lors de la création.');
+      setError(toErrorMessage(e, 'Erreur lors de la création.'));
     } finally {
       setIsSubmitting(false);
     }
   }
+
+  // Saisies commencées mais pas encore ajoutées : l'écran met en avant le bouton d'ajout.
+  const hasPendingOrganizer = freeOrganizerName.trim() !== '';
+  const hasPendingTag = newTagName.trim() !== '';
+  const hasPendingProduct = Object.values(productDraft).some((value) => value.trim() !== '');
 
   return {
     name,
@@ -71,6 +354,41 @@ export function useCreateEvent() {
     setAddress,
     latitude,
     longitude,
+    description,
+    setDescription,
+    website,
+    setWebsite,
+    urlTicket,
+    setUrlTicket,
+    sponsors,
+    setSponsors,
+    organizers,
+    organizerQuery,
+    setOrganizerQuery,
+    freeOrganizerName,
+    setFreeOrganizerName,
+    organizerResults,
+    isSearching,
+    searchOrganizers,
+    addMemberOrganizer,
+    addFreeOrganizer,
+    removeOrganizer,
+    availableTags,
+    selectedTagIds,
+    toggleTag,
+    newTags,
+    newTagName,
+    setNewTagName,
+    addNewTag,
+    removeNewTag,
+    products,
+    productDraft,
+    updateProductDraft,
+    addProduct,
+    removeProduct,
+    hasPendingOrganizer,
+    hasPendingTag,
+    hasPendingProduct,
     isGeocoding,
     isSubmitting,
     error,

@@ -1,5 +1,5 @@
 import { ENV } from '@/config/env';
-import type { Event } from '@/types/event.types';
+import type { CreateEventInput, Event, RelatedProductInput, Tag } from '@/types/event.types';
 
 const BASE = ENV.apiUrl;
 
@@ -50,17 +50,14 @@ export async function joinEvent(id: string, token: string): Promise<void> {
   }
 }
 
-export async function createEvent(
-  data: {
-    name: string;
-    date: string;
-    location: string;
-    latitude: number | null;
-    longitude: number | null;
-    creatorId: number;
-  },
-  token: string,
-): Promise<Event> {
+/** Lit le message d'erreur `{ error }` du back, ou renvoie le message par défaut. */
+async function apiErrorMessage(res: Response, fallback: string): Promise<string> {
+  const body = await res.json().catch(() => null);
+  return body?.error ?? fallback;
+}
+
+/** Crée un événement (POST /events) ; le back remplit le créateur à partir du token. */
+export async function createEvent(data: CreateEventInput, token: string): Promise<Event> {
   const res = await fetch(`${BASE}/events`, {
     method: 'POST',
     headers: {
@@ -70,8 +67,56 @@ export async function createEvent(
     body: JSON.stringify(data),
   });
   if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    throw new Error(body?.error ?? "Impossible de créer l'événement.");
+    throw new Error(await apiErrorMessage(res, "Impossible de créer l'événement."));
   }
   return res.json();
+}
+
+/** Liste les tags existants (GET /tags). */
+export async function getTags(token: string): Promise<Tag[]> {
+  const res = await fetch(`${BASE}/tags`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) {
+    throw new Error('Impossible de récupérer les tags.');
+  }
+  return res.json();
+}
+
+/** Crée un nouveau tag (POST /tags). */
+export async function createTag(name: string, token: string): Promise<Tag> {
+  const res = await fetch(`${BASE}/tags`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ name }),
+  });
+  if (!res.ok) {
+    throw new Error(await apiErrorMessage(res, 'Impossible de créer le tag.'));
+  }
+  return res.json();
+}
+
+/** Rattache un tag à un événement (POST /event-tags). */
+export async function addEventTag(eventId: number, tagId: number, token: string): Promise<void> {
+  const res = await fetch(`${BASE}/event-tags`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ eventId, tagId }),
+  });
+  if (!res.ok) {
+    throw new Error(await apiErrorMessage(res, "Impossible de rattacher le tag à l'événement."));
+  }
+}
+
+/** Crée un produit lié à un événement (POST /related-products). */
+export async function createRelatedProduct(
+  data: RelatedProductInput,
+  token: string,
+): Promise<void> {
+  const res = await fetch(`${BASE}/related-products`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    throw new Error(await apiErrorMessage(res, 'Impossible de créer le produit.'));
+  }
 }
