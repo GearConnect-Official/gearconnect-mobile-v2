@@ -1,7 +1,7 @@
 import { FontAwesome } from '@expo/vector-icons';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { useRouter } from 'expo-router';
 import { AppleMaps, GoogleMaps } from 'expo-maps';
+import { useRouter } from 'expo-router';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
