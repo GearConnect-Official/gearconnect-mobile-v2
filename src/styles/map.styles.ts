@@ -105,9 +105,20 @@ export const styles = StyleSheet.create({
   chipTextActive: {
     color: colors.onAccent,
   },
-  recenter: {
+  /** Colonne des boutons flottants (recentrer, créer), calée à droite au-dessus du panneau. */
+  controls: {
     position: 'absolute',
     right: spacing.md,
+    gap: spacing.sm,
+  },
+  /** Bouton « créer un événement » : même carré que les autres contrôles, plein en rouge accent. */
+  createControl: {
+    backgroundColor: colors.accent,
+    borderColor: colors.accent,
+  },
+  createControlPressed: {
+    backgroundColor: colors.accentPressed,
+    borderColor: colors.accentPressed,
   },
 
   // Panneau du bas

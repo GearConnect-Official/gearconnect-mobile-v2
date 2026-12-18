@@ -3,6 +3,7 @@ import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { getEventsNearby } from '@/services/api/eventService';
+import { getCurrentUser } from '@/services/api/postService';
 import type { Event } from '@/types/event.types';
 
 export type MapMarker = {
@@ -56,6 +57,7 @@ export function useMap() {
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(
     null,
   );
+  const [canCreateEvent, setCanCreateEvent] = useState(false);
 
   // Chargé une seule fois au montage : `getToken` change de référence à chaque render.
   // biome-ignore lint/correctness/useExhaustiveDependencies: chargement unique au montage, getToken est volontairement exclu.
@@ -96,7 +98,25 @@ export function useMap() {
     locateUser();
   }, []);
 
+  // Le bouton « créer » n'est montré qu'aux comptes certifiés (l'API refuse les autres de toute façon).
+  // Chargé à part : un échec ici masque juste le bouton, sans toucher à la carte.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: chargement unique au montage, getToken est volontairement exclu.
+  useEffect(() => {
+    async function loadCertification() {
+      try {
+        const token = await getToken();
+        if (!token) return;
+        const me = await getCurrentUser(token);
+        setCanCreateEvent(me.isVerify);
+      } catch {
+        setCanCreateEvent(false);
+      }
+    }
+    loadCertification();
+  }, []);
+
   return {
+    canCreateEvent,
     cameraPosition,
     isLoading,
     markers,

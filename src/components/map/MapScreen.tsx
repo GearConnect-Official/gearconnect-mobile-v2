@@ -16,6 +16,8 @@ import { useMap } from './useMap';
 
 interface Props {
   onSelectionChange?: (isSelected: boolean) => void;
+  /** Ouvre la création d'événement ; le bouton n'apparaît que pour un compte certifié. */
+  onCreateEvent?: () => void;
 }
 
 /** Hauteur occupée en haut de la carte par la recherche, puis par les filtres rapides. */
@@ -74,8 +76,9 @@ function eventCountLabel(count: number): string {
 }
 
 /** Carte interactive des événements proches : recherche, filtres, pins et panneau du bas. */
-export default function MapScreen({ onSelectionChange }: Props) {
+export default function MapScreen({ onSelectionChange, onCreateEvent }: Props) {
   const {
+    canCreateEvent,
     cameraPosition,
     isLoading,
     markers,
@@ -205,21 +208,34 @@ export default function MapScreen({ onSelectionChange }: Props) {
             onToggleFilters={() => setShowFilters((shown) => !shown)}
           />
 
-          <Pressable
-            style={[
-              styles.control,
-              styles.recenter,
-              { bottom: sheetHeight + spacing.md },
-              !userLocation && styles.controlDisabled,
-            ]}
-            onPress={recenter}
-            disabled={!userLocation}
-            accessibilityRole="button"
-            accessibilityLabel="Me recentrer"
-            accessibilityState={{ disabled: !userLocation }}
-          >
-            <Feather name="crosshair" size={18} color={colors.accent} />
-          </Pressable>
+          {/* Boutons flottants, au-dessus du panneau : recentrer, puis créer (comptes certifiés). */}
+          <View style={[styles.controls, { bottom: sheetHeight + spacing.md }]}>
+            <Pressable
+              style={[styles.control, !userLocation && styles.controlDisabled]}
+              onPress={recenter}
+              disabled={!userLocation}
+              accessibilityRole="button"
+              accessibilityLabel="Me recentrer"
+              accessibilityState={{ disabled: !userLocation }}
+            >
+              <Feather name="crosshair" size={18} color={colors.accent} />
+            </Pressable>
+
+            {canCreateEvent && onCreateEvent && (
+              <Pressable
+                style={({ pressed }) => [
+                  styles.control,
+                  styles.createControl,
+                  pressed && styles.createControlPressed,
+                ]}
+                onPress={onCreateEvent}
+                accessibilityRole="button"
+                accessibilityLabel="Créer un événement"
+              >
+                <Feather name="plus" size={20} color={colors.onAccent} />
+              </Pressable>
+            )}
+          </View>
 
           <MapBottomSheet markers={visibleMarkers} selectedMarkerId={selectedMarkerId} />
         </View>

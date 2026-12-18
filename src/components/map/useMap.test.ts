@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { getCurrentPositionAsync, requestForegroundPermissionsAsync } from 'expo-location';
 import { getEventsNearby } from '@/services/api/eventService';
 import { useMap } from './useMap';
@@ -11,6 +11,20 @@ jest.mock('expo-location', () => ({
 jest.mock('@/services/api/eventService', () => ({
   getEventsNearby: jest.fn(),
 }));
+
+const mockGetCurrentUser = jest.fn();
+jest.mock('@/services/api/postService', () => ({
+  getCurrentUser: (...args: unknown[]) => mockGetCurrentUser(...args),
+}));
+
+beforeEach(() => {
+  mockGetCurrentUser.mockReset().mockResolvedValue({
+    id: 1,
+    username: 'me',
+    profilePicture: null,
+    isVerify: false,
+  });
+});
 
 jest.mock('@clerk/expo', () => ({
   useAuth: () => ({
@@ -125,4 +139,30 @@ test("l'API refuse la requête : le chargement s'arrête quand même", async () 
 
   expect(result.current.isLoading).toBe(false);
   expect(result.current.markers).toEqual([]);
+});
+
+test('canCreateEvent : vrai pour un compte certifié', async () => {
+  (requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'denied' });
+  mockGetCurrentUser.mockResolvedValue({
+    id: 1,
+    username: 'orga',
+    profilePicture: null,
+    isVerify: true,
+  });
+
+  const { result } = await renderHook(() => useMap());
+  await waitFor(() => expect(result.current.canCreateEvent).toBe(true));
+});
+
+test('canCreateEvent : faux si le compte n’est pas certifié ou si /auth/me échoue', async () => {
+  (requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'denied' });
+
+  const { result } = await renderHook(() => useMap());
+  await waitFor(() => expect(mockGetCurrentUser).toHaveBeenCalled());
+  expect(result.current.canCreateEvent).toBe(false);
+
+  mockGetCurrentUser.mockRejectedValue(new Error('réseau'));
+  const failed = await renderHook(() => useMap());
+  await waitFor(() => expect(mockGetCurrentUser).toHaveBeenCalledTimes(2));
+  expect(failed.result.current.canCreateEvent).toBe(false);
 });

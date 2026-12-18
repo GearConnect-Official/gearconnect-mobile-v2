@@ -7,13 +7,14 @@ import EventListScreen from './EventListScreen';
 
 type ActiveView = 'map' | 'list';
 
-// Masqués pour suivre la maquette de la carte : le code reste prêt, passer à true pour les réafficher.
+// Masqué pour suivre la maquette de la carte : le code reste prêt, passer à true pour le réafficher.
 const SHOW_LIST_TOGGLE = false;
-const SHOW_CREATE_EVENT = false;
 
-/** Écran principal des événements avec toggle carte / liste. */
+/**
+ * Écran principal des événements : la carte (avec le bouton « créer » pour les comptes
+ * certifiés) et, si le toggle est réactivé, la liste.
+ */
 export default function EventsScreen() {
-  const [hasMapSelection, setHasMapSelection] = useState(false);
   const [view, setView] = useState<ActiveView>('map');
   const router = useRouter();
 
@@ -40,12 +41,10 @@ export default function EventsScreen() {
         </View>
       )}
 
-      {view === 'map' ? <MapScreen onSelectionChange={setHasMapSelection} /> : <EventListScreen />}
-
-      {SHOW_CREATE_EVENT && !hasMapSelection && (
-        <TouchableOpacity style={styles.fab} onPress={() => router.push('/createEvent')}>
-          <Text style={styles.fabText}>+</Text>
-        </TouchableOpacity>
+      {view === 'map' ? (
+        <MapScreen onCreateEvent={() => router.push('/createEvent')} />
+      ) : (
+        <EventListScreen />
       )}
     </View>
   );
