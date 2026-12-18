@@ -1,5 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { palette } from './colors';
+import { colors } from './colors';
+import { radius } from './radius';
+import { spacing } from './spacing';
 
 const THUMB = 96;
 
@@ -7,54 +9,58 @@ export const styles = StyleSheet.create({
   container: { flex: 1 },
   actions: {
     flexDirection: 'row',
-    gap: 12,
-    padding: 16,
+    gap: spacing.sm,
+    padding: spacing.md,
   },
   action: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 14,
-    borderRadius: 12,
-    backgroundColor: '#fbf0f0ff',
+    gap: spacing.sm,
+    paddingVertical: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface1,
   },
+  actionPressed: { borderColor: colors.accent },
   actionDisabled: { opacity: 0.4 },
-  actionText: { color: palette.primary, fontWeight: '600', fontSize: 15 },
   empty: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
+    gap: spacing.sm,
   },
-  emptyText: { color: '#999', fontSize: 15 },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    paddingHorizontal: 16,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
   },
   thumbWrapper: {
     width: THUMB,
     height: THUMB,
-    borderRadius: 8,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
     overflow: 'hidden',
   },
-  thumb: { width: '100%', height: '100%', backgroundColor: '#eee' },
+  thumb: { width: '100%', height: '100%', backgroundColor: colors.surface2 },
   videoBadge: {
     position: 'absolute',
-    bottom: 4,
-    left: 4,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    borderRadius: 10,
-    padding: 4,
+    bottom: spacing.xs,
+    left: spacing.xs,
+    backgroundColor: colors.overlay,
+    borderRadius: radius.sm,
+    padding: spacing.xs,
   },
   remove: {
     position: 'absolute',
-    top: 2,
-    right: 2,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-    borderRadius: 12,
+    top: spacing.xs,
+    right: spacing.xs,
+    backgroundColor: colors.overlay,
+    borderRadius: radius.full,
+    padding: spacing.xxs,
   },
 });

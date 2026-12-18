@@ -1,8 +1,9 @@
-import { FontAwesome } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
-import { palette } from '@/styles/colors';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/mediaSection.styles';
 import type { MediaType, SelectedMedia } from '@/types/post.types';
 
@@ -78,27 +79,37 @@ export default function MediaSection({ media, onChange }: Props) {
     <View style={styles.container}>
       <View style={styles.actions}>
         <Pressable
-          style={[styles.action, full && styles.actionDisabled]}
+          style={({ pressed }) => [
+            styles.action,
+            pressed && styles.actionPressed,
+            full && styles.actionDisabled,
+          ]}
           onPress={takePhoto}
           disabled={full}
+          accessibilityRole="button"
         >
-          <FontAwesome name="camera" size={20} color={palette.primary} />
-          <Text style={styles.actionText}>Photo</Text>
+          <Feather name="camera" size={18} color={colors.accent} />
+          <Text variant="label">Photo</Text>
         </Pressable>
         <Pressable
-          style={[styles.action, full && styles.actionDisabled]}
+          style={({ pressed }) => [
+            styles.action,
+            pressed && styles.actionPressed,
+            full && styles.actionDisabled,
+          ]}
           onPress={pickFromGallery}
           disabled={full}
+          accessibilityRole="button"
         >
-          <FontAwesome name="image" size={20} color={palette.primary} />
-          <Text style={styles.actionText}>Galerie</Text>
+          <Feather name="image" size={18} color={colors.accent} />
+          <Text variant="label">Galerie</Text>
         </Pressable>
       </View>
 
       {media.length === 0 ? (
         <View style={styles.empty}>
-          <FontAwesome name="plus-circle" size={48} color="#ccc" />
-          <Text style={styles.emptyText}>Ajoute photos et vidéos</Text>
+          <Feather name="plus-square" size={40} color={colors.textMuted} />
+          <Text color="textSecondary">Ajoute photos et vidéos</Text>
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.grid}>
@@ -108,11 +119,16 @@ export default function MediaSection({ media, onChange }: Props) {
               <Image source={item.uri} style={styles.thumb} contentFit="cover" />
               {item.type === 'VIDEO' && (
                 <View style={styles.videoBadge}>
-                  <FontAwesome name="play" size={10} color="#fff" />
+                  <Feather name="play" size={10} color={colors.textPrimary} />
                 </View>
               )}
-              <Pressable style={styles.remove} onPress={() => removeAt(i)} hitSlop={8}>
-                <FontAwesome name="times-circle" size={20} color="#fff" />
+              <Pressable
+                style={styles.remove}
+                onPress={() => removeAt(i)}
+                hitSlop={8}
+                accessibilityLabel="Retirer"
+              >
+                <Feather name="x" size={14} color={colors.textPrimary} />
               </Pressable>
             </View>
           ))}

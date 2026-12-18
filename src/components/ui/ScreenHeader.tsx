@@ -1,5 +1,4 @@
 import { Feather } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { colors } from '@/styles/colors';
@@ -10,24 +9,28 @@ interface Props {
   title: string;
   /** Action à droite (44 × 44), ex. un bouton options. */
   right?: ReactNode;
-  /** Remplace le retour arrière par défaut (router.back). */
-  onBack?: () => void;
+  /** Retour ou fermeture (ex. router.back) : ui/ ne dépend pas du routeur. */
+  onBack: () => void;
+  /** Croix pour fermer un flux (création), chevron pour revenir en arrière. */
+  backIcon?: 'back' | 'close';
 }
 
 /** En-tête des écrans ouverts par-dessus les onglets : retour, titre centré, action optionnelle. */
-export default function ScreenHeader({ title, right, onBack }: Props) {
-  const router = useRouter();
-
+export default function ScreenHeader({ title, right, onBack, backIcon = 'back' }: Props) {
   return (
     <View style={styles.bar}>
       <Pressable
         style={styles.side}
-        onPress={onBack ?? (() => router.back())}
+        onPress={onBack}
         hitSlop={6}
         accessibilityRole="button"
-        accessibilityLabel="Retour"
+        accessibilityLabel={backIcon === 'close' ? 'Fermer' : 'Retour'}
       >
-        <Feather name="chevron-left" size={24} color={colors.textPrimary} />
+        <Feather
+          name={backIcon === 'close' ? 'x' : 'chevron-left'}
+          size={24}
+          color={colors.textPrimary}
+        />
       </Pressable>
       <Text variant="label" numberOfLines={1} style={styles.title}>
         {title}

@@ -1,9 +1,10 @@
-import { FontAwesome } from '@expo/vector-icons';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-
+import { ActivityIndicator, Pressable } from 'react-native';
+import { ScreenHeader, Text } from '@/components/ui';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/header.styles';
 
 interface Props {
+  title: string;
   leftIcon: 'close' | 'back';
   onLeft: () => void;
   rightLabel: string;
@@ -12,8 +13,9 @@ interface Props {
   rightLoading?: boolean;
 }
 
-/** Barre supérieure contextuelle de l'écran de création. */
+/** Barre supérieure contextuelle de l'écran de création : fermer/retour, titre, étape suivante. */
 export default function Header({
+  title,
   leftIcon,
   onLeft,
   rightLabel,
@@ -22,22 +24,27 @@ export default function Header({
   rightLoading,
 }: Props) {
   return (
-    <View style={styles.bar}>
-      <Pressable onPress={onLeft} hitSlop={10}>
-        <FontAwesome
-          name={leftIcon === 'close' ? 'times' : 'angle-left'}
-          size={leftIcon === 'close' ? 24 : 30}
-          color="#111"
-        />
-      </Pressable>
-
-      <Pressable onPress={onRight} disabled={rightDisabled || rightLoading} hitSlop={10}>
-        {rightLoading ? (
-          <ActivityIndicator color="#2f95dc" />
-        ) : (
-          <Text style={[styles.right, rightDisabled && styles.rightDisabled]}>{rightLabel}</Text>
-        )}
-      </Pressable>
-    </View>
+    <ScreenHeader
+      title={title}
+      backIcon={leftIcon}
+      onBack={onLeft}
+      right={
+        <Pressable
+          style={[styles.action, rightDisabled && styles.disabled]}
+          onPress={onRight}
+          disabled={rightDisabled || rightLoading}
+          hitSlop={10}
+          accessibilityRole="button"
+        >
+          {rightLoading ? (
+            <ActivityIndicator color={colors.accent} />
+          ) : (
+            <Text variant="micro" color="accent">
+              {rightLabel}
+            </Text>
+          )}
+        </Pressable>
+      }
+    />
   );
 }
