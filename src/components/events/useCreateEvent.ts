@@ -1,4 +1,5 @@
 import { useAuth } from '@clerk/expo';
+import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -8,9 +9,11 @@ import {
   createRelatedProduct,
   createTag,
   getTags,
+  uploadEventMedia,
 } from '@/services/api/eventService';
 import { searchUsers } from '@/services/api/userService';
-import type { CreateEventInput, EventOrganizer, Tag } from '@/types/event.types';
+import type { CreateEventInput, EventMediaInput, EventOrganizer, Tag } from '@/types/event.types';
+import type { SelectedMedia } from '@/types/post.types';
 import type { UserSearchResult } from '@/types/user.types';
 import { isValidPrice, isValidUrl } from './events.validation';
 
@@ -31,9 +34,34 @@ interface PendingTag {
 interface ExtrasWork {
   tags: PendingTag[];
   products: ProductDraft[];
+  media: EventMediaInput | null;
 }
 
 const EMPTY_PRODUCT: ProductDraft = { name: '', price: '', link: '' };
+
+/** Nombre max d'images par événement, logo non compris (limite du back). */
+const MAX_EVENT_IMAGES = 10;
+
+/** Ouvre la galerie (images seulement, compressées sous la limite de 10 Mo de Cloudinary). */
+async function pickImagesFromGallery(limit: number): Promise<SelectedMedia[]> {
+  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  if (!permission.granted) {
+    throw new Error("Autorise l'accès à la galerie pour ajouter des images.");
+  }
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    quality: 0.8,
+    allowsMultipleSelection: limit > 1,
+    selectionLimit: limit,
+  });
+  if (result.canceled) return [];
+  return result.assets.map((asset) => ({
+    uri: asset.uri,
+    type: 'IMAGE',
+    width: asset.width,
+    height: asset.height,
+  }));
+}
 
 /** Message affiché pour une erreur : une coupure réseau est traduite, le reste vient de l'API. */
 function toErrorMessage(e: unknown, fallback: string): string {
@@ -46,7 +74,7 @@ function toErrorMessage(e: unknown, fallback: string): string {
 
 /** Rattache les tags puis crée les produits ; renvoie ce qui a échoué. */
 async function saveExtras(eventId: number, work: ExtrasWork, token: string): Promise<ExtrasWork> {
-  const failed: ExtrasWork = { tags: [], products: [] };
+  const failed: ExtrasWork = { tags: [], products: [], media: null };
 
   for (const tag of work.tags) {
     let current = tag;
@@ -78,6 +106,14 @@ async function saveExtras(eventId: number, work: ExtrasWork, token: string): Pro
     }
   }
 
+  if (work.media) {
+    try {
+      await uploadEventMedia(eventId, work.media, token);
+    } catch {
+      failed.media = work.media;
+    }
+  }
+
   return failed;
 }
 
@@ -106,6 +142,9 @@ export function useCreateEvent() {
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
   const [newTags, setNewTags] = useState<string[]>([]);
   const [newTagName, setNewTagName] = useState('');
+
+  const [logo, setLogo] = useState<SelectedMedia | null>(null);
+  const [images, setImages] = useState<SelectedMedia[]>([]);
 
   const [products, setProducts] = useState<ProductDraft[]>([]);
   const [productDraft, setProductDraft] = useState<ProductDraft>(EMPTY_PRODUCT);
@@ -257,6 +296,37 @@ export function useCreateEvent() {
     setProducts(products.filter((_, i) => i !== index));
   }
 
+  // --- Logo et images ---
+
+  async function pickLogo() {
+    try {
+      const [picked] = await pickImagesFromGallery(1);
+      if (picked) setLogo(picked);
+    } catch (e) {
+      setError(toErrorMessage(e, 'Impossible de choisir le logo.'));
+    }
+  }
+
+  async function pickImages() {
+    const remaining = MAX_EVENT_IMAGES - images.length;
+    if (remaining <= 0) {
+      setError(`Un événement a au plus ${MAX_EVENT_IMAGES} images.`);
+      return;
+    }
+    try {
+      const picked = await pickImagesFromGallery(remaining);
+      // Même fichier choisi deux fois : on l'ignore (l'URI sert de clé dans la liste).
+      const added = picked.filter((p) => !images.some((image) => image.uri === p.uri));
+      setImages([...images, ...added].slice(0, MAX_EVENT_IMAGES));
+    } catch (e) {
+      setError(toErrorMessage(e, 'Impossible de choisir les images.'));
+    }
+  }
+
+  function removeImage(index: number) {
+    setImages(images.filter((_, i) => i !== index));
+  }
+
   // --- Envoi ---
 
   /** Valide les champs obligatoires et construit le corps de POST /events, ou renvoie l'erreur. */
@@ -318,10 +388,11 @@ export function useCreateEvent() {
           ...newTags.map((tagName) => ({ id: null, name: tagName })),
         ],
         products,
+        media: logo || images.length > 0 ? { logo, images } : null,
       };
       const failed = await saveExtras(eventId, work, token);
 
-      if (failed.tags.length === 0 && failed.products.length === 0) {
+      if (failed.tags.length === 0 && failed.products.length === 0 && !failed.media) {
         router.back();
         return;
       }
@@ -329,6 +400,7 @@ export function useCreateEvent() {
       const parts = [
         ...failed.tags.map((t) => `tag « ${t.name} »`),
         ...failed.products.map((p) => `produit « ${p.name} »`),
+        ...(failed.media ? ['logo et images'] : []),
       ];
       setError(
         `L'événement est créé, mais n'a pas pu être enregistré : ${parts.join(', ')}. Réessaie pour renvoyer uniquement ces éléments.`,
@@ -381,6 +453,12 @@ export function useCreateEvent() {
     setNewTagName,
     addNewTag,
     removeNewTag,
+    logo,
+    setLogo,
+    images,
+    pickLogo,
+    pickImages,
+    removeImage,
     products,
     productDraft,
     updateProductDraft,

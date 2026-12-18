@@ -17,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { palette } from '@/styles/colors';
 import { placeholderColor, styles } from '@/styles/createEventForm.styles';
 import IconButton from './IconButton';
+import MediaThumbnail from './MediaThumbnail';
 import { useCreateEvent } from './useCreateEvent';
 
 /** Ouvre le sélecteur Android : la date, puis l'heure (pas de mode « datetime » sur Android). */
@@ -170,6 +171,30 @@ export default function CreateEventForm() {
             style={styles.input}
             placeholderTextColor={placeholderColor}
           />
+
+          <Text style={styles.sectionTitle}>Logo</Text>
+          <View style={styles.row}>
+            {form.logo && (
+              <MediaThumbnail uri={form.logo.uri} onRemove={() => form.setLogo(null)} />
+            )}
+            <IconButton
+              icon="image"
+              label={form.logo ? 'Changer le logo' : 'Choisir le logo'}
+              onPress={form.pickLogo}
+            />
+          </View>
+
+          <Text style={styles.sectionTitle}>Images</Text>
+          <View style={styles.row}>
+            {form.images.map((image, index) => (
+              <MediaThumbnail
+                key={image.uri}
+                uri={image.uri}
+                onRemove={() => form.removeImage(index)}
+              />
+            ))}
+            <IconButton icon="plus" label="Ajouter des images" onPress={form.pickImages} />
+          </View>
 
           <Text style={styles.sectionTitle}>Organisateurs</Text>
           {form.organizers.map((organizer, index) => (
