@@ -1,5 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { colors, palette } from './colors';
+import { CONTROL_SIZE } from './map.styles';
+import { radius } from './sizes';
 import { spacing } from './spacing';
 import { typography } from './typography';
 
@@ -33,20 +35,16 @@ export const styles = StyleSheet.create({
   toggleTextActive: {
     color: palette.gray900,
   },
+  // Même taille et mêmes coins que « Me recentrer », en rouge, posé juste au-dessus.
   fab: {
     position: 'absolute',
-    bottom: spacing.lg,
-    right: spacing.lg,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: palette.primary,
+    bottom: spacing.md + CONTROL_SIZE + spacing.sm,
+    right: spacing.md,
+    width: CONTROL_SIZE,
+    height: CONTROL_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  fabText: {
-    color: palette.white,
-    fontSize: 28,
-    lineHeight: 32,
+    backgroundColor: palette.primary,
+    borderRadius: radius.md,
   },
 });

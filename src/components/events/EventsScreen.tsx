@@ -1,7 +1,9 @@
+import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import MapScreen from '@/components/map/MapScreen';
+import { palette } from '@/styles/colors';
 import { styles } from '@/styles/eventsScreen.styles';
 import EventListScreen from './EventListScreen';
 
@@ -9,7 +11,7 @@ type ActiveView = 'map' | 'list';
 
 // Masqués pour suivre la maquette de la carte : le code reste prêt, passer à true pour les réafficher.
 const SHOW_LIST_TOGGLE = false;
-const SHOW_CREATE_EVENT = false;
+const SHOW_CREATE_EVENT = true;
 
 /** Écran principal des événements avec toggle carte / liste. */
 export default function EventsScreen() {
@@ -43,8 +45,13 @@ export default function EventsScreen() {
       {view === 'map' ? <MapScreen onSelectionChange={setHasMapSelection} /> : <EventListScreen />}
 
       {SHOW_CREATE_EVENT && !hasMapSelection && (
-        <TouchableOpacity style={styles.fab} onPress={() => router.push('/createEvent')}>
-          <Text style={styles.fabText}>+</Text>
+        <TouchableOpacity
+          style={styles.fab}
+          onPress={() => router.push('/createEvent')}
+          accessibilityRole="button"
+          accessibilityLabel="Créer un événement"
+        >
+          <Feather name="plus" size={18} color={palette.white} />
         </TouchableOpacity>
       )}
     </View>
