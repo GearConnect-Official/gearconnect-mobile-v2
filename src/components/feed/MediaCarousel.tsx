@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/mediaCarousel.styles';
+import { iconSize } from '@/styles/sizing';
 import type { MediaType } from '@/types/post.types';
 import { withCloudinaryAuto } from '@/utils/mediaUtils';
 
@@ -103,7 +104,7 @@ function CarouselImage({ uri, width }: ImageSlideProps) {
           accessibilityRole="button"
           accessibilityLabel="Photo indisponible, toucher pour réessayer"
         >
-          <Feather name="image" size={28} color={colors.textMuted} />
+          <Feather name="image" size={iconSize.xxl} color={colors.textMuted} />
           <Text style={styles.errorTitle}>Photo indisponible</Text>
           <Text style={styles.errorHint}>Toucher pour réessayer</Text>
         </Pressable>

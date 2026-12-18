@@ -1,75 +1,56 @@
 import { StyleSheet } from 'react-native';
-import { palette } from './colors';
+import { colors } from './colors';
+import { radius } from './radius';
+import { borderWidth } from './sizing';
 import { spacing } from './spacing';
-import { typography } from './typography';
 
 export const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: palette.white,
+    backgroundColor: colors.background,
   },
-  header: {
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.lg,
+  },
+  content: {
+    padding: spacing.md,
+    gap: spacing.lg,
+  },
+  hero: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    alignItems: 'flex-start',
+  },
+  heroText: {
+    flex: 1,
+    gap: spacing.xs,
+  },
+  meta: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: palette.gray200,
+    gap: spacing.xs,
   },
-  headerTitle: {
-    fontSize: typography.subtitle.fontSize,
-    fontWeight: typography.subtitle.fontWeight,
-    color: palette.black,
+  stats: {
+    flexDirection: 'row',
+    borderWidth: borderWidth.thin,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface1,
   },
-  container: {
+  stat: {
     flex: 1,
-    backgroundColor: palette.gray100,
-    padding: spacing.md,
-  },
-  title: {
-    fontSize: typography.title.fontSize,
-    fontWeight: typography.title.fontWeight,
-    color: palette.gray900,
-    marginBottom: spacing.sm,
-    marginTop: spacing.md,
-  },
-  circuit: {
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight,
-    color: palette.gray500,
-    marginBottom: spacing.xs,
-  },
-  date: {
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight,
-    color: palette.gray500,
-    marginBottom: spacing.xs,
-  },
-  participants: {
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight,
-    color: palette.gray500,
-    marginBottom: spacing.lg,
-  },
-  message: {
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight,
-    color: palette.gray500,
-    marginTop: spacing.md,
-  },
-  joinBtn: {
-    backgroundColor: palette.primary,
-    borderRadius: 8,
-    paddingVertical: spacing.md,
     alignItems: 'center',
+    paddingVertical: spacing.sm,
   },
-  joinBtnDisabled: {
-    backgroundColor: palette.gray200,
+  section: {
+    gap: spacing.sm,
   },
-  joinBtnText: {
-    fontSize: typography.label.fontSize,
-    fontWeight: typography.label.fontWeight,
-    color: palette.white,
+  footer: {
+    padding: spacing.md,
+    borderTopWidth: borderWidth.thin,
+    borderTopColor: colors.border,
   },
 });

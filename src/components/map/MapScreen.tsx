@@ -8,6 +8,7 @@ import { AppHeader } from '@/components/ui';
 import { colors, mapColors } from '@/styles/colors';
 import { googleMapStyle } from '@/styles/googleMapStyle';
 import { SHEET_COLLAPSED, styles } from '@/styles/map.styles';
+import { borderWidth, iconSize } from '@/styles/sizing';
 import { spacing } from '@/styles/spacing';
 import MapBottomSheet from './MapBottomSheet';
 import MapSearchBar from './MapSearchBar';
@@ -123,7 +124,7 @@ export default function MapScreen({ onSelectionChange }: Props) {
               radius: NEARBY_RADIUS_KM * 1000,
               color: mapColors.radiusFill,
               lineColor: mapColors.radiusLine,
-              lineWidth: 1,
+              lineWidth: borderWidth.thin,
             },
           ]
         : [],
@@ -218,7 +219,7 @@ export default function MapScreen({ onSelectionChange }: Props) {
             accessibilityLabel="Me recentrer"
             accessibilityState={{ disabled: !userLocation }}
           >
-            <Feather name="crosshair" size={18} color={colors.accent} />
+            <Feather name="crosshair" size={iconSize.lg} color={colors.accent} />
           </Pressable>
 
           <MapBottomSheet markers={visibleMarkers} selectedMarkerId={selectedMarkerId} />

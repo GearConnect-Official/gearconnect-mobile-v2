@@ -1,12 +1,15 @@
 import { useAuth } from '@clerk/expo';
-import { FontAwesome } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Alert, Pressable, Text, View } from 'react-native';
+import type { ComponentProps } from 'react';
+import { Alert, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenHeader, Text } from '@/components/ui';
 import { PRIVACY_URL, TERMS_URL } from '@/config/constants';
-import { palette } from '@/styles/colors';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/settingsScreen.styles';
+import { iconSize } from '@/styles/sizing';
 import ReverificationModal from './ReverificationModal';
 import { useDeleteAccount } from './useDeleteAccount';
 
@@ -35,25 +38,33 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={10}>
-          <FontAwesome name="chevron-left" size={18} color={palette.black} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Paramètres</Text>
-      </View>
+      <ScreenHeader title="Paramètres" onBack={router.back} />
+
+      <Text variant="label" color="textMuted" style={styles.section}>
+        Informations
+      </Text>
       <View>
-        <Pressable style={styles.row} onPress={() => openWebPage(TERMS_URL)}>
-          <Text style={styles.rowText}>CGU</Text>
-        </Pressable>
-        <Pressable style={styles.row} onPress={() => openWebPage(PRIVACY_URL)}>
-          <Text style={styles.rowText}>Politique de confidentialité</Text>
-        </Pressable>
-        <Pressable style={styles.row} onPress={() => signOut()}>
-          <Text style={styles.rowText}>Déconnexion</Text>
-        </Pressable>
-        <Pressable style={styles.row} onPress={confirmDeletion} disabled={deleting}>
-          <Text style={styles.rowTextDanger}>Supprimer mon compte</Text>
-        </Pressable>
+        <Row icon="file-text" label="CGU" onPress={() => openWebPage(TERMS_URL)} external />
+        <Row
+          icon="shield"
+          label="Politique de confidentialité"
+          onPress={() => openWebPage(PRIVACY_URL)}
+          external
+        />
+      </View>
+
+      <Text variant="label" color="textMuted" style={styles.section}>
+        Compte
+      </Text>
+      <View>
+        <Row icon="log-out" label="Déconnexion" onPress={() => signOut()} />
+        <Row
+          icon="trash-2"
+          label="Supprimer mon compte"
+          onPress={confirmDeletion}
+          disabled={deleting}
+          danger
+        />
       </View>
 
       <ReverificationModal
@@ -64,5 +75,39 @@ export default function SettingsScreen() {
         onCancel={cancelVerification}
       />
     </SafeAreaView>
+  );
+}
+
+interface RowProps {
+  icon: ComponentProps<typeof Feather>['name'];
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  /** Action destructive : texte et icône en rouge. */
+  danger?: boolean;
+  /** Ouvre une page web : flèche sortante au lieu du chevron. */
+  external?: boolean;
+}
+
+/** Ligne de réglage : icône, libellé et indicateur à droite. */
+function Row({ icon, label, onPress, disabled, danger = false, external = false }: RowProps) {
+  const tint = danger ? colors.danger : colors.textPrimary;
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+    >
+      <Feather name={icon} size={iconSize.lg} color={tint} />
+      <Text color={danger ? 'danger' : 'textPrimary'} style={styles.rowLabel}>
+        {label}
+      </Text>
+      <Feather
+        name={external ? 'arrow-up-right' : 'chevron-right'}
+        size={iconSize.lg}
+        color={colors.textMuted}
+      />
+    </Pressable>
   );
 }

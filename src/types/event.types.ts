@@ -1,3 +1,5 @@
+import type { SelectedMedia } from '@/types/post.types';
+
 export type Event = {
   id: number;
   name: string;
@@ -46,4 +48,10 @@ export interface CreateEventInput {
   organizers?: EventOrganizer[];
   /** Noms séparés par des virgules. */
   sponsors?: string;
+}
+
+/** Logo et images choisis localement, envoyés à POST /events/:id/media après la création. */
+export interface EventMediaInput {
+  logo: SelectedMedia | null;
+  images: SelectedMedia[];
 }

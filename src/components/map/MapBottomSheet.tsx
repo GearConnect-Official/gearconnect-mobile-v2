@@ -12,6 +12,7 @@ import Animated, {
 import { DateBlock, EventCard } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { SHEET_COLLAPSED, styles } from '@/styles/map.styles';
+import { iconSize } from '@/styles/sizing';
 import { formatEventTime } from '@/utils/dateUtils';
 import { formatDistanceKm } from '@/utils/distanceUtils';
 import { type MarkerSort, sortMarkers } from './mapFilters';
@@ -146,7 +147,7 @@ export default function MapBottomSheet({ markers, selectedMarkerId }: Props) {
             onPress={() => setExpanded(false)}
             accessibilityRole="button"
           >
-            <Feather name="chevron-down" size={14} color={colors.textSecondary} />
+            <Feather name="chevron-down" size={iconSize.sm} color={colors.textSecondary} />
             <Text style={styles.linkText}>Revenir à la carte</Text>
           </Pressable>
         </>
@@ -166,7 +167,7 @@ export default function MapBottomSheet({ markers, selectedMarkerId }: Props) {
               onPress={() => setExpanded(true)}
               accessibilityRole="button"
             >
-              <Feather name="chevron-up" size={14} color={colors.textSecondary} />
+              <Feather name="chevron-up" size={iconSize.sm} color={colors.textSecondary} />
               <Text style={styles.linkText}>
                 {othersCount} {othersCount > 1 ? 'autres' : 'autre'} à proximité
               </Text>

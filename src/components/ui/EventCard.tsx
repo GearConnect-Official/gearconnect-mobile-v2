@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { Pressable, type StyleProp, Text, View, type ViewStyle } from 'react-native';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/eventCard.styles';
+import { iconSize } from '@/styles/sizing';
 import { formatEventTime } from '@/utils/dateUtils';
 import DateBlock from './DateBlock';
 
@@ -39,7 +40,7 @@ export default function EventCard({ title, location, date, details, onOpen, styl
         style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
       >
         <Text style={styles.ctaText}>Voir l'événement</Text>
-        <Feather name="arrow-right" size={14} color={colors.onAccent} />
+        <Feather name="arrow-right" size={iconSize.sm} color={colors.onAccent} />
       </Pressable>
     </View>
   );

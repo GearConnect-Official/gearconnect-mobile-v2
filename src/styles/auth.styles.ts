@@ -3,6 +3,7 @@ import { colors } from '@/styles/colors';
 import { radius } from '@/styles/radius';
 import { spacing } from '@/styles/spacing';
 import { textStyles } from '@/styles/typography';
+import { borderWidth } from './sizing';
 
 export const authStyles = StyleSheet.create({
   container: {
@@ -46,7 +47,7 @@ export const authStyles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: spacing.xs,
     paddingTop: spacing.md,
-    borderTopWidth: 1,
+    borderTopWidth: borderWidth.thin,
     borderTopColor: colors.border,
   },
   linkText: {
