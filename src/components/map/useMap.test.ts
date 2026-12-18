@@ -8,6 +8,20 @@ jest.mock('expo-location', () => ({
   getCurrentPositionAsync: jest.fn(),
 }));
 
+// `useFocusEffect` se comporte comme un `useEffect` ; le dernier callback est gardé
+// pour simuler un retour sur l'écran avec `refocus()`.
+let lastFocusCallback: (() => void) | null = null;
+jest.mock('expo-router', () => {
+  const { useEffect } = require('react');
+  return {
+    useFocusEffect: (callback: () => void) => {
+      lastFocusCallback = callback;
+      useEffect(callback, [callback]);
+    },
+  };
+});
+const refocus = () => lastFocusCallback?.();
+
 jest.mock('@/services/api/eventService', () => ({
   getEventsNearby: jest.fn(),
 }));
@@ -165,4 +179,51 @@ test('canCreateEvent : faux si le compte n’est pas certifié ou si /auth/me é
   const failed = await renderHook(() => useMap());
   await waitFor(() => expect(mockGetCurrentUser).toHaveBeenCalledTimes(2));
   expect(failed.result.current.canCreateEvent).toBe(false);
+});
+
+test('recharge les événements au retour sur la carte (ex. après une création)', async () => {
+  (requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted' });
+  (getCurrentPositionAsync as jest.Mock).mockResolvedValue({
+    coords: { latitude: 48.0, longitude: 2.0 },
+  });
+  const getEventsNearbyMock = getEventsNearby as jest.Mock;
+  getEventsNearbyMock.mockClear().mockResolvedValue([]);
+
+  const { result } = await renderHook(() => useMap());
+  await waitFor(() => expect(getEventsNearbyMock).toHaveBeenCalledTimes(1));
+  expect(result.current.markers).toEqual([]);
+
+  // L'événement vient d'être créé : l'API le renvoie au chargement suivant.
+  getEventsNearbyMock.mockResolvedValue([
+    {
+      id: 2,
+      name: 'Nouvel événement',
+      description: '',
+      location: 'Circuit Paul Ricard',
+      latitude: 48.01,
+      longitude: 2.01,
+      date: '2026-08-01T10:00:00Z',
+      organizerId: 'user1',
+      participantsCount: 0,
+    },
+  ]);
+  await act(async () => {
+    refocus();
+  });
+
+  expect(getEventsNearbyMock).toHaveBeenCalledTimes(2);
+  expect(result.current.markers.map((m) => m.title)).toEqual(['Nouvel événement']);
+});
+
+test('pas de chargement des événements tant que la position est inconnue', async () => {
+  (requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'denied' });
+  const getEventsNearbyMock = getEventsNearby as jest.Mock;
+  getEventsNearbyMock.mockClear();
+
+  await renderHook(() => useMap());
+  await act(async () => {
+    refocus();
+  });
+
+  expect(getEventsNearbyMock).not.toHaveBeenCalled();
 });
