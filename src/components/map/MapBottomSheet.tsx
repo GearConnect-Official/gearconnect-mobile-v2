@@ -28,6 +28,8 @@ const EXPANDED_RATIO = 0.6;
 interface Props {
   markers: MapMarker[];
   selectedMarkerId: string | null;
+  sameLocation: MapMarker[];
+  onSelect: (id: string) => void;
 }
 
 function openEvent(id: string) {
@@ -63,7 +65,12 @@ function EventRow({ marker, selected }: { marker: MapMarker; selected: boolean }
 }
 
 /** Panneau du bas : événement sélectionné, puis liste des événements proches une fois déplié. */
-export default function MapBottomSheet({ markers, selectedMarkerId }: Props) {
+export default function MapBottomSheet({
+  markers,
+  selectedMarkerId,
+  sameLocation,
+  onSelect,
+}: Props) {
   const { height } = useWindowDimensions();
   const expandedHeight = Math.round(height * EXPANDED_RATIO);
   const sheetHeight = useSharedValue(SHEET_COLLAPSED);
@@ -89,6 +96,9 @@ export default function MapBottomSheet({ markers, selectedMarkerId }: Props) {
 
   const nearby = sortMarkers(markers, sort);
   const othersCount = markers.length - 1;
+  const index = sameLocation.findIndex((m) => m.id === selectedMarkerId);
+  const previous = sameLocation[(index - 1 + sameLocation.length) % sameLocation.length];
+  const next = sameLocation[(index + 1) % sameLocation.length];
 
   return (
     <Animated.View style={[styles.sheet, animatedStyle]}>
@@ -125,7 +135,31 @@ export default function MapBottomSheet({ markers, selectedMarkerId }: Props) {
             </View>
           ) : (
             <View style={styles.sheetRow}>
-              <Text style={styles.sheetLabel}>Événement sélectionné</Text>
+              {sameLocation.length > 1 ? (
+                <View style={styles.pager}>
+                  <Pressable
+                    onPress={() => onSelect(previous.id)}
+                    hitSlop={10}
+                    accessibilityRole="button"
+                    accessibilityLabel="Événement précédent à cet endroit"
+                  >
+                    <Feather name="chevron-left" size={16} color={colors.textSecondary} />
+                  </Pressable>
+                  <Text style={styles.sheetLabel}>
+                    {index + 1} / {sameLocation.length} à cet endroit{' '}
+                  </Text>
+                  <Pressable
+                    onPress={() => onSelect(next.id)}
+                    hitSlop={10}
+                    accessibilityRole="button"
+                    accessibilityLabel="Événement suivant à cet endroit"
+                  >
+                    <Feather name="chevron-right" size={16} color={colors.textSecondary} />
+                  </Pressable>
+                </View>
+              ) : (
+                <Text style={styles.sheetLabel}>Événement sélectionné</Text>
+              )}
               <Text style={[styles.distance, styles.distanceActive]}>
                 {formatDistanceKm(selectedMarker.distanceKm)}
               </Text>
