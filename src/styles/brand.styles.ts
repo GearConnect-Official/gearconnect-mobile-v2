@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { spacing } from './spacing';
-import { fonts, textStyles } from './typography';
+import { textStyles } from './typography';
 
 export const styles = StyleSheet.create({
   row: {
@@ -18,10 +18,7 @@ export const styles = StyleSheet.create({
     height: 40,
   },
   nameSmall: {
-    fontSize: 16,
-    fontFamily: fonts.BarlowCondensed.displayBold,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    ...textStyles.button,
     color: colors.textPrimary,
   },
   nameLarge: {

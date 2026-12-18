@@ -1,10 +1,9 @@
 import { Dimensions, StyleSheet } from 'react-native';
-import { palette } from './colors';
+import { colors } from './colors';
 import { spacing } from './spacing';
-import { typography } from './typography';
 
 const COLUMNS = 3;
-const GAP = 1;
+const GAP = spacing.xxs;
 // Chaque vignette porte un marginRight de GAP, d'où GAP * COLUMNS à retrancher.
 const TILE_SIZE = (Dimensions.get('window').width - GAP * COLUMNS) / COLUMNS;
 
@@ -17,12 +16,12 @@ export const styles = StyleSheet.create({
   },
   tileImage: {
     flex: 1,
-    backgroundColor: palette.gray200,
+    backgroundColor: colors.surface1,
   },
   tileFallback: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: palette.gray100,
+    backgroundColor: colors.surface2,
   },
   multiBadge: {
     position: 'absolute',
@@ -33,10 +32,6 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: spacing.xl,
-  },
-  emptyText: {
-    fontSize: typography.body.fontSize,
-    color: palette.gray500,
   },
   footer: {
     paddingVertical: spacing.md,

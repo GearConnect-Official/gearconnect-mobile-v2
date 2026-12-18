@@ -1,13 +1,15 @@
-import { FontAwesome } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { palette } from '@/styles/colors';
+import { AppHeader, Button, Text } from '@/components/ui';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/profile.styles';
 import EditProfileModal from './EditProfileModal';
 import ProfileGrid from './ProfileGrid';
 import ProfileHeader from './ProfileHeader';
+import ProfileTabs from './ProfileTabs';
 import { useProfile } from './useProfile';
 
 /** Écran du profil connecté : en-tête, onglets publications / likés et grille de posts. */
@@ -33,7 +35,7 @@ export default function ProfileScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.center}>
-          <ActivityIndicator color={palette.primary} />
+          <ActivityIndicator color={colors.accent} />
         </View>
       </SafeAreaView>
     );
@@ -43,9 +45,11 @@ export default function ProfileScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.center}>
-          <Text style={styles.message}>{error ?? 'Profil indisponible.'}</Text>
+          <Text color="textSecondary">{error ?? 'Profil indisponible.'}</Text>
           <Pressable style={styles.retry} onPress={refresh}>
-            <Text style={styles.retryText}>Réessayer</Text>
+            <Text variant="label" color="accent">
+              Réessayer
+            </Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -54,22 +58,29 @@ export default function ProfileScreen() {
 
   const header = (
     <>
-      <ProfileHeader profile={profile} onEdit={() => setEditing(true)} />
-      <View style={styles.tabs}>
-        <TabButton icon="th" active={tab === 'posts'} onPress={() => selectTab('posts')} />
-        <TabButton icon="heart-o" active={tab === 'liked'} onPress={() => selectTab('liked')} />
-      </View>
+      <ProfileHeader
+        profile={profile}
+        isOwnProfile
+        action={
+          <Button label="Modifier le profil" variant="secondary" onPress={() => setEditing(true)} />
+        }
+      />
+      <ProfileTabs tabs={['posts', 'liked']} active={tab} onSelect={selectTab} />
     </>
   );
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.topBar}>
-        <Text style={styles.topUsername}>{profile.username}</Text>
-        <Pressable onPress={() => router.push('/settings')} hitSlop={10}>
-          <FontAwesome name="cog" size={20} color={palette.black} />
+      <AppHeader>
+        <Pressable
+          style={styles.topBarSide}
+          onPress={() => router.push('/settings')}
+          hitSlop={10}
+          accessibilityLabel="Paramètres"
+        >
+          <Feather name="settings" size={20} color={colors.textPrimary} />
         </Pressable>
-      </View>
+      </AppHeader>
 
       <ProfileGrid
         posts={posts}
@@ -89,22 +100,5 @@ export default function ProfileScreen() {
         onSaved={reloadProfile}
       />
     </SafeAreaView>
-  );
-}
-
-/** Onglet de la grille (publications ou likés) avec soulignement actif. */
-function TabButton({
-  icon,
-  active,
-  onPress,
-}: {
-  icon: React.ComponentProps<typeof FontAwesome>['name'];
-  active: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable style={[styles.tab, active && styles.tabActive]} onPress={onPress} hitSlop={6}>
-      <FontAwesome name={icon} size={22} color={active ? palette.black : palette.gray500} />
-    </Pressable>
   );
 }

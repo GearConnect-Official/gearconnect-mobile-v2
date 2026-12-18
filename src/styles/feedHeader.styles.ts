@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { spacing } from './spacing';
-import { fonts } from './typography';
+import { fonts, textStyles } from './typography';
 
 export const styles = StyleSheet.create({
   actions: {
@@ -15,13 +15,13 @@ export const styles = StyleSheet.create({
     right: -spacing.sm,
     minWidth: 16,
     height: 16,
-    paddingHorizontal: 3,
+    paddingHorizontal: spacing.xxs,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.accent,
   },
   badgeText: {
-    fontSize: 10,
+    ...textStyles.micro,
     fontFamily: fonts.JetBrainsMono.monoMedium,
     color: colors.onAccent,
   },

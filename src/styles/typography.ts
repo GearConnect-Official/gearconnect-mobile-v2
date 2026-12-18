@@ -50,11 +50,40 @@ export const textStyles = StyleSheet.create({
     letterSpacing: 2,
     textTransform: 'uppercase',
   },
+  /** Titre de carte ou de ligne de liste (événement, résultat de carte). */
+  titleSmall: {
+    fontSize: 18,
+    lineHeight: 20,
+    fontFamily: fonts.BarlowCondensed.displayBold,
+    textTransform: 'uppercase',
+  },
+  /** Petit libellé en majuscules : tab bar, légende sous un chiffre, jour / mois. */
+  micro: {
+    fontSize: 10,
+    lineHeight: 12,
+    fontFamily: fonts.BarlowCondensed.displaySemiBold,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
   body: { fontSize: 15, lineHeight: 22, fontFamily: fonts.Barlow.bodyRegular },
   caption: { fontSize: 12, lineHeight: 16, fontFamily: fonts.Barlow.bodyRegular },
   stat: {
     fontSize: 24,
     lineHeight: 28,
+    fontFamily: fonts.JetBrainsMono.monoMedium,
+    fontVariant: ['tabular-nums'],
+  },
+  /** Chiffre compact : compteurs du profil, nombre de résultats. */
+  statSmall: {
+    fontSize: 16,
+    lineHeight: 20,
+    fontFamily: fonts.JetBrainsMono.monoMedium,
+    fontVariant: ['tabular-nums'],
+  },
+  /** Petite donnée chiffrée : heure, distance, compteur d'un post. */
+  mono: {
+    fontSize: 12,
+    lineHeight: 16,
     fontFamily: fonts.JetBrainsMono.monoMedium,
     fontVariant: ['tabular-nums'],
   },

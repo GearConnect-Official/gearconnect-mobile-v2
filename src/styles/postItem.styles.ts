@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { spacing } from './spacing';
-import { fonts, textStyles } from './typography';
+import { textStyles } from './typography';
 
 const AVATAR_SIZE = 24;
 
@@ -52,27 +52,18 @@ export const styles = StyleSheet.create({
     marginLeft: 'auto',
   },
   statLabel: {
-    fontSize: 10,
-    lineHeight: 12,
-    fontFamily: fonts.BarlowCondensed.displaySemiBold,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    ...textStyles.micro,
     color: colors.textSecondary,
   },
   statValue: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontFamily: fonts.JetBrainsMono.monoMedium,
-    fontVariant: ['tabular-nums'],
+    ...textStyles.mono,
     color: colors.textPrimary,
   },
   statValueActive: {
     color: colors.accent,
   },
   time: {
-    fontSize: 11,
-    lineHeight: 14,
-    fontFamily: fonts.JetBrainsMono.monoRegular,
+    ...textStyles.mono,
     color: colors.textMuted,
     paddingHorizontal: spacing.sm,
   },

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '@/components/ui';
-import { colors } from '@/styles/colors';
+import { colors, mapColors } from '@/styles/colors';
 import { googleMapStyle } from '@/styles/googleMapStyle';
 import { SHEET_COLLAPSED, styles } from '@/styles/map.styles';
 import { spacing } from '@/styles/spacing';
@@ -26,8 +26,6 @@ const FILTERS_HEIGHT = 40;
 const RECENTER_ZOOM = 14;
 
 /** Cercle du filtre « proche » : rouge très transparent, contour un peu plus marqué. */
-const RADIUS_FILL = 'rgba(225, 6, 0, 0.08)';
-const RADIUS_LINE = 'rgba(225, 6, 0, 0.45)';
 
 /** Le pin est centré sur l'événement (l'icône est un carré, pas une goutte). */
 const PIN_ANCHOR = { x: 0.5, y: 0.5 };
@@ -123,8 +121,8 @@ export default function MapScreen({ onSelectionChange }: Props) {
               id: 'radius',
               center: userLocation,
               radius: NEARBY_RADIUS_KM * 1000,
-              color: RADIUS_FILL,
-              lineColor: RADIUS_LINE,
+              color: mapColors.radiusFill,
+              lineColor: mapColors.radiusLine,
               lineWidth: 1,
             },
           ]

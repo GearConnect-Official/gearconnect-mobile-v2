@@ -66,3 +66,14 @@ export const colors = {
   warning: scale.amber500,
   danger: scale.red400,
 } as const;
+
+/** Couleurs propres à la carte : fond Google (Android) et zone du rayon de recherche. */
+export const mapColors = {
+  land: '#101215',
+  park: '#121714',
+  water: '#141A22',
+  /** Rouge accent (red500) à 8 % : intérieur du cercle de rayon. */
+  radiusFill: 'rgba(225, 6, 0, 0.08)',
+  /** Rouge accent (red500) à 45 % : contour du cercle de rayon. */
+  radiusLine: 'rgba(225, 6, 0, 0.45)',
+} as const;

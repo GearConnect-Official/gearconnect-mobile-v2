@@ -2,13 +2,7 @@ import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { radius } from './radius';
 import { spacing } from './spacing';
-import { fonts, textStyles } from './typography';
-
-const smallLabel = {
-  ...textStyles.label,
-  fontSize: 10,
-  lineHeight: 12,
-};
+import { textStyles } from './typography';
 
 export const styles = StyleSheet.create({
   block: {
@@ -20,17 +14,15 @@ export const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   weekday: {
-    ...smallLabel,
+    ...textStyles.micro,
     color: colors.accent,
   },
   day: {
-    fontSize: 22,
-    lineHeight: 26,
-    fontFamily: fonts.JetBrainsMono.monoMedium,
+    ...textStyles.stat,
     color: colors.textPrimary,
   },
   month: {
-    ...smallLabel,
+    ...textStyles.micro,
     color: colors.textSecondary,
   },
 });
