@@ -9,3 +9,5 @@ export const avatarSize = {
   sm: 28,
   md: 40,
 } as const;
+
+export const mapHeight = 160;

@@ -1,10 +1,8 @@
 import { StyleSheet } from 'react-native';
 import { palette } from './colors';
-import { avatarSize, radius } from './sizes';
+import { avatarSize, mapHeight, radius } from './sizes';
 import { spacing } from './spacing';
 import { typography } from './typography';
-
-const MAP_HEIGHT = 160;
 
 export const styles = StyleSheet.create({
   safe: {
@@ -83,7 +81,7 @@ export const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   map: {
-    height: MAP_HEIGHT,
+    height: mapHeight,
     borderRadius: radius.sm,
     marginTop: spacing.sm,
   },
