@@ -4,6 +4,8 @@ import type {
   CreateEventInput,
   Event,
   EventMediaInput,
+  EventTag,
+  RelatedProduct,
   RelatedProductInput,
   Tag,
 } from '@/types/event.types';
@@ -44,6 +46,31 @@ export async function getEventById(id: string, token: string | null): Promise<Ev
   }
   if (!res.ok) {
     throw new Error("Impossible de récupérer l'événement.");
+  }
+  return res.json();
+}
+
+/** Liste les tags d'un événement (GET /event-tags/event/:eventId). */
+export async function getEventTags(eventId: string, token: string | null): Promise<EventTag[]> {
+  const res = await fetch(`${BASE}/event-tags/event/${eventId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    throw new Error("Impossible de récupérer les tags de l'événement.");
+  }
+  return res.json();
+}
+
+/** Liste les produits liés à un événement (GET /related-products/event/:eventId). */
+export async function getRelatedProducts(
+  eventId: string,
+  token: string | null,
+): Promise<RelatedProduct[]> {
+  const res = await fetch(`${BASE}/related-products/event/${eventId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    throw new Error("Impossible de récupérer les produits de l'événement.");
   }
   return res.json();
 }
