@@ -42,10 +42,8 @@ const EMPTY_PRODUCT: ProductDraft = { name: '', price: '', link: '' };
 
 /** Nombre max d'images par événement, logo non compris (limite du back). */
 const MAX_EVENT_IMAGES = 10;
-/** Taille max d'une image (limite du back) : au-delà, il la refuse après la création de l'événement. */
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
-/** Ouvre la galerie (images seulement, compressées, et refusées si elles dépassent 10 Mo). */
+/** Ouvre la galerie (images seulement). Les images trop lourdes sont réduites à l'envoi. */
 async function pickImagesFromGallery(limit: number): Promise<SelectedMedia[]> {
   const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!permission.granted) {
@@ -58,13 +56,6 @@ async function pickImagesFromGallery(limit: number): Promise<SelectedMedia[]> {
     selectionLimit: limit,
   });
   if (result.canceled) return [];
-  // `fileSize` peut être absent selon la plateforme : dans ce cas le back tranche.
-  const tooBig = result.assets.some(
-    (asset) => asset.fileSize !== undefined && asset.fileSize > MAX_IMAGE_BYTES,
-  );
-  if (tooBig) {
-    throw new Error('Une image dépasse 10 Mo : choisis-en une plus légère.');
-  }
   return result.assets.map((asset) => ({
     uri: asset.uri,
     type: 'IMAGE',

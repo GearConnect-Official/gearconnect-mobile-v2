@@ -65,7 +65,8 @@ Sans clé, l'app remplace la carte par la liste des événements. Pour afficher 
 1. Google Cloud Console : activer **Maps SDK for Android**, puis créer une clé d'API limitée à cette
    API et aux applications Android `com.gearconnect.app`. Ajouter une ligne par signature :
    - app installée depuis Google Play : SHA-1 de la **clé de signature d'application** (Play Console >
-     Intégrité de l'application), pas celui de la clé d'import ;
+     Protégé avec Play > Protection Play Store > Gérer la signature d'application Play), pas celui de la
+     clé d'import ;
    - APK `preview` : SHA-1 affiché par `eas credentials -p android` ;
    - build local : `cd android && ./gradlew signingReport`.
 2. Mettre la clé dans `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` : variables EAS (`preview` et `production`) et

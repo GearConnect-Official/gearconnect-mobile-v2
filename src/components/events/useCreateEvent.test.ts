@@ -749,23 +749,11 @@ test('submit — médias tous retirés après un échec : plus rien à envoyer, 
   expect(mockBack).toHaveBeenCalled();
 });
 
-test('pickImages — refuse une image de plus de 10 Mo avec un message clair', async () => {
+test("pickImages — accepte une photo lourde : elle est réduite à l'envoi", async () => {
   (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({
     canceled: false,
-    assets: [{ uri: 'file:///lourde.jpg', width: 4000, height: 3000, fileSize: 11 * 1024 * 1024 }],
+    assets: [{ uri: 'file:///lourde.jpg', width: 8160, height: 6120, fileSize: 30 * 1024 * 1024 }],
   });
-  const { result } = await renderHook(() => useCreateEvent());
-
-  await act(async () => {
-    await result.current.pickImages();
-  });
-
-  expect(result.current.images).toHaveLength(0);
-  expect(result.current.error).toMatch(/dépasse 10 Mo/i);
-});
-
-test('pickImages — taille inconnue : on laisse passer, le back tranchera', async () => {
-  mockGalleryPick(['file:///inconnue.jpg']);
   const { result } = await renderHook(() => useCreateEvent());
 
   await act(async () => {

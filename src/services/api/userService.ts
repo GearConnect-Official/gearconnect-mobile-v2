@@ -1,7 +1,7 @@
-import { File } from 'expo-file-system';
 import { ENV } from '@/config/env';
 import type { SelectedMedia } from '@/types/post.types';
 import type { UpdateProfileInput, UserProfile, UserSearchResult } from '@/types/user.types';
+import { toFormFile } from '@/utils/uploadUtils';
 
 const BASE = ENV.apiUrl;
 
@@ -78,15 +78,6 @@ export async function updateProfile(
 }
 
 /**
- * Depuis Expo SDK 58, le `fetch` global est `expo/fetch`, qui refuse les objets
- * RN `{ uri, name, type }` dans un FormData. On passe donc un `File`
- * d'expo-file-system (il expose `name`, `type` et `bytes()`).
- */
-function toFormFile(media: SelectedMedia): Blob {
-  return new File(media.uri) as unknown as Blob;
-}
-
-/**
  * Envoie une nouvelle photo de profil (multipart) : le back l'uploade vers
  * Cloudinary (POST /users/:id/profile-picture-cloudinary) et renvoie le profil à jour.
  */
@@ -96,7 +87,7 @@ export async function uploadProfilePicture(
   token: string,
 ): Promise<UserProfile> {
   const form = new FormData();
-  form.append('profilePicture', toFormFile(media));
+  form.append('profilePicture', await toFormFile(media));
 
   const res = await fetch(`${BASE}/users/${userId}/profile-picture-cloudinary`, {
     method: 'POST',
