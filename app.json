@@ -2,29 +2,23 @@
   "expo": {
     "name": "GearConnect",
     "slug": "gearconnect-mobile-v2",
+    "owner": "gearconnect",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "gearconnectmobilev2",
     "userInterfaceStyle": "dark",
-    "splash": {
-      "image": "./assets/images/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
     "ios": {
       "supportsTablet": true,
       "deploymentTarget": "17.0",
-      "bundleIdentifier": "com.anonymous.gearconnectmobilev2",
+      "bundleIdentifier": "com.gearconnect.app",
       "associatedDomains": ["applinks:gearconnect.app"],
-      "infoPlist": {
-        "NSAppTransportSecurity": {
-          "NSAllowsArbitraryLoads": true
-        }
+      "config": {
+        "usesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.anonymous.gearconnectmobilev2",
+      "package": "com.gearconnect.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
@@ -78,7 +72,7 @@
         "expo-build-properties",
         {
           "android": {
-            "usesCleartextTraffic": true,
+            "extraProguardRules": "-dontwarn kotlin.MustUseReturnValues",
             "packagingOptions": {
               "exclude": ["META-INF/versions/9/OSGI-INF/MANIFEST.MF"]
             }
@@ -94,12 +88,24 @@
       "expo-secure-store",
       "expo-font",
       "expo-image",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff"
+        }
+      ],
       "expo-status-bar",
       "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "0f1f296b-b268-474b-b9ae-8ff58694fe17"
+      }
     }
   }
 }

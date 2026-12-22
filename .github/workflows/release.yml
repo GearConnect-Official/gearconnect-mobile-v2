@@ -1,0 +1,96 @@
+# Release vers les stores (phase de test).
+#
+# Push sur main : lint + tests, puis build EAS (profil `production` d'eas.json) et envoi
+# automatique aux testeurs : test interne Google Play, et TestFlight quand iOS est activé.
+# Lancement manuel possible depuis l'onglet Actions (choix de la plateforme).
+#
+# Prérequis (voir RELEASE.md) :
+#   - secret GitHub EXPO_TOKEN (jeton d'accès expo.dev) ;
+#   - variable GitHub IOS_RELEASE_ENABLED=true pour inclure iOS (compte Apple Developer requis) ;
+#   - identifiants stores (keystore, compte de service Google, clé App Store Connect)
+#     stockés côté EAS, jamais dans ce repo (public).
+name: Release stores
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Plateforme(s) à builder (auto = Android, + iOS si IOS_RELEASE_ENABLED)
+        type: choice
+        options: [auto, android, ios, all]
+        default: auto
+
+# Une seule release à la fois ; un nouveau push attend la fin de la précédente.
+concurrency:
+  group: release-stores
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, format et tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run format:check
+      - run: bun run test
+
+  build:
+    name: Build EAS et envoi aux testeurs
+    needs: checks
+    runs-on: ubuntu-latest
+    # La file gratuite d'EAS peut être longue : on attend la fin du build pour que
+    # le statut (succès / échec) remonte dans GitHub.
+    timeout-minutes: 240
+    steps:
+      - name: Vérifier le secret EXPO_TOKEN
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Secret EXPO_TOKEN absent (Settings > Secrets and variables > Actions). Voir RELEASE.md."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Choisir les plateformes
+        id: platform
+        env:
+          INPUT_PLATFORM: ${{ inputs.platform }}
+          IOS_RELEASE_ENABLED: ${{ vars.IOS_RELEASE_ENABLED }}
+        run: |
+          platform="${INPUT_PLATFORM:-auto}"
+          if [ "$platform" = "auto" ]; then
+            if [ "$IOS_RELEASE_ENABLED" = "true" ]; then platform=all; else platform=android; fi
+          fi
+          echo "Plateforme(s) : $platform"
+          echo "platform=$platform" >> "$GITHUB_OUTPUT"
+
+      - name: Build et envoi aux testeurs
+        env:
+          # Le projet n'utilise pas expo-dev-client : avertissement sans objet pour un build de store.
+          EAS_BUILD_NO_EXPO_GO_WARNING: "true"
+        run: >-
+          eas build
+          --platform ${{ steps.platform.outputs.platform }}
+          --profile production
+          --non-interactive
+          --auto-submit
