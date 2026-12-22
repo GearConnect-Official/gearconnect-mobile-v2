@@ -1,4 +1,3 @@
-import { File } from 'expo-file-system';
 import { ENV } from '@/config/env';
 import type {
   CreateEventInput,
@@ -9,7 +8,8 @@ import type {
   RelatedProductInput,
   Tag,
 } from '@/types/event.types';
-import type { SelectedMedia } from '@/types/post.types';
+import { apiErrorMessage } from '@/utils/errorUtils';
+import { toFormFile } from '@/utils/uploadUtils';
 
 const BASE = ENV.apiUrl;
 
@@ -85,12 +85,6 @@ export async function joinEvent(id: string, token: string): Promise<void> {
   }
 }
 
-/** Lit le message d'erreur `{ error }` du back, ou renvoie le message par défaut. */
-async function apiErrorMessage(res: Response, fallback: string): Promise<string> {
-  const body = await res.json().catch(() => null);
-  return body?.error ?? fallback;
-}
-
 /** Crée un événement (POST /events) ; le back remplit le créateur à partir du token. */
 export async function createEvent(data: CreateEventInput, token: string): Promise<Event> {
   const res = await fetch(`${BASE}/events`, {
@@ -156,14 +150,6 @@ export async function createRelatedProduct(
   }
 }
 
-/**
- * Depuis Expo SDK 58, le `fetch` global est `expo/fetch`, qui refuse les objets
- * RN `{ uri, name, type }` dans un FormData : on passe un `File` d'expo-file-system.
- */
-function toFormFile(media: SelectedMedia): Blob {
-  return new File(media.uri) as unknown as Blob;
-}
-
 /** Envoie le logo et les images d'un événement (POST /events/:id/media, multipart). */
 export async function uploadEventMedia(
   eventId: number,
@@ -171,9 +157,9 @@ export async function uploadEventMedia(
   token: string,
 ): Promise<void> {
   const form = new FormData();
-  if (media.logo) form.append('logo', toFormFile(media.logo));
+  if (media.logo) form.append('logo', await toFormFile(media.logo));
   for (const image of media.images) {
-    form.append('images', toFormFile(image));
+    form.append('images', await toFormFile(image));
   }
 
   const res = await fetch(`${BASE}/events/${eventId}/media`, {

@@ -6,3 +6,9 @@ export function toErrorMessage(e: unknown, fallback: string): string {
   }
   return e.message;
 }
+
+/** Lit le message d'erreur `{ error }` du back, ou renvoie le message par défaut. */
+export async function apiErrorMessage(res: Response, fallback: string): Promise<string> {
+  const body = await res.json().catch(() => null);
+  return body?.error ?? fallback;
+}

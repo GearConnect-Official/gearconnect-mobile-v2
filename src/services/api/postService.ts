@@ -1,10 +1,13 @@
-import { File } from 'expo-file-system';
 import { ENV } from '@/config/env';
-import type { CreatePostInput, FeedPost, Post, PostsPage, SelectedMedia } from '@/types/post.types';
+import type { CreatePostInput, FeedPost, Post, PostsPage } from '@/types/post.types';
 import type { CurrentUser } from '@/types/user.types';
+import { apiErrorMessage } from '@/utils/errorUtils';
+import { toFormFile } from '@/utils/uploadUtils';
 
 const BASE = ENV.apiUrl;
 const PAGE_SIZE = 10;
+/** Taille max d'un post : au-delà, Cloudinary refuse la vidéo et le serveur l'envoi. */
+const MAX_POST_BYTES = 100 * 1024 * 1024;
 
 /** Transforme un post brut de l'API en FeedPost : compteurs dérivés des interactions. */
 function toFeedPost(post: Post, currentUserId: number): FeedPost {
@@ -129,15 +132,6 @@ export async function getCurrentUser(token: string): Promise<CurrentUser> {
 }
 
 /**
- * Depuis Expo SDK 58, le `fetch` global est `expo/fetch`, qui refuse les objets
- * RN `{ uri, name, type }` dans un FormData. On passe donc un `File`
- * d'expo-file-system (il expose `name`, `type` et `bytes()`).
- */
-function toFormFile(media: SelectedMedia): Blob {
-  return new File(media.uri) as unknown as Blob;
-}
-
-/**
  * Crée un post. Les fichiers sont envoyés en multipart au backend, qui les
  * uploade lui-même vers Cloudinary (le front ne parle qu'à l'API).
  */
@@ -145,8 +139,14 @@ export async function createPost(input: CreatePostInput, token: string): Promise
   const form = new FormData();
   form.append('body', input.body);
   form.append('userId', String(input.userId));
+  let bytes = 0;
   for (const m of input.media) {
-    form.append('media', toFormFile(m));
+    const file = await toFormFile(m);
+    bytes += file.size;
+    form.append('media', file);
+  }
+  if (bytes > MAX_POST_BYTES) {
+    throw new Error('Ton post dépasse 100 Mo : choisis une vidéo plus courte.');
   }
 
   const res = await fetch(`${BASE}/posts`, {
@@ -156,8 +156,7 @@ export async function createPost(input: CreatePostInput, token: string): Promise
     body: form,
   });
   if (!res.ok) {
-    const detail = await res.text();
-    throw new Error(`Création du post échouée (${res.status}) : ${detail}`);
+    throw new Error(await apiErrorMessage(res, 'Impossible de publier.'));
   }
   return res.json();
 }
