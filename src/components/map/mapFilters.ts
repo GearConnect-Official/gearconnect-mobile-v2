@@ -40,7 +40,7 @@ function matchesQuickFilter(marker: MapMarker, filter: QuickFilter, now: Date): 
       return date >= start && date < end;
     }
     case 'nearby':
-      return marker.distanceKm <= NEARBY_RADIUS_KM;
+      return marker.distanceKm !== null && marker.distanceKm <= NEARBY_RADIUS_KM;
     case 'month':
       return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
     default:
@@ -63,11 +63,34 @@ export function filterMarkers(
   );
 }
 
-/** Trie les événements du plus proche au plus loin, ou du plus tôt au plus tard. */
+/** Trie les événements du plus proche au plus loin, ou du plus tôt au plus tard (aussi si la distance est inconnue). */
 export function sortMarkers(markers: MapMarker[], sort: MarkerSort): MapMarker[] {
   return [...markers].sort((a, b) =>
-    sort === 'distance'
+    sort === 'distance' && a.distanceKm !== null && b.distanceKm !== null
       ? a.distanceKm - b.distanceKm
       : new Date(a.date).getTime() - new Date(b.date).getTime(),
   );
+}
+
+/** Clé d'un emplacement : coordonnées arrondies à ~1 m, pour regrouper les événements au même endroit. */
+export function locationKey(marker: MapMarker): string {
+  return `${marker.latitude.toFixed(5)},${marker.longitude.toFixed(5)}`;
+}
+
+/**
+ * Regroupe les événements situés au même endroit, dans l'ordre de la liste.
+ * Leurs pins seraient superposés : on n'en affiche qu'un par groupe.
+ */
+export function groupByLocation(markers: MapMarker[]): MapMarker[][] {
+  const groups = new Map<string, MapMarker[]>();
+  for (const marker of markers) {
+    const key = locationKey(marker);
+    const group = groups.get(key);
+    if (group) {
+      group.push(marker);
+    } else {
+      groups.set(key, [marker]);
+    }
+  }
+  return [...groups.values()];
 }

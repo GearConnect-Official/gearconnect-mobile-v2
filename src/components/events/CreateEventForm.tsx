@@ -1,21 +1,12 @@
-import { FontAwesome } from '@expo/vector-icons';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { AppleMaps, GoogleMaps } from 'expo-maps';
 import { useRouter } from 'expo-router';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { palette } from '@/styles/colors';
-import { placeholderColor, styles } from '@/styles/createEventForm.styles';
+import { MapPreview } from '@/components/map';
+import { Button, Input, ScreenHeader, Text } from '@/components/ui';
+import { ENV } from '@/config/env';
+import { colors } from '@/styles/colors';
+import { styles } from '@/styles/createEventForm.styles';
 import IconButton from './IconButton';
 import MediaThumbnail from './MediaThumbnail';
 import { useCreateEvent } from './useCreateEvent';
@@ -46,134 +37,125 @@ export default function CreateEventForm() {
   const { latitude, longitude, address, date } = form;
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <ScreenHeader title="Nouvel événement" onBack={router.back} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <View style={styles.header}>
-          <Pressable
-            onPress={() => router.back()}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel="Retour"
-          >
-            <FontAwesome name="chevron-left" size={18} color={palette.black} />
-          </Pressable>
-          <Text style={styles.headerTitle}>Créer un événement</Text>
-        </View>
-        {form.error && <Text style={styles.errorBanner}>{form.error}</Text>}
-        <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
-          <Text style={styles.sectionTitle}>
-            Nom <Text style={styles.required}>*</Text>
-          </Text>
-          <TextInput
-            placeholder="Nom de l'événement"
+        {form.error && (
+          <View style={styles.errorBanner}>
+            <Text variant="caption" color="danger">
+              {form.error}
+            </Text>
+          </View>
+        )}
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <Input
+            label="Nom"
+            required
+            placeholder="Trackday du dimanche"
             value={form.name}
             onChangeText={form.setName}
-            style={styles.input}
-            placeholderTextColor={placeholderColor}
           />
 
-          <Text style={styles.sectionTitle}>
-            Date et heure <Text style={styles.required}>*</Text>
-          </Text>
-          {Platform.OS === 'ios' ? (
-            <View style={styles.row}>
-              <DateTimePicker
-                value={date ?? new Date()}
-                mode="datetime"
-                onChange={(_, picked) => picked && form.setDate(picked)}
-              />
-              {!date && <Text style={styles.chipText}>Non renseignée</Text>}
-            </View>
-          ) : (
-            <TouchableOpacity
-              style={styles.input}
-              onPress={() => pickDateTimeAndroid(date ?? new Date(), form.setDate)}
-            >
-              <Text style={styles.chipText}>
-                {date ? date.toLocaleString('fr-FR') : "Choisir la date et l'heure"}
-              </Text>
-            </TouchableOpacity>
-          )}
+          <View style={styles.field}>
+            <Text variant="label" color="textSecondary">
+              Date et heure
+              <Text color="accent"> *</Text>
+            </Text>
+            {Platform.OS === 'ios' ? (
+              <View style={styles.dateRow}>
+                <DateTimePicker
+                  value={date ?? new Date()}
+                  mode="datetime"
+                  themeVariant="dark"
+                  accentColor={colors.accent}
+                  onChange={(_, picked) => picked && form.setDate(picked)}
+                />
+                {!date && (
+                  <Text variant="caption" color="textMuted">
+                    Non renseignée
+                  </Text>
+                )}
+              </View>
+            ) : (
+              <Pressable
+                style={styles.fakeInput}
+                onPress={() => pickDateTimeAndroid(date ?? new Date(), form.setDate)}
+                accessibilityRole="button"
+              >
+                {date ? (
+                  <Text style={styles.mono}>{date.toLocaleString('fr-FR')}</Text>
+                ) : (
+                  <Text color="textMuted">Choisir la date et l'heure</Text>
+                )}
+              </Pressable>
+            )}
+          </View>
 
-          <Text style={styles.sectionTitle}>
-            Adresse <Text style={styles.required}>*</Text>
-          </Text>
-          <TextInput
-            placeholder="Adresse (ex: Circuit Paul Ricard, Le Castellet)"
+          <Input
+            label="Adresse"
+            required
+            placeholder="Circuit Paul Ricard, Le Castellet"
             value={address}
             onChangeText={form.setAddress}
-            style={styles.input}
-            placeholderTextColor={placeholderColor}
           />
-          <TouchableOpacity
+          <Button
+            label="Valider l'adresse"
+            variant="secondary"
             onPress={form.geocodeAddress}
-            style={styles.button}
-            disabled={form.isGeocoding}
-          >
-            {form.isGeocoding ? (
-              <ActivityIndicator />
-            ) : (
-              <Text style={styles.buttonText}>Valider l'adresse</Text>
-            )}
-          </TouchableOpacity>
+            loading={form.isGeocoding}
+          />
 
           {latitude !== null &&
             longitude !== null &&
-            (Platform.OS === 'ios' ? (
-              <AppleMaps.View
+            (ENV.hasNativeMap ? (
+              <MapPreview
+                latitude={latitude}
+                longitude={longitude}
+                title={address}
                 style={styles.map}
-                cameraPosition={{ coordinates: { latitude, longitude }, zoom: 14 }}
-                markers={[{ id: '1', coordinates: { latitude, longitude }, title: address }]}
               />
             ) : (
-              <GoogleMaps.View
-                style={styles.map}
-                cameraPosition={{ coordinates: { latitude, longitude }, zoom: 14 }}
-                markers={[{ id: '1', coordinates: { latitude, longitude }, title: address }]}
-              />
+              <Text variant="caption" color="success">
+                Adresse validée.
+              </Text>
             ))}
 
-          <Text style={styles.sectionTitle}>Optionnel</Text>
-
-          <TextInput
-            placeholder="Description"
+          <SectionTitle title="Optionnel" />
+          <Input
+            label="Description"
             value={form.description}
             onChangeText={form.setDescription}
             multiline
-            style={[styles.input, styles.inputMultiline]}
-            placeholderTextColor={placeholderColor}
+            style={styles.multiline}
           />
-          <TextInput
-            placeholder="Site de l'organisateur (https://...)"
+          <Input
+            label="Site de l'organisateur"
+            placeholder="https://..."
             value={form.website}
             onChangeText={form.setWebsite}
             autoCapitalize="none"
             keyboardType="url"
-            style={styles.input}
-            placeholderTextColor={placeholderColor}
           />
-          <TextInput
-            placeholder="Billetterie (https://...)"
+          <Input
+            label="Billetterie"
+            placeholder="https://..."
             value={form.urlTicket}
             onChangeText={form.setUrlTicket}
             autoCapitalize="none"
             keyboardType="url"
-            style={styles.input}
-            placeholderTextColor={placeholderColor}
           />
-          <TextInput
-            placeholder="Sponsors (séparés par des virgules)"
+          <Input
+            label="Sponsors"
+            placeholder="Séparés par des virgules"
             value={form.sponsors}
             onChangeText={form.setSponsors}
-            style={styles.input}
-            placeholderTextColor={placeholderColor}
           />
 
-          <Text style={styles.sectionTitle}>Logo</Text>
-          <View style={styles.row}>
+          <SectionTitle title="Logo" />
+          <View style={styles.mediaRow}>
             {form.logo && (
               <MediaThumbnail uri={form.logo.uri} onRemove={() => form.setLogo(null)} />
             )}
@@ -184,8 +166,8 @@ export default function CreateEventForm() {
             />
           </View>
 
-          <Text style={styles.sectionTitle}>Images</Text>
-          <View style={styles.row}>
+          <SectionTitle title="Images" />
+          <View style={styles.mediaRow}>
             {form.images.map((image, index) => (
               <MediaThumbnail
                 key={image.uri}
@@ -196,33 +178,24 @@ export default function CreateEventForm() {
             <IconButton icon="plus" label="Ajouter des images" onPress={form.pickImages} />
           </View>
 
-          <Text style={styles.sectionTitle}>Organisateurs</Text>
+          <SectionTitle title="Organisateurs" />
           {form.organizers.map((organizer, index) => (
-            <View key={`${organizer.userId ?? 'libre'}-${organizer.name}`} style={styles.row}>
-              <Text style={styles.listItem}>
-                {organizer.name}
-                {organizer.userId === null ? ' (nom libre)' : ''}
-              </Text>
-              <IconButton
-                icon="x"
-                label="Retirer"
-                color={palette.error}
-                onPress={() => form.removeOrganizer(index)}
+            <ListRow
+              key={`${organizer.userId ?? 'libre'}-${organizer.name}`}
+              label={organizer.userId === null ? `${organizer.name} (nom libre)` : organizer.name}
+              onRemove={() => form.removeOrganizer(index)}
+            />
+          ))}
+          <View style={styles.inlineRow}>
+            <View style={styles.inlineInput}>
+              <Input
+                label="Membre de l'app"
+                placeholder="Pseudo ou nom"
+                value={form.organizerQuery}
+                onChangeText={form.setOrganizerQuery}
+                autoCapitalize="none"
               />
             </View>
-          ))}
-          <Text style={styles.hint}>
-            Membre de l'app : il pourra modifier l'événement et gérer ses tags et ses produits.
-          </Text>
-          <View style={styles.inlineRow}>
-            <TextInput
-              placeholder="Pseudo ou nom du membre"
-              value={form.organizerQuery}
-              onChangeText={form.setOrganizerQuery}
-              autoCapitalize="none"
-              style={[styles.input, styles.inlineInput]}
-              placeholderTextColor={placeholderColor}
-            />
             <IconButton
               icon="search"
               label="Rechercher un membre"
@@ -230,23 +203,34 @@ export default function CreateEventForm() {
               disabled={form.isSearching}
             />
           </View>
-          {form.organizerResults.map((user) => (
-            <TouchableOpacity key={user.id} onPress={() => form.addMemberOrganizer(user)}>
-              <Text style={styles.listItem}>
-                {user.name || user.username} (@{user.username})
-              </Text>
-            </TouchableOpacity>
-          ))}
-
-          <Text style={styles.hint}>Ou un nom libre : simplement affiché, sans compte.</Text>
+          <Text variant="caption" color="textMuted">
+            Il pourra modifier l'événement et gérer ses tags et ses produits.
+          </Text>
+          {form.organizerResults.length > 0 && (
+            <View>
+              {form.organizerResults.map((user) => (
+                <Pressable
+                  key={user.id}
+                  style={styles.result}
+                  onPress={() => form.addMemberOrganizer(user)}
+                  accessibilityRole="button"
+                >
+                  <Text>
+                    {user.name || user.username} <Text color="textSecondary">@{user.username}</Text>
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
           <View style={styles.inlineRow}>
-            <TextInput
-              placeholder="Nom de l'organisateur"
-              value={form.freeOrganizerName}
-              onChangeText={form.setFreeOrganizerName}
-              style={[styles.input, styles.inlineInput]}
-              placeholderTextColor={placeholderColor}
-            />
+            <View style={styles.inlineInput}>
+              <Input
+                label="Ou un nom libre"
+                placeholder="Nom de l'organisateur"
+                value={form.freeOrganizerName}
+                onChangeText={form.setFreeOrganizerName}
+              />
+            </View>
             <IconButton
               icon="user-plus"
               label="Ajouter ce nom libre"
@@ -254,101 +238,132 @@ export default function CreateEventForm() {
               highlighted={form.hasPendingOrganizer}
             />
           </View>
+          <Text variant="caption" color="textMuted">
+            Simplement affiché, sans compte.
+          </Text>
 
-          <Text style={styles.sectionTitle}>Tags</Text>
-          <View style={styles.row}>
-            {form.availableTags.map((tag) => (
-              <TouchableOpacity
-                key={tag.id}
-                style={[styles.chip, form.selectedTagIds.includes(tag.id) && styles.chipSelected]}
-                onPress={() => form.toggleTag(tag.id)}
-              >
-                <Text style={styles.chipText}>{tag.name}</Text>
-              </TouchableOpacity>
-            ))}
-            {form.newTags.map((tagName) => (
-              <TouchableOpacity
-                key={tagName}
-                style={[styles.chip, styles.chipSelected]}
-                onPress={() => form.removeNewTag(tagName)}
-              >
-                <Text style={styles.chipText}>{tagName} (nouveau)</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          <TextInput
-            placeholder="Nouveau tag"
-            value={form.newTagName}
-            onChangeText={form.setNewTagName}
-            onSubmitEditing={form.addNewTag}
-            style={styles.input}
-            placeholderTextColor={placeholderColor}
-          />
-          <IconButton
-            icon="plus"
-            label="Ajouter le tag"
-            onPress={form.addNewTag}
-            highlighted={form.hasPendingTag}
-          />
-
-          <Text style={styles.sectionTitle}>Produits liés</Text>
-          {form.products.map((product, index) => (
-            <View key={`${product.name}-${product.link}`} style={styles.row}>
-              <Text style={styles.listItem}>
-                {product.name} — {product.price} €
-              </Text>
-              <IconButton
-                icon="x"
-                label="Retirer"
-                color={palette.error}
-                onPress={() => form.removeProduct(index)}
+          <SectionTitle title="Tags" />
+          {(form.availableTags.length > 0 || form.newTags.length > 0) && (
+            <View style={styles.chips}>
+              {form.availableTags.map((tag) => {
+                const selected = form.selectedTagIds.includes(tag.id);
+                return (
+                  <Pressable
+                    key={tag.id}
+                    style={[styles.chip, selected && styles.chipSelected]}
+                    onPress={() => form.toggleTag(tag.id)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                  >
+                    <Text variant="caption" color={selected ? 'textPrimary' : 'textSecondary'}>
+                      {tag.name}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+              {form.newTags.map((tagName) => (
+                <Pressable
+                  key={tagName}
+                  style={[styles.chip, styles.chipSelected]}
+                  onPress={() => form.removeNewTag(tagName)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Retirer le tag ${tagName}`}
+                >
+                  <Text variant="caption">{tagName} (nouveau)</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+          <View style={styles.inlineRow}>
+            <View style={styles.inlineInput}>
+              <Input
+                label="Nouveau tag"
+                value={form.newTagName}
+                onChangeText={form.setNewTagName}
+                onSubmitEditing={form.addNewTag}
               />
             </View>
+            <IconButton
+              icon="plus"
+              label="Ajouter le tag"
+              onPress={form.addNewTag}
+              highlighted={form.hasPendingTag}
+            />
+          </View>
+
+          <SectionTitle title="Produits liés" />
+          {form.products.map((product, index) => (
+            <ListRow
+              key={`${product.name}-${product.link}`}
+              label={product.name}
+              detail={`${product.price} €`}
+              onRemove={() => form.removeProduct(index)}
+            />
           ))}
-          <TextInput
-            placeholder="Nom du produit"
+          <Input
+            label="Nom du produit"
             value={form.productDraft.name}
             onChangeText={(value) => form.updateProductDraft('name', value)}
-            style={styles.input}
-            placeholderTextColor={placeholderColor}
           />
-          <TextInput
-            placeholder="Prix"
+          <Input
+            label="Prix"
             value={form.productDraft.price}
             onChangeText={(value) => form.updateProductDraft('price', value)}
             keyboardType="decimal-pad"
-            style={styles.input}
-            placeholderTextColor={placeholderColor}
           />
-          <TextInput
-            placeholder="Lien (https://...)"
-            value={form.productDraft.link}
-            onChangeText={(value) => form.updateProductDraft('link', value)}
-            autoCapitalize="none"
-            keyboardType="url"
-            style={styles.input}
-            placeholderTextColor={placeholderColor}
-          />
-          <IconButton
-            icon="plus"
-            label="Ajouter le produit"
-            onPress={form.addProduct}
-            highlighted={form.hasPendingProduct}
-          />
-
-          <TouchableOpacity
-            onPress={form.submit}
-            style={styles.buttonSubmit}
-            disabled={form.isSubmitting}
-          >
-            {form.isSubmitting ? (
-              <ActivityIndicator />
-            ) : (
-              <Text style={styles.buttonText}>Créer l'événement</Text>
-            )}
-          </TouchableOpacity>
+          <View style={styles.inlineRow}>
+            <View style={styles.inlineInput}>
+              <Input
+                label="Lien"
+                placeholder="https://..."
+                value={form.productDraft.link}
+                onChangeText={(value) => form.updateProductDraft('link', value)}
+                autoCapitalize="none"
+                keyboardType="url"
+              />
+            </View>
+            <IconButton
+              icon="plus"
+              label="Ajouter le produit"
+              onPress={form.addProduct}
+              highlighted={form.hasPendingProduct}
+            />
+          </View>
         </ScrollView>
+
+        <View style={styles.footer}>
+          <Button label="Créer l'événement" onPress={form.submit} loading={form.isSubmitting} />
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
+  );
+}
+
+/** Titre de section du formulaire, séparé du bloc précédent par un filet. */
+function SectionTitle({ title }: { title: string }) {
+  return (
+    <Text variant="label" color="textMuted" style={styles.section}>
+      {title}
+    </Text>
+  );
+}
+
+interface ListRowProps {
+  label: string;
+  /** Info secondaire en police mono (ex. prix). */
+  detail?: string;
+  onRemove: () => void;
+}
+
+/** Élément ajouté (organisateur, produit) avec son bouton pour le retirer. */
+function ListRow({ label, detail, onRemove }: ListRowProps) {
+  return (
+    <View style={styles.listRow}>
+      <Text style={styles.listText} numberOfLines={1}>
+        {label}
+      </Text>
+      {detail ? <Text variant="mono">{detail}</Text> : null}
+      <IconButton icon="x" label="Retirer" color={colors.danger} onPress={onRemove} />
+    </View>
   );
 }

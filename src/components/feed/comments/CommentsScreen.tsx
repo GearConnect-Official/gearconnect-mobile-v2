@@ -1,19 +1,23 @@
-import { FontAwesome } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   FlatList,
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  Text,
   TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { palette } from '@/styles/colors';
+import { reportHref } from '@/components/report';
+import { ScreenHeader, Text } from '@/components/ui';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/commentsScreen.styles';
+import { hitSlop, iconSize } from '@/styles/sizing';
+import type { FeedComment } from '@/types/comment.types';
 import CommentItem from './CommentItem';
 import { type CommentRow, toggleRepliesLabel } from './commentRows';
 import { useComments } from './useComments';
@@ -77,22 +81,21 @@ export default function CommentsScreen() {
     router.push(`/userProfile?id=${userId}`);
   };
 
+  const onReport = (comment: FeedComment) => {
+    router.push(reportHref({ userId: comment.author.id, commentId: comment.id }));
+  };
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={10}>
-          <FontAwesome name="chevron-left" size={18} color={palette.black} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Commentaires</Text>
-      </View>
+      <ScreenHeader title="Réponses" onBack={router.back} />
 
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         {loading ? (
           <View style={styles.center}>
-            <Text style={styles.message}>Chargement…</Text>
+            <ActivityIndicator color={colors.accent} />
           </View>
         ) : (
           <FlatList
@@ -107,7 +110,7 @@ export default function CommentsScreen() {
                     onPress={() => toggleReplies(row.rootId)}
                     hitSlop={8}
                   >
-                    <Text style={styles.toggleRepliesText}>
+                    <Text variant="micro" color="textSecondary">
                       {toggleRepliesLabel(row.hiddenCount, row.expanded)}
                     </Text>
                   </Pressable>
@@ -126,6 +129,7 @@ export default function CommentsScreen() {
                     highlighted={row.comment.id === highlightedId}
                     onGoToComment={goToComment}
                     onOpenProfile={onOpenProfile}
+                    onReport={onReport}
                   />
                 </>
               );
@@ -145,7 +149,7 @@ export default function CommentsScreen() {
             onRefresh={refresh}
             ListEmptyComponent={
               <View style={styles.center}>
-                <Text style={styles.message}>{error ?? 'Aucun commentaire.'}</Text>
+                <Text color="textSecondary">{error ?? 'Aucune réponse pour le moment.'}</Text>
               </View>
             }
           />
@@ -153,9 +157,13 @@ export default function CommentsScreen() {
 
         {replyingTo && (
           <View style={styles.replyBanner}>
-            <Text style={styles.replyBannerText}>Réponse à @{replyingTo.author.username}</Text>
+            <Text variant="caption" color="textSecondary">
+              Réponse à @{replyingTo.author.username}
+            </Text>
             <Pressable onPress={() => setReplyingTo(null)} hitSlop={8}>
-              <Text style={styles.replyBannerCancel}>Annuler</Text>
+              <Text variant="micro" color="accent">
+                Annuler
+              </Text>
             </Pressable>
           </View>
         )}
@@ -166,10 +174,18 @@ export default function CommentsScreen() {
             value={draft}
             onChangeText={setDraft}
             placeholder={replyingTo ? 'Votre réponse…' : 'Ajouter un commentaire…'}
-            placeholderTextColor={palette.gray500}
+            placeholderTextColor={colors.textMuted}
+            selectionColor={colors.accent}
           />
-          <Pressable style={styles.send} onPress={submit} hitSlop={8}>
-            <Text style={styles.sendText}>Envoyer</Text>
+          <Pressable
+            style={[styles.send, draft.trim().length === 0 && styles.sendDisabled]}
+            onPress={submit}
+            disabled={draft.trim().length === 0}
+            hitSlop={hitSlop.sm}
+            accessibilityRole="button"
+            accessibilityLabel="Envoyer"
+          >
+            <Feather name="send" size={iconSize.xl} color={colors.accent} />
           </Pressable>
         </View>
       </KeyboardAvoidingView>

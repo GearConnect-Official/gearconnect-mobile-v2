@@ -34,6 +34,13 @@ export function formatFeedTime(iso: string, now: Date = new Date()): string {
   return `${date.getDate()} ${MONTHS[date.getMonth()]}`;
 }
 
+/** Date en toutes lettres : « 22 décembre 2026 ». */
+export function formatLongDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
 /** Bloc date d'un événement : jour de la semaine, jour du mois et mois abrégés. */
 export function formatEventDay(iso: string): { weekday: string; day: string; month: string } {
   const date = new Date(iso);

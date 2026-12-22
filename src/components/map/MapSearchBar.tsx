@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/map.styles';
+import { hitSlop, iconSize } from '@/styles/sizing';
 import { QUICK_FILTERS, type QuickFilter } from './mapFilters';
 
 interface Props {
@@ -11,6 +12,8 @@ interface Props {
   onFilterChange: (filter: QuickFilter) => void;
   showFilters: boolean;
   onToggleFilters: () => void;
+  /** Faux tant que la position est inconnue : le filtre « ≤ 25 km » est masqué. */
+  hasUserLocation: boolean;
 }
 
 /** Barre de recherche et filtres rapides posés en haut de la carte. */
@@ -21,12 +24,13 @@ export default function MapSearchBar({
   onFilterChange,
   showFilters,
   onToggleFilters,
+  hasUserLocation,
 }: Props) {
   return (
     <View style={styles.overlay} pointerEvents="box-none">
       <View style={styles.searchRow}>
         <View style={styles.search}>
-          <Feather name="search" size={16} color={colors.textSecondary} />
+          <Feather name="search" size={iconSize.md} color={colors.textSecondary} />
           <TextInput
             style={styles.searchInput}
             value={query}
@@ -40,11 +44,11 @@ export default function MapSearchBar({
           {query.length > 0 && (
             <Pressable
               onPress={() => onQueryChange('')}
-              hitSlop={10}
+              hitSlop={hitSlop.md}
               accessibilityRole="button"
               accessibilityLabel="Effacer la recherche"
             >
-              <Feather name="x" size={16} color={colors.textSecondary} />
+              <Feather name="x" size={iconSize.md} color={colors.textSecondary} />
             </Pressable>
           )}
         </View>
@@ -55,7 +59,7 @@ export default function MapSearchBar({
           accessibilityLabel={showFilters ? 'Masquer les filtres' : 'Afficher les filtres'}
           accessibilityState={{ expanded: showFilters }}
         >
-          <Feather name="sliders" size={18} color={colors.textPrimary} />
+          <Feather name="sliders" size={iconSize.lg} color={colors.textPrimary} />
         </Pressable>
       </View>
 
@@ -66,20 +70,22 @@ export default function MapSearchBar({
           contentContainerStyle={styles.chips}
           keyboardShouldPersistTaps="handled"
         >
-          {QUICK_FILTERS.map(({ key, label }) => {
-            const active = key === filter;
-            return (
-              <Pressable
-                key={key}
-                style={[styles.chip, active && styles.chipActive]}
-                onPress={() => onFilterChange(key)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-              >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
-              </Pressable>
-            );
-          })}
+          {QUICK_FILTERS.filter(({ key }) => key !== 'nearby' || hasUserLocation).map(
+            ({ key, label }) => {
+              const active = key === filter;
+              return (
+                <Pressable
+                  key={key}
+                  style={[styles.chip, active && styles.chipActive]}
+                  onPress={() => onFilterChange(key)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                >
+                  <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
+                </Pressable>
+              );
+            },
+          )}
         </ScrollView>
       )}
     </View>

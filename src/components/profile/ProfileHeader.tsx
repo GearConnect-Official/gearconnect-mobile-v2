@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { Text } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/profile.styles';
+import { iconSize } from '@/styles/sizing';
 import type { ProfileStats, UserProfile } from '@/types/user.types';
 import ProfileAvatar from './ProfileAvatar';
 import StatsBar from './StatsBar';
@@ -46,7 +47,7 @@ export default function ProfileHeader({
             {profile.isVerify && (
               <MaterialCommunityIcons
                 name="check-decagram"
-                size={18}
+                size={iconSize.lg}
                 color={colors.accent}
                 accessibilityLabel="Compte vérifié"
               />

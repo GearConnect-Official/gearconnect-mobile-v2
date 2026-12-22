@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
+import { borderWidth } from './sizing';
 import { spacing } from './spacing';
 import { textStyles } from './typography';
 
@@ -27,7 +28,7 @@ export const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   media: {
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.accentPressed,
     overflow: 'hidden',
   },

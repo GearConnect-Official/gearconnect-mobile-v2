@@ -1,10 +1,17 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { Alert } from 'react-native';
-import { getEventById, joinEvent } from '@/services/api/eventService';
+import {
+  getEventById,
+  getEventTags,
+  getRelatedProducts,
+  joinEvent,
+} from '@/services/api/eventService';
 import { useEventDetail } from './useEventDetail';
 
 jest.mock('@/services/api/eventService', () => ({
   getEventById: jest.fn(),
+  getEventTags: jest.fn(),
+  getRelatedProducts: jest.fn(),
   joinEvent: jest.fn(),
 }));
 
@@ -23,8 +30,13 @@ const mockEvent = {
   isParticipant: false,
 };
 
+const mockTags = [{ id: 1, eventId: 1, tagId: 4, tag: { id: 4, name: 'Karting', createdAt: '' } }];
+const mockProducts = [{ id: 1, name: 'Casque', price: 120, link: 'https://shop.fr', eventId: 1 }];
+
 beforeEach(() => {
   jest.clearAllMocks();
+  (getEventTags as jest.Mock).mockResolvedValue([]);
+  (getRelatedProducts as jest.Mock).mockResolvedValue([]);
 });
 
 test('fetch réussi', async () => {
@@ -113,4 +125,46 @@ test('join en erreur affiche une alerte et réactive le bouton', async () => {
   expect(result.current.isJoining).toBe(false);
   expect(result.current.event?.isParticipant).toBe(false);
   alertSpy.mockRestore();
+});
+
+test("charge les tags et les produits liés avec l'événement", async () => {
+  mockGetToken.mockResolvedValue('token-123');
+  (getEventById as jest.Mock).mockResolvedValue(mockEvent);
+  (getEventTags as jest.Mock).mockResolvedValue(mockTags);
+  (getRelatedProducts as jest.Mock).mockResolvedValue(mockProducts);
+
+  const { result } = await renderHook(() => useEventDetail('1'));
+  await act(async () => {});
+
+  expect(result.current.tags).toEqual(mockTags);
+  expect(result.current.products).toEqual(mockProducts);
+  expect(getEventTags).toHaveBeenCalledWith('1', 'token-123');
+  expect(getRelatedProducts).toHaveBeenCalledWith('1', 'token-123');
+});
+
+test("si les tags ou les produits échouent, l'événement s'affiche quand même", async () => {
+  mockGetToken.mockResolvedValue('token-123');
+  (getEventById as jest.Mock).mockResolvedValue(mockEvent);
+  (getEventTags as jest.Mock).mockRejectedValue(new Error('tags'));
+  (getRelatedProducts as jest.Mock).mockRejectedValue(new Error('produits'));
+
+  const { result } = await renderHook(() => useEventDetail('1'));
+  await act(async () => {});
+
+  expect(result.current.event).toEqual(mockEvent);
+  expect(result.current.error).toBeNull();
+  expect(result.current.tags).toEqual([]);
+  expect(result.current.products).toEqual([]);
+});
+
+test('lance les trois requêtes en parallèle', async () => {
+  mockGetToken.mockResolvedValue('token-123');
+  // L'événement ne se résout jamais : les tags et produits doivent être demandés quand même.
+  (getEventById as jest.Mock).mockReturnValue(new Promise(() => {}));
+
+  await renderHook(() => useEventDetail('1'));
+  await act(async () => {});
+
+  expect(getEventTags).toHaveBeenCalled();
+  expect(getRelatedProducts).toHaveBeenCalled();
 });

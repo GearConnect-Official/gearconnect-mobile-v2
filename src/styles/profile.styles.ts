@@ -1,7 +1,11 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { radius } from './radius';
+import { borderWidth, sizing } from './sizing';
 import { spacing } from './spacing';
+
+/** Largeur du trait rouge sous l'onglet actif. */
+const TAB_INDICATOR_WIDTH = 120;
 
 /** Avatar biseauté : carré, coin bas-droit coupé (comme le bouton publier de la tab bar). */
 export const avatarShape = {
@@ -33,13 +37,16 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
     height: spacing.header,
-    borderBottomWidth: 1,
+    borderBottomWidth: borderWidth.thin,
     borderBottomColor: colors.border,
   },
   topBarSide: {
-    width: 44,
-    height: 44,
+    width: sizing.touchTarget,
+    height: sizing.touchTarget,
     justifyContent: 'center',
+  },
+  topBarRight: {
+    alignItems: 'flex-end',
   },
   // En-tête (ProfileHeader)
   header: {
@@ -102,7 +109,7 @@ export const styles = StyleSheet.create({
   // Compteurs (StatsBar)
   stats: {
     flexDirection: 'row',
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     borderRadius: radius.md,
     backgroundColor: colors.surface1,
@@ -114,7 +121,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   statDivider: {
-    borderLeftWidth: 1,
+    borderLeftWidth: borderWidth.thin,
     borderLeftColor: colors.border,
   },
   // Message sous le bouton Suivre quand s'abonner / se désabonner a échoué
@@ -125,13 +132,13 @@ export const styles = StyleSheet.create({
   tabs: {
     flexDirection: 'row',
     backgroundColor: colors.background,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
+    borderTopWidth: borderWidth.thin,
+    borderBottomWidth: borderWidth.thin,
     borderColor: colors.border,
   },
   tab: {
     flex: 1,
-    height: 44,
+    height: sizing.touchTarget,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -139,9 +146,9 @@ export const styles = StyleSheet.create({
   },
   tabIndicator: {
     position: 'absolute',
-    bottom: -1,
-    width: 120,
-    height: 2,
+    bottom: -borderWidth.thin,
+    width: TAB_INDICATOR_WIDTH,
+    height: borderWidth.medium,
     backgroundColor: colors.accent,
   },
 });

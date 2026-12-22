@@ -1,4 +1,5 @@
 import { ActivityIndicator, FlatList, View } from 'react-native';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/eventList.styles';
 import EventItem from './EventItem';
 import { useEvents } from './useEvents';
@@ -9,8 +10,8 @@ export default function EventListScreen() {
 
   if (isLoading) {
     return (
-      <View style={styles.container}>
-        <ActivityIndicator />
+      <View style={styles.center}>
+        <ActivityIndicator color={colors.accent} />
       </View>
     );
   }

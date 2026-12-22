@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Polygon } from 'react-native-svg';
 import { colors } from '@/styles/colors';
+import { iconSize } from '@/styles/sizing';
 import { spacing } from '@/styles/spacing';
 import { publishShape, styles } from '@/styles/tabBar.styles';
 
@@ -55,7 +56,7 @@ export default function TabBar({ state, emitter, navigateToTab, insets }: TabBar
                 <Svg width={PW} height={PH} style={styles.publishShape}>
                   <Polygon points={PUBLISH_POINTS} fill={colors.accentPressed} />
                 </Svg>
-                <Feather name="plus" size={18} color={colors.onAccent} />
+                <Feather name="plus" size={iconSize.lg} color={colors.onAccent} />
               </Pressable>
             </View>
           );
@@ -68,7 +69,7 @@ export default function TabBar({ state, emitter, navigateToTab, insets }: TabBar
               style={[styles.item, styles.disabled]}
               accessibilityState={{ disabled: true }}
             >
-              <Feather name={item.icon} size={20} color={colors.textMuted} />
+              <Feather name={item.icon} size={iconSize.xl} color={colors.textMuted} />
               <Text style={[styles.label, { color: colors.textMuted }]}>{item.label}</Text>
             </View>
           );
@@ -86,7 +87,7 @@ export default function TabBar({ state, emitter, navigateToTab, insets }: TabBar
             accessibilityLabel={item.label}
           >
             {focused && <View style={styles.indicator} />}
-            <Feather name={item.icon} size={20} color={tint} />
+            <Feather name={item.icon} size={iconSize.xl} color={tint} />
             <Text style={[styles.label, { color: tint }]}>{item.label}</Text>
           </Pressable>
         );

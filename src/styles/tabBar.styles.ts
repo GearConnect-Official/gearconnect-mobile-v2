@@ -1,12 +1,16 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
+import { borderWidth, opacity, sizing } from './sizing';
 import { spacing } from './spacing';
 import { textStyles } from './typography';
 
+/** Largeur du trait rouge au-dessus de l'onglet actif. */
+const INDICATOR_WIDTH = 28;
+
 /** Bouton publier : rectangle à coins droits, coin bas-droit coupé en biais. */
 export const publishShape = {
-  width: 44,
-  height: 32,
+  width: sizing.touchTarget,
+  height: sizing.compact,
   cut: 8,
 } as const;
 
@@ -27,15 +31,15 @@ export const styles = StyleSheet.create({
   indicator: {
     position: 'absolute',
     top: -spacing.sm,
-    width: 28,
-    height: 2,
+    width: INDICATOR_WIDTH,
+    height: borderWidth.medium,
     backgroundColor: colors.accent,
   },
   label: {
     ...textStyles.micro,
   },
   disabled: {
-    opacity: 0.4,
+    opacity: opacity.disabled,
   },
   publish: {
     width: publishShape.width,
@@ -49,6 +53,6 @@ export const styles = StyleSheet.create({
     left: 0,
   },
   publishPressed: {
-    opacity: 0.75,
+    opacity: opacity.pressed,
   },
 });

@@ -11,7 +11,43 @@ export type Event = {
   participantsCount: number;
   /** Renseigné par GET /events/:id uniquement. */
   isParticipant?: boolean;
+  /** Vrai si la date est passée (GET /events/:id). */
+  finished?: boolean;
+  logo?: string | null;
+  images?: string[];
+  website?: string | null;
+  urlTicket?: string | null;
+  /** Noms séparés par des virgules. */
+  sponsors?: string | null;
+  organizers?: EventOrganizer[];
+  creator?: EventCreator;
 };
+
+/** Créateur d'un événement, tel que renvoyé par GET /events/:id. */
+export interface EventCreator {
+  id: number;
+  name: string | null;
+  username: string;
+  profilePicture: string | null;
+  isVerify: boolean;
+}
+
+/** Tag rattaché à un événement (GET /event-tags/event/:eventId). */
+export interface EventTag {
+  id: number;
+  eventId: number;
+  tagId: number;
+  tag: Tag;
+}
+
+/** Produit lié à un événement (GET /related-products/event/:eventId). */
+export interface RelatedProduct {
+  id: number;
+  name: string;
+  price: number;
+  link: string;
+  eventId: number;
+}
 
 /** Organisateur d'un événement : un membre (userId) ou un nom libre (userId: null). */
 export interface EventOrganizer {

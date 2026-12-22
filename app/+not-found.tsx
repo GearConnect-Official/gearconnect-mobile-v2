@@ -1,17 +1,22 @@
-import { Link, Stack } from 'expo-router';
-import { Text, View } from '@/components/Themed';
+import { Stack, useRouter } from 'expo-router';
+import { View } from 'react-native';
+import { Brand, Button, CarbonBackground, Text } from '@/components/ui';
 import { styles } from '@/styles/notFound.styles';
 
 export default function NotFoundScreen() {
+  const router = useRouter();
+
   return (
     <>
-      <Stack.Screen options={{ title: 'Oops!' }} />
+      <Stack.Screen options={{ title: 'Introuvable' }} />
       <View style={styles.container}>
-        <Text style={styles.title}>This screen doesn&apos;t exist.</Text>
-
-        <Link href="/" style={styles.link}>
-          <Text style={styles.linkText}>Go to home screen!</Text>
-        </Link>
+        <CarbonBackground />
+        <View style={styles.content}>
+          <Brand size="large" />
+          <Text variant="title">Hors piste</Text>
+          <Text color="textSecondary">Cette page n&apos;existe pas ou a été déplacée.</Text>
+          <Button label="Retour à l'accueil" onPress={() => router.replace('/')} />
+        </View>
       </View>
     </>
   );

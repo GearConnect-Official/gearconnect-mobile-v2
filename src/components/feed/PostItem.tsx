@@ -4,6 +4,7 @@ import { memo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/postItem.styles';
+import { hitSlop, iconSize } from '@/styles/sizing';
 import type { FeedPost } from '@/types/post.types';
 import { formatFeedTime } from '@/utils/dateUtils';
 import { withCloudinaryAuto } from '@/utils/mediaUtils';
@@ -16,6 +17,8 @@ interface Props {
   onComment?: (postId: number) => void;
   onShare: (postId: number) => void;
   onOpenProfile?: (userId: number) => void;
+  /** Signale la publication. Absent sur ses propres publications : le bouton est masqué. */
+  onReport?: (post: FeedPost) => void;
 }
 
 // Bouton partager (icône avion en papier) masqué pour l'instant ; passer à true pour le réafficher.
@@ -26,7 +29,7 @@ function formatCount(value: number): string {
   return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
-/** Carte d'un post dans le feed : auteur, média, barre de stats (likes, réponses, heure, partage) et texte. */
+/** Carte d'un post dans le feed : auteur, média, barre de stats (likes, réponses, heure, signalement, partage) et texte. */
 function PostItem({
   post,
   active = false,
@@ -34,6 +37,7 @@ function PostItem({
   onComment,
   onShare,
   onOpenProfile,
+  onReport,
 }: Props) {
   const { author, media, body, likeCount, commentCount, likedByMe } = post;
 
@@ -48,11 +52,13 @@ function PostItem({
           />
         ) : (
           <View style={[styles.avatar, styles.avatarFallback]}>
-            <Feather name="user" size={14} color={colors.textMuted} />
+            <Feather name="user" size={iconSize.sm} color={colors.textMuted} />
           </View>
         )}
         <Text style={styles.username}>{author.username}</Text>
-        {author.isVerify && <FontAwesome name="check-circle" size={12} color={colors.accent} />}
+        {author.isVerify && (
+          <FontAwesome name="check-circle" size={iconSize.xs} color={colors.accent} />
+        )}
       </Pressable>
 
       {media.length > 0 && (
@@ -65,12 +71,16 @@ function PostItem({
         <Pressable
           style={[styles.stat, styles.statFirst]}
           onPress={() => onToggleLike(post.id)}
-          hitSlop={8}
+          hitSlop={hitSlop.sm}
           accessibilityRole="button"
           accessibilityState={{ selected: likedByMe }}
           accessibilityLabel={likedByMe ? 'Retirer le like' : 'Liker'}
         >
-          <Feather name="flag" size={14} color={likedByMe ? colors.accent : colors.textSecondary} />
+          <Feather
+            name="flag"
+            size={iconSize.sm}
+            color={likedByMe ? colors.accent : colors.textSecondary}
+          />
           <Text style={styles.statLabel}>Likes</Text>
           <Text style={[styles.statValue, likedByMe && styles.statValueActive]}>
             {formatCount(likeCount)}
@@ -82,7 +92,7 @@ function PostItem({
         <Pressable
           style={styles.stat}
           onPress={() => onComment?.(post.id)}
-          hitSlop={8}
+          hitSlop={hitSlop.sm}
           accessibilityRole="button"
           accessibilityLabel="Voir les réponses"
         >
@@ -92,6 +102,17 @@ function PostItem({
 
         <Text style={[styles.time, styles.pushRight]}>{formatFeedTime(post.createdAt)}</Text>
 
+        {onReport && (
+          <Pressable
+            onPress={() => onReport(post)}
+            hitSlop={hitSlop.md}
+            accessibilityRole="button"
+            accessibilityLabel="Signaler la publication"
+          >
+            <Feather name="alert-octagon" size={iconSize.sm} color={colors.textMuted} />
+          </Pressable>
+        )}
+
         {SHOW_SHARE && (
           <>
             <View style={styles.divider} />
@@ -99,11 +120,11 @@ function PostItem({
             <Pressable
               style={[styles.stat, styles.statLast]}
               onPress={() => onShare(post.id)}
-              hitSlop={8}
+              hitSlop={hitSlop.sm}
               accessibilityRole="button"
               accessibilityLabel="Partager"
             >
-              <Feather name="send" size={14} color={colors.textSecondary} />
+              <Feather name="send" size={iconSize.sm} color={colors.textSecondary} />
             </Pressable>
           </>
         )}

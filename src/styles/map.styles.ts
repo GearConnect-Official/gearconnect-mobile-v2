@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { radius } from './radius';
+import { borderWidth, sizing } from './sizing';
 import { spacing } from './spacing';
 import { textStyles } from './typography';
 
@@ -54,7 +55,7 @@ export const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: FIELD_PADDING,
     backgroundColor: colors.surface1,
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     borderRadius: radius.md,
   },
@@ -70,7 +71,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.surface1,
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     borderRadius: radius.md,
   },
@@ -78,19 +79,16 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surface2,
     borderColor: colors.borderStrong,
   },
-  controlDisabled: {
-    opacity: 0.4,
-  },
   chips: {
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
   },
   chip: {
-    height: 32,
+    height: sizing.compact,
     justifyContent: 'center',
     paddingHorizontal: FIELD_PADDING,
     backgroundColor: colors.surface1,
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     borderRadius: radius.sm,
   },
@@ -105,6 +103,13 @@ export const styles = StyleSheet.create({
   chipTextActive: {
     color: colors.onAccent,
   },
+  // Liste affichée à la place de la carte (MarkerList)
+  markerList: {
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    // Le dernier événement passe au-dessus du bouton « Créer un événement ».
+    paddingBottom: CONTROL_SIZE * 2 + spacing.xl,
+  },
   recenter: {
     position: 'absolute',
     right: spacing.md,
@@ -118,7 +123,7 @@ export const styles = StyleSheet.create({
     right: 0,
     paddingHorizontal: spacing.md,
     backgroundColor: colors.surface1,
-    borderTopWidth: 1,
+    borderTopWidth: borderWidth.thin,
     borderColor: colors.border,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
@@ -131,8 +136,8 @@ export const styles = StyleSheet.create({
   },
   handle: {
     alignSelf: 'center',
-    width: 36,
-    height: 4,
+    width: sizing.handleWidth,
+    height: sizing.handleHeight,
     borderRadius: radius.sm,
     backgroundColor: colors.borderStrong,
   },
@@ -160,7 +165,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    minHeight: 32,
+    minHeight: sizing.compact,
     marginTop: spacing.xs,
   },
   linkText: {
@@ -179,13 +184,13 @@ export const styles = StyleSheet.create({
   },
   sort: {
     flexDirection: 'row',
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     borderRadius: radius.sm,
     overflow: 'hidden',
   },
   sortButton: {
-    height: 32,
+    height: sizing.compact,
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
   },
@@ -211,7 +216,7 @@ export const styles = StyleSheet.create({
     gap: spacing.md,
     paddingVertical: FIELD_PADDING,
     paddingHorizontal: spacing.md,
-    borderBottomWidth: 1,
+    borderBottomWidth: borderWidth.thin,
     borderBottomColor: colors.border,
   },
   rowSelected: {
@@ -228,5 +233,10 @@ export const styles = StyleSheet.create({
   rowSub: {
     ...textStyles.caption,
     color: colors.textSecondary,
+  },
+  pager: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
 });

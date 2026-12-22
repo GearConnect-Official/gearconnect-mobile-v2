@@ -1,38 +1,43 @@
 import { StyleSheet } from 'react-native';
-import { palette } from './colors';
+import { colors } from './colors';
+import { borderWidth } from './sizing';
 import { spacing } from './spacing';
-import { typography } from './typography';
+import { textStyles } from './typography';
+
+// Mêmes proportions que la carte du feed (postItem.styles).
+const AVATAR_SIZE = 24;
 
 export const styles = StyleSheet.create({
-  card: {},
+  card: {
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
   },
   avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: palette.gray200,
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2,
+    backgroundColor: colors.surface2,
   },
   avatarFallback: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: palette.gray500,
   },
   username: {
-    fontSize: 15,
-    fontWeight: typography.label.fontWeight,
-    color: palette.black,
+    ...textStyles.label,
+    color: colors.textSecondary,
+  },
+  media: {
+    borderWidth: borderWidth.thin,
+    borderColor: colors.accentPressed,
+    overflow: 'hidden',
   },
   body: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    fontSize: typography.body.fontSize,
-    lineHeight: 20,
-    color: palette.black,
+    ...textStyles.body,
+    color: colors.textPrimary,
   },
 });
