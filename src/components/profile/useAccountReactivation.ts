@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { reactivateAccount } from '@/services/api/authService';
+import { formatLongDate } from '@/utils/dateUtils';
 
 /** Date de suppression définitive lue dans les métadonnées Clerk, ou null si aucune suppression n'est prévue. */
 export function getDeletionDate(publicMetadata: Record<string, unknown> | undefined): Date | null {
@@ -14,7 +15,7 @@ export function getDeletionDate(publicMetadata: Record<string, unknown> | undefi
 
 /** Formate une date en toutes lettres, ex. « 23 octobre 2026 ». */
 export function formatDeletionDate(date: Date): string {
-  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  return formatLongDate(date.toISOString());
 }
 
 /** Gère la réactivation d'un compte en cours de suppression : annulation côté API puis retour à l'app. */

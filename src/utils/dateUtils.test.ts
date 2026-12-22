@@ -1,4 +1,4 @@
-import { formatEventDay, formatEventTime, formatFeedTime } from './dateUtils';
+import { formatEventDay, formatEventTime, formatFeedTime, formatLongDate } from './dateUtils';
 
 // Dates construites en heure locale pour que les tests ne dépendent pas du fuseau.
 const now = new Date(2026, 9, 18, 18, 0);
@@ -34,5 +34,15 @@ describe('formatEventDay', () => {
 describe('formatEventTime', () => {
   test("formate l'heure à la française", () => {
     expect(formatEventTime(new Date(2026, 9, 17, 8, 30).toISOString())).toBe('8 h 30');
+  });
+});
+
+describe('formatLongDate', () => {
+  test('écrit la date en toutes lettres', () => {
+    expect(formatLongDate(new Date(2026, 11, 22, 10).toISOString())).toBe('22 décembre 2026');
+  });
+
+  test('renvoie une chaîne vide si la date est invalide', () => {
+    expect(formatLongDate('pas-une-date')).toBe('');
   });
 });
