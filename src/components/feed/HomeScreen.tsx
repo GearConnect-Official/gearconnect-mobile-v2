@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { reportHref } from '@/components/report';
 import { colors } from '@/styles/colors';
 import { HEADER_HEIGHT, styles } from '@/styles/home.styles';
 import type { FeedPost } from '@/types/post.types';
@@ -28,8 +29,18 @@ interface Props {
 /** Écran d'accueil : fil des posts (scroll infini + pull-to-refresh). */
 export default function HomeScreen({ initialPostId }: Props = {}) {
   const router = useRouter();
-  const { posts, loading, refreshing, loadingMore, error, refresh, loadMore, toggleLike, share } =
-    usePosts(initialPostId);
+  const {
+    posts,
+    loading,
+    refreshing,
+    loadingMore,
+    error,
+    currentUserId,
+    refresh,
+    loadMore,
+    toggleLike,
+    share,
+  } = usePosts(initialPostId);
 
   const [activeId, setActiveId] = useState<number | null>(null);
 
@@ -66,6 +77,11 @@ export default function HomeScreen({ initialPostId }: Props = {}) {
     [router],
   );
 
+  const onReport = useCallback(
+    (post: FeedPost) => router.push(reportHref({ userId: post.author.id, postId: post.id })),
+    [router],
+  );
+
   const renderItem = useCallback(
     ({ item }: { item: FeedPost }) => (
       <View style={styles.item}>
@@ -76,10 +92,11 @@ export default function HomeScreen({ initialPostId }: Props = {}) {
           onComment={onComment}
           onOpenProfile={onOpenProfile}
           onShare={share}
+          onReport={item.author.id === currentUserId ? undefined : onReport}
         />
       </View>
     ),
-    [activeId, toggleLike, onComment, onOpenProfile, share],
+    [activeId, currentUserId, toggleLike, onComment, onOpenProfile, share, onReport],
   );
 
   return (

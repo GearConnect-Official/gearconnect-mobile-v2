@@ -16,6 +16,8 @@ interface Props {
   onComment?: (postId: number) => void;
   onShare: (postId: number) => void;
   onOpenProfile?: (userId: number) => void;
+  /** Signale la publication. Absent sur ses propres publications : le bouton est masqué. */
+  onReport?: (post: FeedPost) => void;
 }
 
 // Bouton partager (icône avion en papier) masqué pour l'instant ; passer à true pour le réafficher.
@@ -26,7 +28,7 @@ function formatCount(value: number): string {
   return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
-/** Carte d'un post dans le feed : auteur, média, barre de stats (likes, réponses, heure, partage) et texte. */
+/** Carte d'un post dans le feed : auteur, média, barre de stats (likes, réponses, heure, signalement, partage) et texte. */
 function PostItem({
   post,
   active = false,
@@ -34,6 +36,7 @@ function PostItem({
   onComment,
   onShare,
   onOpenProfile,
+  onReport,
 }: Props) {
   const { author, media, body, likeCount, commentCount, likedByMe } = post;
 
@@ -91,6 +94,17 @@ function PostItem({
         </Pressable>
 
         <Text style={[styles.time, styles.pushRight]}>{formatFeedTime(post.createdAt)}</Text>
+
+        {onReport && (
+          <Pressable
+            onPress={() => onReport(post)}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Signaler la publication"
+          >
+            <Feather name="alert-octagon" size={14} color={colors.textMuted} />
+          </Pressable>
+        )}
 
         {SHOW_SHARE && (
           <>

@@ -58,6 +58,15 @@ test('charge la première page au montage', async () => {
   expect(mockGetPosts).toHaveBeenCalledWith(1, 1, 'tok');
 });
 
+test('expose l’utilisateur connecté avec les posts (pour reconnaître les siens)', async () => {
+  mockGetPosts.mockResolvedValue({ posts: [post(1)], nextPage: null });
+
+  const { result } = await renderHook(() => usePosts());
+
+  await waitFor(() => expect(result.current.posts).toHaveLength(1));
+  expect(result.current.currentUserId).toBe(1);
+});
+
 test('loadMore ajoute la page suivante en dédupliquant par id', async () => {
   mockGetPosts
     .mockResolvedValueOnce({ posts: [post(1), post(2)], nextPage: 2 })
