@@ -1,14 +1,21 @@
+import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
+  type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  Pressable,
+  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/mediaCarousel.styles';
+import { iconSize } from '@/styles/sizing';
 import type { MediaType } from '@/types/post.types';
 import { withCloudinaryAuto } from '@/utils/mediaUtils';
 
@@ -52,9 +59,66 @@ function CarouselVideo({ uri, width, shouldPlay }: VideoSlideProps) {
   );
 }
 
+type ImageStatus = 'loading' | 'loaded' | 'error';
+
+interface ImageSlideProps {
+  uri: string;
+  width: number;
+}
+
+/** Une slide image : spinner pendant le chargement, visuel d'erreur (touchable pour réessayer) si elle échoue. */
+function CarouselImage({ uri, width }: ImageSlideProps) {
+  const [status, setStatus] = useState<ImageStatus>('loading');
+  // Changer la clé force expo-image à refaire la requête.
+  const [attempt, setAttempt] = useState(0);
+
+  const retry = () => {
+    setStatus('loading');
+    setAttempt((n) => n + 1);
+  };
+
+  return (
+    <View style={[styles.slide, { width }]}>
+      {status !== 'error' && (
+        <Image
+          key={attempt}
+          source={withCloudinaryAuto(uri)}
+          style={styles.fill}
+          contentFit="cover"
+          transition={150}
+          onLoad={() => setStatus('loaded')}
+          onError={() => setStatus('error')}
+        />
+      )}
+
+      {status === 'loading' && (
+        <View style={styles.overlay} pointerEvents="none">
+          <ActivityIndicator color={colors.accent} />
+        </View>
+      )}
+
+      {status === 'error' && (
+        <Pressable
+          style={styles.overlay}
+          onPress={retry}
+          accessibilityRole="button"
+          accessibilityLabel="Photo indisponible, toucher pour réessayer"
+        >
+          <Feather name="image" size={iconSize.xxl} color={colors.textMuted} />
+          <Text style={styles.errorTitle}>Photo indisponible</Text>
+          <Text style={styles.errorHint}>Toucher pour réessayer</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
 /** Carrousel horizontal "page par page" pour images (expo-image) et vidéos (expo-video). */
 export default function MediaCarousel({ items, active = false }: Props) {
-  const { width } = useWindowDimensions();
+  const { width: windowWidth } = useWindowDimensions();
+  // Largeur réelle du conteneur : le carrousel peut être plus étroit que l'écran (ex. avec les marges du feed).
+  const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
+  const width = measuredWidth ?? windowWidth;
   const [index, setIndex] = useState(0);
 
   if (items.length === 0) return null;
@@ -63,8 +127,10 @@ export default function MediaCarousel({ items, active = false }: Props) {
     setIndex(Math.round(e.nativeEvent.contentOffset.x / width));
   };
 
+  const onLayout = (e: LayoutChangeEvent) => setMeasuredWidth(e.nativeEvent.layout.width);
+
   return (
-    <View>
+    <View onLayout={onLayout}>
       <FlatList
         data={items}
         horizontal
@@ -80,12 +146,7 @@ export default function MediaCarousel({ items, active = false }: Props) {
               shouldPlay={active && index === slideIndex}
             />
           ) : (
-            <Image
-              source={withCloudinaryAuto(item.uri)}
-              style={[styles.slide, { width }]}
-              contentFit="cover"
-              transition={150}
-            />
+            <CarouselImage uri={item.uri} width={width} />
           )
         }
       />

@@ -1,9 +1,11 @@
 import { FontAwesome } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import type { ReactElement } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native';
-import { palette } from '@/styles/colors';
+import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
+import { Text } from '@/components/ui';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/profileGrid.styles';
+import { iconSize } from '@/styles/sizing';
 import type { FeedPost } from '@/types/post.types';
 import { withCloudinaryAuto } from '@/utils/mediaUtils';
 
@@ -39,23 +41,21 @@ export default function ProfileGrid({
       onEndReached={onLoadMore}
       onEndReachedThreshold={0.5}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={palette.primary} />
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />
       }
       ListEmptyComponent={
         loading ? (
           <View style={styles.empty}>
-            <ActivityIndicator color={palette.primary} />
+            <ActivityIndicator color={colors.accent} />
           </View>
         ) : (
           <View style={styles.empty}>
-            <Text style={styles.emptyText}>{emptyLabel}</Text>
+            <Text color="textSecondary">{emptyLabel}</Text>
           </View>
         )
       }
       ListFooterComponent={
-        loadingMore ? (
-          <ActivityIndicator style={styles.footer} color={palette.primary} />
-        ) : undefined
+        loadingMore ? <ActivityIndicator style={styles.footer} color={colors.accent} /> : undefined
       }
     />
   );
@@ -71,11 +71,16 @@ function Thumb({ post }: { post: FeedPost }) {
         <Image source={withCloudinaryAuto(cover.url)} style={styles.tileImage} contentFit="cover" />
       ) : (
         <View style={[styles.tileImage, styles.tileFallback]}>
-          <FontAwesome name="file-text-o" size={20} color={palette.gray500} />
+          <FontAwesome name="file-text-o" size={iconSize.xl} color={colors.textMuted} />
         </View>
       )}
       {post.media.length > 1 && (
-        <FontAwesome name="clone" size={14} color={palette.white} style={styles.multiBadge} />
+        <FontAwesome
+          name="clone"
+          size={iconSize.sm}
+          color={colors.textPrimary}
+          style={styles.multiBadge}
+        />
       )}
     </View>
   );

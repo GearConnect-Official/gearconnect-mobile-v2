@@ -31,5 +31,26 @@ test('getUserProfile normalise le profil renvoyé par l’API', async () => {
     description: null,
     profilePicture: null,
     isVerify: true,
+    isFollowing: false,
+    followersCount: 0,
+    followingCount: 0,
   });
+});
+
+test('getUserProfile reprend le suivi et les compteurs renvoyés par l’API', async () => {
+  mockFetch.mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      id: 3,
+      username: 'bob',
+      isFollowing: true,
+      followersCount: 12,
+      followingCount: 3,
+    }),
+  });
+
+  await expect(getUserProfile(3, 'tok')).resolves.toEqual(
+    expect.objectContaining({ isFollowing: true, followersCount: 12, followingCount: 3 }),
+  );
 });

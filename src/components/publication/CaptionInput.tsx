@@ -1,6 +1,6 @@
 import { TextInput } from 'react-native';
-
 import { styles } from '@/styles/captionInput.styles';
+import { colors } from '@/styles/colors';
 
 interface Props {
   value: string;
@@ -15,7 +15,8 @@ export default function CaptionInput({ value, onChange }: Props) {
       value={value}
       onChangeText={onChange}
       placeholder="Décris ton post..."
-      placeholderTextColor="#999"
+      placeholderTextColor={colors.textMuted}
+      selectionColor={colors.accent}
       multiline
       maxLength={2200}
       autoFocus

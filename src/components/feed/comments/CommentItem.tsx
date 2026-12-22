@@ -1,8 +1,10 @@
-import { FontAwesome } from '@expo/vector-icons';
+import { Feather, FontAwesome } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { Pressable, Text, View } from 'react-native';
-import { palette } from '@/styles/colors';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/ui';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/commentItem.styles';
+import { iconSize } from '@/styles/sizing';
 import type { FeedComment } from '@/types/comment.types';
 import { withCloudinaryAuto } from '@/utils/mediaUtils';
 import { LikeButton } from '../likes';
@@ -19,6 +21,10 @@ interface Props {
   highlighted?: boolean;
   /** Va au commentaire visé par une réponse. */
   onGoToComment?: (commentId: number) => void;
+  /** Ouvre le profil de l'auteur (clic sur l'avatar ou le pseudo). */
+  onOpenProfile?: (userId: number) => void;
+  /** Signale le commentaire d'un autre utilisateur. */
+  onReport?: (comment: FeedComment) => void;
 }
 
 /** Mention « en réponse à… » d'une réponse qui ne vise pas directement le commentaire du dessus. */
@@ -28,7 +34,7 @@ function replyToLabel(comment: FeedComment): string | null {
   return null;
 }
 
-/** Une ligne de commentaire : auteur, mention « en réponse à », contenu, like, répondre et suppression. */
+/** Une ligne de commentaire : auteur, mention « en réponse à », contenu, like, répondre, suppression ou signalement. */
 export default function CommentItem({
   comment,
   currentUserId,
@@ -38,6 +44,8 @@ export default function CommentItem({
   isReply = false,
   highlighted = false,
   onGoToComment,
+  onOpenProfile,
+  onReport,
 }: Props) {
   const { author } = comment;
   const isMine = currentUserId != null && author.id === currentUserId;
@@ -46,33 +54,42 @@ export default function CommentItem({
   return (
     <View style={[styles.container, isReply && styles.reply, highlighted && styles.highlighted]}>
       <View style={styles.row}>
-        {author.avatarUrl ? (
-          <Image
-            source={withCloudinaryAuto(author.avatarUrl)}
-            style={styles.avatar}
-            contentFit="cover"
-          />
-        ) : (
-          <View style={[styles.avatar, styles.avatarFallback]}>
-            <FontAwesome name="user" size={12} color={palette.white} />
-          </View>
-        )}
-
+        <Pressable onPress={() => onOpenProfile?.(author.id)} hitSlop={6}>
+          {author.avatarUrl ? (
+            <Image
+              source={withCloudinaryAuto(author.avatarUrl)}
+              style={styles.avatar}
+              contentFit="cover"
+            />
+          ) : (
+            <View style={[styles.avatar, styles.avatarFallback]}>
+              <Feather name="user" size={iconSize.sm} color={colors.textMuted} />
+            </View>
+          )}
+        </Pressable>
         <View style={styles.body}>
           <View style={styles.authorRow}>
-            <Text style={styles.username}>{author.username}</Text>
+            <Pressable onPress={() => onOpenProfile?.(author.id)} hitSlop={6}>
+              <Text variant="label" color="textSecondary">
+                {author.username}
+              </Text>
+            </Pressable>
             {author.isVerify && (
-              <FontAwesome name="check-circle" size={12} color={palette.primary} />
+              <FontAwesome name="check-circle" size={iconSize.xs} color={colors.accent} />
             )}
           </View>
           {replyTo && comment.replyToId != null && onGoToComment ? (
             <Pressable onPress={() => onGoToComment(comment.replyToId as number)} hitSlop={8}>
-              <Text style={[styles.replyTo, styles.replyToLink]}>{replyTo}</Text>
+              <Text variant="caption" color="accent">
+                {replyTo}
+              </Text>
             </Pressable>
           ) : replyTo ? (
-            <Text style={styles.replyTo}>{replyTo}</Text>
+            <Text variant="caption" color="textMuted">
+              {replyTo}
+            </Text>
           ) : null}
-          <Text style={styles.content}>{comment.content}</Text>
+          <Text>{comment.content}</Text>
 
           <View style={styles.actions}>
             <LikeButton
@@ -82,11 +99,22 @@ export default function CommentItem({
               size={16}
             />
             <Pressable onPress={() => onReply(comment)} hitSlop={8}>
-              <Text style={styles.actionText}>Répondre</Text>
+              <Text variant="micro" color="textSecondary">
+                Répondre
+              </Text>
             </Pressable>
             {isMine && (
               <Pressable onPress={() => onDelete(comment.id)} hitSlop={8}>
-                <Text style={styles.actionText}>Supprimer</Text>
+                <Text variant="micro" color="textSecondary">
+                  Supprimer
+                </Text>
+              </Pressable>
+            )}
+            {!isMine && onReport && (
+              <Pressable onPress={() => onReport(comment)} hitSlop={8}>
+                <Text variant="micro" color="textSecondary">
+                  Signaler
+                </Text>
               </Pressable>
             )}
           </View>

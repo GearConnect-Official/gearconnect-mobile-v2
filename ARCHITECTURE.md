@@ -76,17 +76,33 @@ gearconnect-mobile-v2/
 │       ├── notificationSettings.tsx       # Paramètres de notifications
 │       ├── permissions.tsx                # Permissions
 │       ├── termsAndConditions.tsx         # CGU
-│       ├── verificationRequest.tsx        # Demande de vérification
+│       ├── verificationRequest.tsx        # Demande de certification du compte
 │       ├── verificationDashboard.tsx      # Dashboard vérification
 │       ├── performances.tsx               # Performances
 │       ├── addPerformance.tsx             # Ajouter une performance
-│       └── selectEvent.tsx                # Sélectionner un event (pour performance)
+│       ├── selectEvent.tsx                # Sélectionner un event (pour performance)
+│       │
+│       │   # --- Support & signalement ---
+│       ├── support.tsx                    # Mes tickets de support
+│       ├── newTicket.tsx                  # Nouveau ticket de support
+│       ├── ticket.tsx                     # Échange avec le support (/ticket?id=:id)
+│       └── report.tsx                     # Signaler un compte, un post ou un commentaire (/report?userId=:id)
 │
 ├── src/
 │   ├── components/
 │   │   ├── ui/                            # Composants réutilisables génériques
+│   │   │   ├── AppHeader.tsx              # Header commun : logo à gauche, actions à droite
+│   │   │   ├── Brand.tsx                  # Logo GearConnect (petit ou grand)
 │   │   │   ├── Button.tsx
+│   │   │   ├── CarbonBackground.tsx       # Texture carbone en fond d'écran
+│   │   │   ├── ChoiceChips.tsx            # Choix unique en pastilles (sujet, motif)
+│   │   │   ├── DateBlock.tsx              # Jour + mois d'une date d'événement
+│   │   │   ├── EventCard.tsx              # Carte événement (feed, carte)
 │   │   │   ├── Input.tsx
+│   │   │   ├── ScreenHeader.tsx           # En-tête des écrans empilés : retour (ou fermer), titre, action
+│   │   │   ├── ShiftLights.tsx            # Voyants façon compte-tours
+│   │   │   ├── TabBar.tsx                 # Barre d'onglets avec bouton publier central
+│   │   │   ├── Text.tsx                   # Texte avec les variantes de typographie
 │   │   │   ├── Modal.tsx
 │   │   │   ├── LoadingSpinner.tsx
 │   │   │   ├── EmptyState.tsx
@@ -105,6 +121,7 @@ gearconnect-mobile-v2/
 │   │   │
 │   │   ├── feed/                          # Composants du fil d'actualité
 │   │   │   ├── HomeScreen.tsx             # Feed (scroll infini, post épinglé optionnel)
+│   │   │   ├── FeedHeader.tsx             # Header du feed (masqué au scroll)
 │   │   │   ├── SharedPostScreen.tsx       # Lit l'id du deep link -> HomeScreen avec post épinglé
 │   │   │   ├── PostItem.tsx
 │   │   │   ├── MediaCarousel.tsx
@@ -136,15 +153,40 @@ gearconnect-mobile-v2/
 │   │   ├── profile/                       # Composants profil
 │   │   │   ├── AccountReactivationScreen.tsx # Réactivation d'un compte en cours de suppression
 │   │   │   ├── ProfileScreen.tsx          # Écran profil (orchestrateur : useProfile + onglets)
-│   │   │   ├── ProfileHeader.tsx          # Photo, pseudo, description, bouton "Modifier"
+│   │   │   ├── UserProfileScreen.tsx      # Profil d'un autre utilisateur (lecture + abonnement)
+│   │   │   ├── ProfileHeader.tsx          # Avatar, pseudo, description, compteurs et bouton fourni par l'écran
+│   │   │   ├── ProfileAvatar.tsx          # Avatar au coin coupé (photo ou initiales)
+│   │   │   ├── StatsBar.tsx               # Compteurs du profil, colonne masquée si pas de valeur
+│   │   │   ├── ProfileTabs.tsx            # Onglets publications / likés
 │   │   │   ├── ProfileGrid.tsx            # Grille 3 colonnes des posts (publications / likés)
 │   │   │   ├── EditProfileModal.tsx       # Popup : changer photo + description
 │   │   │   ├── ReverificationModal.tsx    # Popup : mot de passe avant une action sensible
-│   │   │   ├── SettingsScreen.tsx         # Paramètres : CGU, confidentialité, déconnexion, suppression
+│   │   │   ├── SettingsScreen.tsx         # Paramètres : certification, support, CGU, confidentialité, déconnexion, suppression
+│   │   │   ├── VerificationRequestScreen.tsx # Demande de certification : formulaire ou état de la demande
 │   │   │   ├── useProfile.ts              # Logique : profil + posts/likés paginés
+│   │   │   ├── useFollow.ts               # Logique : s'abonner / se désabonner
 │   │   │   ├── useEditProfile.ts          # Logique : édition photo + description
 │   │   │   ├── useAccountReactivation.ts  # Logique : date de suppression prévue, réactivation
 │   │   │   ├── useDeleteAccount.ts        # Logique : confirmation, vérif. d'identité, suppression du compte
+│   │   │   ├── useVerificationRequest.ts  # Logique : état de la certification, envoi de la demande
+│   │   │   └── index.ts
+│   │   │
+│   │   ├── support/                       # Tickets de support (traités dans le dashboard admin)
+│   │   │   ├── SupportScreen.tsx          # Mes tickets et leur état
+│   │   │   ├── TicketRow.tsx              # Ligne d'un ticket
+│   │   │   ├── NewTicketForm.tsx          # Nouveau ticket : sujet, titre, message
+│   │   │   ├── TicketScreen.tsx           # Échange avec le support, réponse et clôture
+│   │   │   ├── TicketMessageBubble.tsx    # Un message de l'échange
+│   │   │   ├── ticketLabels.ts            # Sujets proposés, libellé et couleur de chaque état
+│   │   │   ├── useTickets.ts              # Logique : liste, rechargée à chaque retour sur l'écran
+│   │   │   ├── useNewTicket.ts            # Logique : saisie et envoi d'un ticket
+│   │   │   ├── useTicket.ts               # Logique : échange, réponse, marquer comme résolu
+│   │   │   └── index.ts
+│   │   │
+│   │   ├── report/                        # Signalement à la modération (traité dans le dashboard admin)
+│   │   │   ├── ReportScreen.tsx           # Motif + précisions
+│   │   │   ├── reportTarget.ts            # Fonctions pures : lien vers l'écran, lecture de l'URL, titre
+│   │   │   ├── useReport.ts               # Logique : saisie et envoi du signalement
 │   │   │   └── index.ts
 │   │   │
 │   │   ├── events/                        # Composants événements
@@ -164,6 +206,17 @@ gearconnect-mobile-v2/
 │   │   │   ├── EventTag.tsx
 │   │   │   ├── EventItem.tsx
 │   │   │   ├── RelatedProductsSection.tsx
+│   │   │   └── index.ts
+│   │   │
+│   │   ├── map/                           # Carte des événements
+│   │   │   ├── MapScreen.tsx              # Carte native (Apple Maps / Google Maps) + pins
+│   │   │   ├── MarkerList.tsx             # Mêmes événements en liste, si la carte ne peut pas s'afficher
+│   │   │   ├── MapPreview.tsx             # Petite carte d'un seul lieu (formulaire, détail d'un événement)
+│   │   │   ├── MapSearchBar.tsx           # Recherche + filtres rapides
+│   │   │   ├── MapBottomSheet.tsx         # Panneau des événements (tri, sélection)
+│   │   │   ├── mapFilters.ts              # Fonctions pures : filtres et tri des marqueurs
+│   │   │   ├── userLocation.ts            # Position de l'utilisateur (null si refusée ou introuvable)
+│   │   │   ├── useMap.ts                  # Logique : position, événements proches, sélection
 │   │   │   └── index.ts
 │   │   │
 │   │   ├── messaging/                     # Composants messagerie
@@ -221,10 +274,12 @@ gearconnect-mobile-v2/
 │   │   │   ├── postService.ts
 │   │   │   ├── privacySettingsService.ts
 │   │   │   ├── relatedProductService.ts
+│   │   │   ├── reportService.ts           # Signale un compte ou un contenu (POST /reports)
 │   │   │   ├── shareService.ts            # Enregistre un partage (POST /shares)
+│   │   │   ├── supportService.ts          # Tickets de support (/landing/contact)
 │   │   │   ├── tagService.ts
 │   │   │   ├── userService.ts
-│   │   │   └── verificationService.ts
+│   │   │   └── verificationService.ts     # Demande de certification du compte
 │   │   ├── cloudinary.service.ts          # Upload & gestion médias
 │   │   ├── mixpanelService.ts             # Analytics
 │   │   ├── sessionReplayService.ts        # Session replay
@@ -240,14 +295,20 @@ gearconnect-mobile-v2/
 │   │   ├── messages.types.ts
 │   │   ├── performance.types.ts
 │   │   ├── post.types.ts
+│   │   ├── report.types.ts
 │   │   ├── story.types.ts
-│   │   └── user.types.ts
+│   │   ├── support.types.ts
+│   │   ├── user.types.ts
+│   │   └── verification.types.ts
 │   │
 │   ├── utils/                             # Fonctions utilitaires
 │   │   ├── calendarHelper.ts
 │   │   ├── dateUtils.ts
+│   │   ├── distanceUtils.ts               # Distance affichée (« 3,2 KM »)
+│   │   ├── errorUtils.ts                  # Message d'erreur affiché (coupure réseau traduite)
 │   │   ├── eventMissingInfo.ts
 │   │   ├── eventSelection.ts
+│   │   ├── eventUtils.ts                  # Sponsors, lien billetterie, prix, carrousel, lien cartes d'un événement
 │   │   ├── fileSecurity.ts
 │   │   ├── mediaUtils.ts
 │   │   ├── messageUtils.ts
@@ -255,15 +316,19 @@ gearconnect-mobile-v2/
 │   │
 │   ├── styles/                            # Design tokens globaux (thème)
 │   │   ├── theme.ts
-│   │   ├── colors.ts
-│   │   ├── typography.ts
+│   │   ├── colors.ts                      # scale (teintes brutes) + colors (rôles) + mapColors
+│   │   ├── typography.ts                  # fonts + textStyles
 │   │   ├── spacing.ts
-│   │   └── sizes.ts                       # radius (coins arrondis) + avatarSize
+│   │   ├── radius.ts                      # Coins du thème carbone
+│   │   ├── sizing.ts                      # iconSize, borderWidth, hitSlop, opacity, sizing (zone tactile, contrôles)
+│   │   ├── sheet.styles.ts                # Popups qui montent du bas (profil, mot de passe)
+│   │   ├── navigationTheme.ts             # Thème du Stack calé sur les tokens (sombre uniquement)
+│   │   └── googleMapStyle.ts              # Style sombre de la carte Google (Android)
 │   │
 │   └── config/                            # Configuration app
 │       ├── constants.ts
 │       ├── defaultImage.ts
-│       └── env.ts
+│       └── env.ts                         # Variables EXPO_PUBLIC_* : URL de l'API, carte native disponible ou non
 │
 ├── assets/                                # Assets statiques
 │   ├── fonts/

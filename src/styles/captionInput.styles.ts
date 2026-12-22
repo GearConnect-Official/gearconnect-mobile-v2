@@ -1,12 +1,14 @@
 import { StyleSheet } from 'react-native';
+import { colors } from './colors';
+import { spacing } from './spacing';
+import { textStyles } from './typography';
 
 export const styles = StyleSheet.create({
   input: {
+    ...textStyles.body,
+    color: colors.textPrimary,
     minHeight: 80,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    fontSize: 15,
-    lineHeight: 20,
+    padding: spacing.md,
     textAlignVertical: 'top',
   },
 });

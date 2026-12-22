@@ -98,3 +98,31 @@ test('loadMore ajoute la page suivante en dédupliquant par id', async () => {
   await waitFor(() => expect(result.current.posts).toHaveLength(3));
   expect(result.current.posts.map((p) => p.id)).toEqual([1, 2, 3]);
 });
+
+test(`charge le profil d'un autre utilisateur avec mon id pour likedByMe`, async () => {
+  mockGetUserPosts.mockResolvedValue({ posts: [post(1)], nextPage: 2 });
+
+  const { result } = await renderHook(() => useProfile(42));
+
+  await waitFor(() => expect(result.current.posts).toHaveLength(1));
+  expect(mockGetUserPosts).toHaveBeenCalledWith(42, 7, 1, 'tok');
+  expect(mockGetUserProfile).toHaveBeenCalledWith(42, 'tok');
+});
+
+test(`isOwnProfile : vrai sans id ou avec mon id, faux pour l'id d'un autre (viewerId reste le mien)`, async () => {
+  mockGetUserPosts.mockResolvedValue({ posts: [], nextPage: null });
+
+  const mine = await renderHook(() => useProfile());
+  await waitFor(() => expect(mine.result.current.loading).toBe(false));
+  expect(mine.result.current.isOwnProfile).toBe(true);
+
+  // Ouvrir son propre profil via /userProfile?id=7 doit aussi être reconnu.
+  const mineById = await renderHook(() => useProfile(7));
+  await waitFor(() => expect(mineById.result.current.loading).toBe(false));
+  expect(mineById.result.current.isOwnProfile).toBe(true);
+
+  const other = await renderHook(() => useProfile(42));
+  await waitFor(() => expect(other.result.current.loading).toBe(false));
+  expect(other.result.current.isOwnProfile).toBe(false);
+  expect(other.result.current.viewerId).toBe(7);
+});

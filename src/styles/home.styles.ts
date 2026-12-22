@@ -1,29 +1,36 @@
 import { StyleSheet } from 'react-native';
-import { palette } from './colors';
+import { colors } from './colors';
+import { radius } from './radius';
 import { spacing } from './spacing';
-import { typography } from './typography';
+import { textStyles } from './typography';
+
+/** Hauteur du header du feed (cf. feedHeader.styles) : la liste démarre en dessous. */
+export const HEADER_HEIGHT = spacing.header;
 
 export const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: palette.white,
+    backgroundColor: colors.background,
   },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  body: {
+    flex: 1,
+    overflow: 'hidden',
+  },
+  header: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1,
+  },
+  list: {
+    paddingTop: HEADER_HEIGHT + spacing.md,
+  },
+  item: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  brand: {
-    fontSize: 18,
-    fontWeight: typography.title.fontWeight,
-    color: palette.black,
-  },
-  topActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
+    paddingVertical: spacing.lg,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
   },
   center: {
     flex: 1,
@@ -31,21 +38,24 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: spacing.lg,
   },
+  belowHeader: {
+    marginTop: HEADER_HEIGHT,
+  },
   message: {
-    fontSize: typography.body.fontSize,
-    color: palette.gray500,
+    ...textStyles.body,
+    color: colors.textSecondary,
+    textAlign: 'center',
   },
   retry: {
-    marginTop: spacing.sm,
+    marginTop: spacing.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
+    borderRadius: radius.md,
+    backgroundColor: colors.accent,
   },
   retryText: {
-    fontWeight: typography.label.fontWeight,
-    color: palette.primary,
-  },
-  separator: {
-    height: spacing.sm,
+    ...textStyles.button,
+    color: colors.onAccent,
   },
   footer: {
     paddingVertical: spacing.md,

@@ -1,17 +1,36 @@
 import { useAuth } from '@clerk/expo';
-import * as Location from 'expo-location';
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 import { getEventsNearby } from '@/services/api/eventService';
 import type { Event } from '@/types/event.types';
+import { toErrorMessage } from '@/utils/errorUtils';
+import { type Coordinates, getUserLocation } from './userLocation';
 
 export type MapMarker = {
   id: string;
   latitude: number;
   longitude: number;
   title: string;
-  distanceKm: number;
+  location: string;
+  date: string;
+  participantCount: number;
+  /** Distance jusqu'à l'utilisateur, null tant que sa position est inconnue. */
+  distanceKm: number | null;
 };
+
+/** Position de départ (Paris) quand celle de l'utilisateur est inconnue : la carte montre toute la France. */
+const DEFAULT_LOCATION: Coordinates = { latitude: 48.8566, longitude: 2.3522 };
+const DEFAULT_ZOOM = 5;
+
+/** Zoom de la carte quand elle est centrée sur l'utilisateur. */
+export const USER_ZOOM = 14;
+
+/** Rayon dans lequel on cherche les événements, en km. */
+const SEARCH_RADIUS_KM = 1000;
+
+/** Attente maximale de la position : au-delà, la carte s'ouvre sans elle et se recentre à son arrivée. */
+const MAX_WAIT_MS = 5000;
 
 function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371;
@@ -23,7 +42,7 @@ function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): 
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function toMapMarkers(events: Event[], userLat: number, userLng: number): MapMarker[] {
+function toMapMarkers(events: Event[], userLocation: Coordinates | null): MapMarker[] {
   return events
     .filter(
       (e): e is Event & { latitude: number; longitude: number } =>
@@ -34,57 +53,84 @@ function toMapMarkers(events: Event[], userLat: number, userLng: number): MapMar
       latitude: event.latitude,
       longitude: event.longitude,
       title: event.name,
-      distanceKm: getDistanceKm(userLat, userLng, event.latitude, event.longitude),
+      location: event.location,
+      date: event.date,
+      participantCount: event.participantsCount,
+      distanceKm:
+        userLocation &&
+        getDistanceKm(
+          userLocation.latitude,
+          userLocation.longitude,
+          event.latitude,
+          event.longitude,
+        ),
     }));
 }
 
+/** Carte des événements : position de l'utilisateur, événements autour de lui (ou de Paris) et sélection. */
 export function useMap() {
   const { getToken } = useAuth();
-  const [cameraPosition, setCameraPosition] = useState({
-    coordinates: { latitude: 48.8566, longitude: 2.3522 },
-    zoom: 10,
-  });
+  const [userLocation, setUserLocation] = useState<Coordinates | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [markers, setMarkers] = useState<MapMarker[]>([]);
+  const [isLocating, setIsLocating] = useState(false);
+  const [events, setEvents] = useState<Event[]>([]);
   const [selectedMarkerId, setSelectedMarkerId] = useState<string | null>(null);
 
-  // Chargé une seule fois au montage : `getToken` change de référence à chaque render.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: chargement unique au montage, getToken est volontairement exclu.
+  /** Cherche la position de l'utilisateur. Renvoie faux si elle est refusée ou introuvable. */
+  async function locate(): Promise<boolean> {
+    setIsLocating(true);
+    const location = await getUserLocation();
+    if (location) setUserLocation(location);
+    setIsLocating(false);
+    return location !== null;
+  }
+
+  // Une seule fois au montage. La carte s'ouvre dès que la position est connue, refusée, ou trop longue à venir.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: localisation unique au montage, locate est volontairement exclu.
   useEffect(() => {
-    async function locateUser() {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        setIsLoading(false);
-        return;
-      }
-      const location = await Location.getCurrentPositionAsync({});
-      setCameraPosition({
-        coordinates: {
-          latitude: location.coords.latitude,
-          longitude: location.coords.longitude,
-        },
-        zoom: 14,
-      });
-      try {
-        const token = await getToken();
-        const events = await getEventsNearby(
-          location.coords.latitude,
-          location.coords.longitude,
-          1000,
-          token,
-        );
-        setMarkers(toMapMarkers(events, location.coords.latitude, location.coords.longitude));
-      } catch (e) {
-        Alert.alert(
-          'Erreur',
-          e instanceof Error ? e.message : 'Impossible de charger les événements.',
-        );
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    locateUser();
+    const timer = setTimeout(() => setIsLoading(false), MAX_WAIT_MS);
+    locate().then(() => {
+      clearTimeout(timer);
+      setIsLoading(false);
+    });
+    return () => clearTimeout(timer);
   }, []);
 
-  return { cameraPosition, isLoading, markers, selectedMarkerId, setSelectedMarkerId };
+  const cameraPosition = useMemo(
+    () => ({
+      coordinates: userLocation ?? DEFAULT_LOCATION,
+      zoom: userLocation ? USER_ZOOM : DEFAULT_ZOOM,
+    }),
+    [userLocation],
+  );
+
+  // Recharge les événements à chaque retour sur la carte (ex. après en avoir créé un).
+  useFocusEffect(
+    // biome-ignore lint/correctness/useExhaustiveDependencies: getToken est volontairement exclu.
+    useCallback(() => {
+      if (isLoading) return;
+      async function loadEvents({ latitude, longitude }: Coordinates) {
+        try {
+          const token = await getToken();
+          setEvents(await getEventsNearby(latitude, longitude, SEARCH_RADIUS_KM, token));
+        } catch (e) {
+          Alert.alert('Erreur', toErrorMessage(e, 'Impossible de charger les événements.'));
+        }
+      }
+      loadEvents(userLocation ?? DEFAULT_LOCATION);
+    }, [isLoading, userLocation]),
+  );
+
+  const markers = useMemo(() => toMapMarkers(events, userLocation), [events, userLocation]);
+
+  return {
+    cameraPosition,
+    isLoading,
+    isLocating,
+    locate,
+    markers,
+    selectedMarkerId,
+    setSelectedMarkerId,
+    userLocation,
+  };
 }

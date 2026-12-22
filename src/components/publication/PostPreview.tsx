@@ -1,9 +1,10 @@
-import { FontAwesome } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { Text, View } from 'react-native';
 import { MediaCarousel } from '@/components/feed';
-import { palette } from '@/styles/colors';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/postPreview.styles';
+import { iconSize } from '@/styles/sizing';
 import type { SelectedMedia } from '@/types/post.types';
 import { withCloudinaryAuto } from '@/utils/mediaUtils';
 
@@ -26,13 +27,15 @@ export default function PostPreview({ author, media, body = '' }: Props) {
           />
         ) : (
           <View style={[styles.avatar, styles.avatarFallback]}>
-            <FontAwesome name="user" size={16} color={palette.white} />
+            <Feather name="user" size={iconSize.sm} color={colors.textMuted} />
           </View>
         )}
         <Text style={styles.username}>{author.username}</Text>
       </View>
 
-      <MediaCarousel items={media.map((m) => ({ uri: m.uri, type: m.type }))} />
+      <View style={styles.media}>
+        <MediaCarousel items={media.map((m) => ({ uri: m.uri, type: m.type }))} />
+      </View>
 
       {body.length > 0 && <Text style={styles.body}>{body}</Text>}
     </View>

@@ -1,5 +1,5 @@
-import { ENV } from '@/config/env';
 import { File } from 'expo-file-system';
+import { ENV } from '@/config/env';
 import type { CreatePostInput, FeedPost, Post, PostsPage, SelectedMedia } from '@/types/post.types';
 import type { CurrentUser } from '@/types/user.types';
 
@@ -124,6 +124,7 @@ export async function getCurrentUser(token: string): Promise<CurrentUser> {
     id: data.user.id,
     username: data.user.username,
     profilePicture: data.user.profilePicture ?? null,
+    isVerify: Boolean(data.user.isVerify),
   };
 }
 
