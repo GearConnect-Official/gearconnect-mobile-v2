@@ -229,4 +229,9 @@ export const styles = StyleSheet.create({
     ...textStyles.caption,
     color: colors.textSecondary,
   },
+  pager: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
 });

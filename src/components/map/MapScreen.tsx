@@ -11,7 +11,7 @@ import { SHEET_COLLAPSED, styles } from '@/styles/map.styles';
 import { spacing } from '@/styles/spacing';
 import MapBottomSheet from './MapBottomSheet';
 import MapSearchBar from './MapSearchBar';
-import { filterMarkers, NEARBY_RADIUS_KM, type QuickFilter } from './mapFilters';
+import { filterMarkers, groupByLocation, NEARBY_RADIUS_KM, type QuickFilter } from './mapFilters';
 import { useMap } from './useMap';
 
 interface Props {
@@ -96,21 +96,30 @@ export default function MapScreen({ onSelectionChange }: Props) {
     [markers, query, filter],
   );
 
+  const groups = useMemo(() => groupByLocation(visibleMarkers), [visibleMarkers]);
+
   // Même liste pour les deux plateformes : Apple ignore simplement zIndex.
   const pins = useMemo(
     () =>
-      visibleMarkers.map((marker) => {
-        const selected = marker.id === selectedMarkerId;
+      groups.map((group) => {
+        const first = group[0];
+        const selected = group.some((m) => m.id === selectedMarkerId);
         return {
-          id: marker.id,
-          coordinates: { latitude: marker.latitude, longitude: marker.longitude },
-          title: marker.title,
+          id: first.id,
+          coordinates: { latitude: first.latitude, longitude: first.longitude },
+          title: group.length > 1 ? `${group.length} événements` : first.title,
           icon: (selected ? selectedPinIcon : pinIcon) ?? undefined,
           anchor: PIN_ANCHOR,
           zIndex: selected ? 1 : 0,
         };
       }),
-    [visibleMarkers, selectedMarkerId, pinIcon, selectedPinIcon],
+    [groups, selectedMarkerId, pinIcon, selectedPinIcon],
+  );
+
+  // Les événements au même endroit que celui sélectionné (lui compris), pour les flèches du panneau.
+  const selectedGroup = useMemo(
+    () => groups.find((group) => group.some((m) => m.id === selectedMarkerId)) ?? [],
+    [groups, selectedMarkerId],
   );
 
   const radiusCircles = useMemo(
@@ -221,7 +230,12 @@ export default function MapScreen({ onSelectionChange }: Props) {
             <Feather name="crosshair" size={18} color={colors.accent} />
           </Pressable>
 
-          <MapBottomSheet markers={visibleMarkers} selectedMarkerId={selectedMarkerId} />
+          <MapBottomSheet
+            markers={visibleMarkers}
+            selectedMarkerId={selectedMarkerId}
+            sameLocation={selectedGroup}
+            onSelect={setSelectedMarkerId}
+          />
         </View>
       )}
     </SafeAreaView>
