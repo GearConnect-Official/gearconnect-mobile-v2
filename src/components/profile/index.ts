@@ -10,3 +10,4 @@ export { getDeletionDate } from './useAccountReactivation';
 export { useEditProfile } from './useEditProfile';
 export { useFollow } from './useFollow';
 export { type ProfileTab, useProfile } from './useProfile';
+export { default as VerificationRequestScreen } from './VerificationRequestScreen';

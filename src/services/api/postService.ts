@@ -124,6 +124,7 @@ export async function getCurrentUser(token: string): Promise<CurrentUser> {
     id: data.user.id,
     username: data.user.username,
     profilePicture: data.user.profilePicture ?? null,
+    isVerify: Boolean(data.user.isVerify),
   };
 }
 
