@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
+import { Platform } from 'react-native';
 import {
   addEventTag,
   createEvent,
@@ -32,6 +33,7 @@ jest.mock('@/services/api/userService', () => ({
 
 jest.mock('expo-location', () => ({
   geocodeAsync: jest.fn(),
+  requestForegroundPermissionsAsync: jest.fn(),
 }));
 
 const mockGetToken = jest.fn();
@@ -118,6 +120,43 @@ test('geocodeAddress — adresse introuvable affiche une erreur', async () => {
 
   expect(result.current.latitude).toBeNull();
   expect(result.current.error).toMatch(/introuvable/i);
+});
+
+describe('geocodeAddress sur Android', () => {
+  beforeEach(() => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  async function geocode(status: string) {
+    (Location.requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status });
+    const { result } = await renderHook(() => useCreateEvent());
+    await act(async () => {
+      result.current.setAddress('Marseille');
+    });
+    await act(async () => {
+      await result.current.geocodeAddress();
+    });
+    return result;
+  }
+
+  test("localisation autorisée : l'adresse est validée", async () => {
+    const result = await geocode('granted');
+
+    expect(result.current.latitude).toBe(43.25);
+    expect(result.current.error).toBeUndefined();
+  });
+
+  test("localisation refusée : l'explique, sans chercher l'adresse", async () => {
+    const result = await geocode('denied');
+
+    expect(Location.geocodeAsync).not.toHaveBeenCalled();
+    expect(result.current.latitude).toBeNull();
+    expect(result.current.error).toMatch(/autorise la localisation/i);
+    expect(result.current.isGeocoding).toBe(false);
+  });
 });
 
 test('geocodeAddress — erreur réseau affiche une erreur', async () => {

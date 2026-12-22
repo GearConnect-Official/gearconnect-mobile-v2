@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import {
   addEventTag,
   createEvent,
@@ -199,6 +200,14 @@ export function useCreateEvent() {
     }
     setIsGeocoding(true);
     try {
+      // Android refuse de chercher une adresse sans l'autorisation de localisation (iOS n'en a pas besoin).
+      if (Platform.OS === 'android') {
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== 'granted') {
+          setError("Autorise la localisation dans les réglages pour valider l'adresse.");
+          return;
+        }
+      }
       const results = await Location.geocodeAsync(address);
       if (results.length === 0) {
         setError('Adresse introuvable. Essaie une adresse plus précise.');
