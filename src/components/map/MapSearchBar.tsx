@@ -12,6 +12,8 @@ interface Props {
   onFilterChange: (filter: QuickFilter) => void;
   showFilters: boolean;
   onToggleFilters: () => void;
+  /** Faux tant que la position est inconnue : le filtre « ≤ 25 km » est masqué. */
+  hasUserLocation: boolean;
 }
 
 /** Barre de recherche et filtres rapides posés en haut de la carte. */
@@ -22,6 +24,7 @@ export default function MapSearchBar({
   onFilterChange,
   showFilters,
   onToggleFilters,
+  hasUserLocation,
 }: Props) {
   return (
     <View style={styles.overlay} pointerEvents="box-none">
@@ -67,20 +70,22 @@ export default function MapSearchBar({
           contentContainerStyle={styles.chips}
           keyboardShouldPersistTaps="handled"
         >
-          {QUICK_FILTERS.map(({ key, label }) => {
-            const active = key === filter;
-            return (
-              <Pressable
-                key={key}
-                style={[styles.chip, active && styles.chipActive]}
-                onPress={() => onFilterChange(key)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-              >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
-              </Pressable>
-            );
-          })}
+          {QUICK_FILTERS.filter(({ key }) => key !== 'nearby' || hasUserLocation).map(
+            ({ key, label }) => {
+              const active = key === filter;
+              return (
+                <Pressable
+                  key={key}
+                  style={[styles.chip, active && styles.chipActive]}
+                  onPress={() => onFilterChange(key)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                >
+                  <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
+                </Pressable>
+              );
+            },
+          )}
         </ScrollView>
       )}
     </View>

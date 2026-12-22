@@ -58,9 +58,11 @@ function EventRow({ marker, selected }: { marker: MapMarker; selected: boolean }
           {marker.location} · {formatEventTime(marker.date)}
         </Text>
       </View>
-      <Text style={[styles.distance, selected && styles.distanceActive]}>
-        {formatDistanceKm(marker.distanceKm)}
-      </Text>
+      {marker.distanceKm !== null && (
+        <Text style={[styles.distance, selected && styles.distanceActive]}>
+          {formatDistanceKm(marker.distanceKm)}
+        </Text>
+      )}
     </Pressable>
   );
 }
@@ -95,6 +97,8 @@ export default function MapBottomSheet({
   const selectedMarker = markers.find((m) => m.id === selectedMarkerId);
   if (!selectedMarker) return null;
 
+  // Position de l'utilisateur inconnue : pas de distance, donc ni « à proximité » ni choix du tri.
+  const hasDistance = selectedMarker.distanceKm !== null;
   const nearby = sortMarkers(markers, sort);
   const othersCount = markers.length - 1;
   const index = sameLocation.findIndex((m) => m.id === selectedMarkerId);
@@ -109,30 +113,33 @@ export default function MapBottomSheet({
           {isExpanded ? (
             <View style={styles.sheetRow}>
               <Text style={styles.listTitle}>
-                À proximité <Text style={styles.listCount}>{markers.length}</Text>
+                {hasDistance ? 'À proximité' : 'Événements'}{' '}
+                <Text style={styles.listCount}>{markers.length}</Text>
               </Text>
-              <View
-                style={styles.sort}
-                accessibilityRole="radiogroup"
-                accessibilityLabel="Trier par"
-              >
-                {SORT_OPTIONS.map(({ key, label }) => {
-                  const active = key === sort;
-                  return (
-                    <Pressable
-                      key={key}
-                      style={[styles.sortButton, active && styles.sortButtonActive]}
-                      onPress={() => setSort(key)}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: active }}
-                    >
-                      <Text style={[styles.sortText, active && styles.sortTextActive]}>
-                        {label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
+              {hasDistance && (
+                <View
+                  style={styles.sort}
+                  accessibilityRole="radiogroup"
+                  accessibilityLabel="Trier par"
+                >
+                  {SORT_OPTIONS.map(({ key, label }) => {
+                    const active = key === sort;
+                    return (
+                      <Pressable
+                        key={key}
+                        style={[styles.sortButton, active && styles.sortButtonActive]}
+                        onPress={() => setSort(key)}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: active }}
+                      >
+                        <Text style={[styles.sortText, active && styles.sortTextActive]}>
+                          {label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              )}
             </View>
           ) : (
             <View style={styles.sheetRow}>
@@ -161,9 +168,11 @@ export default function MapBottomSheet({
               ) : (
                 <Text style={styles.sheetLabel}>Événement sélectionné</Text>
               )}
-              <Text style={[styles.distance, styles.distanceActive]}>
-                {formatDistanceKm(selectedMarker.distanceKm)}
-              </Text>
+              {selectedMarker.distanceKm !== null && (
+                <Text style={[styles.distance, styles.distanceActive]}>
+                  {formatDistanceKm(selectedMarker.distanceKm)}
+                </Text>
+              )}
             </View>
           )}
         </View>
@@ -203,7 +212,8 @@ export default function MapBottomSheet({
             >
               <Feather name="chevron-up" size={iconSize.sm} color={colors.textSecondary} />
               <Text style={styles.linkText}>
-                {othersCount} {othersCount > 1 ? 'autres' : 'autre'} à proximité
+                {othersCount} {othersCount > 1 ? 'autres' : 'autre'}{' '}
+                {hasDistance ? 'à proximité' : othersCount > 1 ? 'événements' : 'événement'}
               </Text>
             </Pressable>
           )}

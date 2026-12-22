@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { radius } from './radius';
-import { borderWidth, opacity, sizing } from './sizing';
+import { borderWidth, sizing } from './sizing';
 import { spacing } from './spacing';
 import { textStyles } from './typography';
 
@@ -79,9 +79,6 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surface2,
     borderColor: colors.borderStrong,
   },
-  controlDisabled: {
-    opacity: opacity.disabled,
-  },
   chips: {
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
@@ -105,6 +102,13 @@ export const styles = StyleSheet.create({
   },
   chipTextActive: {
     color: colors.onAccent,
+  },
+  // Liste affichée à la place de la carte (MarkerList)
+  markerList: {
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    // Le dernier événement passe au-dessus du bouton « Créer un événement ».
+    paddingBottom: CONTROL_SIZE * 2 + spacing.xl,
   },
   recenter: {
     position: 'absolute',

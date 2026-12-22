@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 /** Lecture centralisée des variables d'environnement publiques (EXPO_PUBLIC_*). */
 
 /** Back de prod, servi en HTTPS par nginx (le port 9000 en HTTP est voué à être fermé). */
@@ -16,8 +18,19 @@ export function resolveApiUrl(fromEnv: string | undefined, isDev: boolean): stri
   return url?.startsWith('https://') ? url : PROD_API_URL;
 }
 
+/**
+ * La carte native peut-elle s'afficher ? Sur Android, monter `GoogleMaps.View` sans clé Google Maps
+ * ferme l'app (« API key not found »). Apple Maps n'a pas besoin de clé.
+ */
+export function canShowNativeMap(os: string, googleMapsApiKey: string | undefined): boolean {
+  if (os === 'ios') return true;
+  return os === 'android' && Boolean(googleMapsApiKey?.trim());
+}
+
 export const ENV = {
   apiUrl: resolveApiUrl(process.env.EXPO_PUBLIC_API_URL, __DEV__),
   // Base des liens partageables (App/Universal Links). Doit matcher app.json.
   webUrl: process.env.EXPO_PUBLIC_WEB_URL ?? 'https://gearconnect.app',
+  // La clé part aussi dans le manifeste Android (app.config.js) : refaire le build après l'avoir changée.
+  hasNativeMap: canShowNativeMap(Platform.OS, process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY),
 };

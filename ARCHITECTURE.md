@@ -210,9 +210,12 @@ gearconnect-mobile-v2/
 │   │   │
 │   │   ├── map/                           # Carte des événements
 │   │   │   ├── MapScreen.tsx              # Carte native (Apple Maps / Google Maps) + pins
+│   │   │   ├── MarkerList.tsx             # Mêmes événements en liste, si la carte ne peut pas s'afficher
+│   │   │   ├── MapPreview.tsx             # Petite carte d'un seul lieu (formulaire, détail d'un événement)
 │   │   │   ├── MapSearchBar.tsx           # Recherche + filtres rapides
 │   │   │   ├── MapBottomSheet.tsx         # Panneau des événements (tri, sélection)
 │   │   │   ├── mapFilters.ts              # Fonctions pures : filtres et tri des marqueurs
+│   │   │   ├── userLocation.ts            # Position de l'utilisateur (null si refusée ou introuvable)
 │   │   │   ├── useMap.ts                  # Logique : position, événements proches, sélection
 │   │   │   └── index.ts
 │   │   │
@@ -325,7 +328,7 @@ gearconnect-mobile-v2/
 │   └── config/                            # Configuration app
 │       ├── constants.ts
 │       ├── defaultImage.ts
-│       └── env.ts
+│       └── env.ts                         # Variables EXPO_PUBLIC_* : URL de l'API, carte native disponible ou non
 │
 ├── assets/                                # Assets statiques
 │   ├── fonts/

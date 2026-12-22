@@ -40,7 +40,7 @@ function matchesQuickFilter(marker: MapMarker, filter: QuickFilter, now: Date): 
       return date >= start && date < end;
     }
     case 'nearby':
-      return marker.distanceKm <= NEARBY_RADIUS_KM;
+      return marker.distanceKm !== null && marker.distanceKm <= NEARBY_RADIUS_KM;
     case 'month':
       return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
     default:
@@ -63,10 +63,10 @@ export function filterMarkers(
   );
 }
 
-/** Trie les événements du plus proche au plus loin, ou du plus tôt au plus tard. */
+/** Trie les événements du plus proche au plus loin, ou du plus tôt au plus tard (aussi si la distance est inconnue). */
 export function sortMarkers(markers: MapMarker[], sort: MarkerSort): MapMarker[] {
   return [...markers].sort((a, b) =>
-    sort === 'distance'
+    sort === 'distance' && a.distanceKm !== null && b.distanceKm !== null
       ? a.distanceKm - b.distanceKm
       : new Date(a.date).getTime() - new Date(b.date).getTime(),
   );

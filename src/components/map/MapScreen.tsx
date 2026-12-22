@@ -2,9 +2,10 @@ import { Feather } from '@expo/vector-icons';
 import { useImage } from 'expo-image';
 import { AppleMaps, GoogleMaps } from 'expo-maps';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '@/components/ui';
+import { ENV } from '@/config/env';
 import { colors, mapColors } from '@/styles/colors';
 import { googleMapStyle } from '@/styles/googleMapStyle';
 import { SHEET_COLLAPSED, styles } from '@/styles/map.styles';
@@ -12,8 +13,9 @@ import { borderWidth, iconSize } from '@/styles/sizing';
 import { spacing } from '@/styles/spacing';
 import MapBottomSheet from './MapBottomSheet';
 import MapSearchBar from './MapSearchBar';
+import MarkerList from './MarkerList';
 import { filterMarkers, groupByLocation, NEARBY_RADIUS_KM, type QuickFilter } from './mapFilters';
-import { useMap } from './useMap';
+import { USER_ZOOM, useMap } from './useMap';
 
 interface Props {
   onSelectionChange?: (isSelected: boolean) => void;
@@ -22,9 +24,6 @@ interface Props {
 /** Hauteur occupée en haut de la carte par la recherche, puis par les filtres rapides. */
 const SEARCH_HEIGHT = 72;
 const FILTERS_HEIGHT = 40;
-
-/** Zoom de la caméra quand on se recentre sur sa position. */
-const RECENTER_ZOOM = 14;
 
 /** Cercle du filtre « proche » : rouge très transparent, contour un peu plus marqué. */
 
@@ -35,7 +34,6 @@ const PIN_ANCHOR = { x: 0.5, y: 0.5 };
 
 /** iOS : mode sombre atténué, seuls les lieux utiles aux pilotes restent visibles. */
 const APPLE_PROPERTIES: AppleMaps.MapProperties = {
-  isMyLocationEnabled: true,
   // Sans ça, toucher un lieu de la carte le sélectionne au lieu de fermer l'événement.
   selectionEnabled: false,
   // L'enum n'est pas exporté par expo-maps, d'où la valeur brute.
@@ -59,7 +57,6 @@ const APPLE_UI_SETTINGS: AppleMaps.MapUISettings = {
 
 /** Android : style carbone, boutons natifs masqués (on a les nôtres). */
 const GOOGLE_PROPERTIES: GoogleMaps.MapProperties = {
-  isMyLocationEnabled: true,
   mapStyleOptions: { json: googleMapStyle },
 };
 const GOOGLE_UI_SETTINGS: GoogleMaps.MapUISettings = {
@@ -79,6 +76,8 @@ export default function MapScreen({ onSelectionChange }: Props) {
   const {
     cameraPosition,
     isLoading,
+    isLocating,
+    locate,
     markers,
     selectedMarkerId,
     setSelectedMarkerId,
@@ -91,6 +90,17 @@ export default function MapScreen({ onSelectionChange }: Props) {
   const googleMapRef = useRef<GoogleMaps.MapView>(null);
   const pinIcon = useImage(require('../../../assets/images/map/marker.png'));
   const selectedPinIcon = useImage(require('../../../assets/images/map/marker-selected.png'));
+
+  // Le point bleu n'est demandé qu'une fois la position connue : sans l'autorisation, il ferme l'app sur Android.
+  const hasUserLocation = userLocation !== null;
+  const appleProperties = useMemo(
+    () => ({ ...APPLE_PROPERTIES, isMyLocationEnabled: hasUserLocation }),
+    [hasUserLocation],
+  );
+  const googleProperties = useMemo(
+    () => ({ ...GOOGLE_PROPERTIES, isMyLocationEnabled: hasUserLocation }),
+    [hasUserLocation],
+  );
 
   const visibleMarkers = useMemo(
     () => filterMarkers(markers, query, filter),
@@ -158,9 +168,18 @@ export default function MapScreen({ onSelectionChange }: Props) {
     if (pin.id) setSelectedMarkerId(pin.id);
   };
 
-  const recenter = () => {
-    if (!userLocation) return;
-    const camera = { coordinates: userLocation, zoom: RECENTER_ZOOM };
+  /** Recentre la carte sur l'utilisateur. Position encore inconnue : on la redemande. */
+  const recenter = async () => {
+    if (!userLocation) {
+      if (!(await locate())) {
+        Alert.alert(
+          'Position introuvable',
+          'Vérifie que la localisation est activée et autorisée pour GearConnect.',
+        );
+      }
+      return;
+    }
+    const camera = { coordinates: userLocation, zoom: USER_ZOOM };
     if (Platform.OS === 'ios') appleMapRef.current?.setCameraPosition(camera);
     else googleMapRef.current?.setCameraPosition({ ...camera, duration: 500 });
   };
@@ -177,13 +196,15 @@ export default function MapScreen({ onSelectionChange }: Props) {
         </View>
       ) : (
         <View style={styles.mapArea}>
-          {Platform.OS === 'ios' ? (
+          {!ENV.hasNativeMap ? (
+            <MarkerList markers={visibleMarkers} topInset={topHeight + spacing.md} />
+          ) : Platform.OS === 'ios' ? (
             <AppleMaps.View
               ref={appleMapRef}
               style={styles.map}
               cameraPosition={cameraPosition}
               colorScheme={AppleMaps.MapColorScheme.DARK}
-              properties={APPLE_PROPERTIES}
+              properties={appleProperties}
               uiSettings={APPLE_UI_SETTINGS}
               annotations={pins}
               circles={radiusCircles}
@@ -196,7 +217,7 @@ export default function MapScreen({ onSelectionChange }: Props) {
               style={styles.map}
               cameraPosition={cameraPosition}
               colorScheme={GoogleMaps.MapColorScheme.DARK}
-              properties={GOOGLE_PROPERTIES}
+              properties={googleProperties}
               uiSettings={GOOGLE_UI_SETTINGS}
               markers={pins}
               circles={radiusCircles}
@@ -213,23 +234,25 @@ export default function MapScreen({ onSelectionChange }: Props) {
             onFilterChange={setFilter}
             showFilters={showFilters}
             onToggleFilters={() => setShowFilters((shown) => !shown)}
+            hasUserLocation={hasUserLocation}
           />
 
-          <Pressable
-            style={[
-              styles.control,
-              styles.recenter,
-              { bottom: sheetHeight + spacing.md },
-              !userLocation && styles.controlDisabled,
-            ]}
-            onPress={recenter}
-            disabled={!userLocation}
-            accessibilityRole="button"
-            accessibilityLabel="Me recentrer"
-            accessibilityState={{ disabled: !userLocation }}
-          >
-            <Feather name="crosshair" size={iconSize.lg} color={colors.accent} />
-          </Pressable>
+          {ENV.hasNativeMap && (
+            <Pressable
+              style={[styles.control, styles.recenter, { bottom: sheetHeight + spacing.md }]}
+              onPress={recenter}
+              disabled={isLocating}
+              accessibilityRole="button"
+              accessibilityLabel="Me recentrer"
+              accessibilityState={{ busy: isLocating }}
+            >
+              {isLocating ? (
+                <ActivityIndicator color={colors.accent} />
+              ) : (
+                <Feather name="crosshair" size={iconSize.lg} color={colors.accent} />
+              )}
+            </Pressable>
+          )}
 
           <MapBottomSheet
             markers={visibleMarkers}

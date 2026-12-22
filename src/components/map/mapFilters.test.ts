@@ -1,7 +1,7 @@
 import { filterMarkers, groupByLocation, sortMarkers } from './mapFilters';
 import type { MapMarker } from './useMap';
 
-function marker(id: string, title: string, date: string, distanceKm: number): MapMarker {
+function marker(id: string, title: string, date: string, distanceKm: number | null): MapMarker {
   return {
     id,
     title,
@@ -43,6 +43,10 @@ describe('filterMarkers', () => {
     expect(filterMarkers(all, '', 'nearby', NOW)).toEqual([trackday, coupe]);
   });
 
+  test('« ≤ 25 km » écarte les événements dont la distance est inconnue', () => {
+    expect(filterMarkers([{ ...trackday, distanceKm: null }], '', 'nearby', NOW)).toEqual([]);
+  });
+
   test('« Ce mois » garde le mois en cours', () => {
     expect(filterMarkers(all, '', 'month', NOW)).toEqual([trackday, karting]);
   });
@@ -51,6 +55,11 @@ describe('filterMarkers', () => {
 describe('sortMarkers', () => {
   test('trie par distance', () => {
     expect(sortMarkers(all, 'distance').map((m) => m.id)).toEqual(['1', '3', '2']);
+  });
+
+  test('trie par date quand les distances sont inconnues', () => {
+    const unknown = [coupe, karting, trackday].map((m) => ({ ...m, distanceKm: null }));
+    expect(sortMarkers(unknown, 'distance').map((m) => m.id)).toEqual(['1', '2', '3']);
   });
 
   test('trie par date', () => {

@@ -1,9 +1,10 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { AppleMaps, GoogleMaps } from 'expo-maps';
 import { useRouter } from 'expo-router';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { MapPreview } from '@/components/map';
 import { Button, Input, ScreenHeader, Text } from '@/components/ui';
+import { ENV } from '@/config/env';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/createEventForm.styles';
 import IconButton from './IconButton';
@@ -109,18 +110,17 @@ export default function CreateEventForm() {
 
           {latitude !== null &&
             longitude !== null &&
-            (Platform.OS === 'ios' ? (
-              <AppleMaps.View
+            (ENV.hasNativeMap ? (
+              <MapPreview
+                latitude={latitude}
+                longitude={longitude}
+                title={address}
                 style={styles.map}
-                cameraPosition={{ coordinates: { latitude, longitude }, zoom: 14 }}
-                markers={[{ id: '1', coordinates: { latitude, longitude }, title: address }]}
               />
             ) : (
-              <GoogleMaps.View
-                style={styles.map}
-                cameraPosition={{ coordinates: { latitude, longitude }, zoom: 14 }}
-                markers={[{ id: '1', coordinates: { latitude, longitude }, title: address }]}
-              />
+              <Text variant="caption" color="success">
+                Adresse validée.
+              </Text>
             ))}
 
           <SectionTitle title="Optionnel" />
