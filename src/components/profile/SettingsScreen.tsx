@@ -19,7 +19,7 @@ async function openWebPage(url: string) {
   }
 }
 
-/** Écran des paramètres du compte : CGU, confidentialité, déconnexion et suppression du compte. */
+/** Écran des paramètres du compte : certification, support, CGU, confidentialité, déconnexion et suppression du compte. */
 export default function SettingsScreen() {
   const { signOut } = useAuth();
   const router = useRouter();
@@ -42,6 +42,12 @@ export default function SettingsScreen() {
         <Text style={styles.headerTitle}>Paramètres</Text>
       </View>
       <View>
+        <Pressable style={styles.row} onPress={() => router.push('/verificationRequest')}>
+          <Text style={styles.rowText}>Certification du compte</Text>
+        </Pressable>
+        <Pressable style={styles.row} onPress={() => router.push('/support')}>
+          <Text style={styles.rowText}>Aide et support</Text>
+        </Pressable>
         <Pressable style={styles.row} onPress={() => openWebPage(TERMS_URL)}>
           <Text style={styles.rowText}>CGU</Text>
         </Pressable>
