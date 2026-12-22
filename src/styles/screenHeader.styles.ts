@@ -23,6 +23,11 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // S'élargit pour un libellé (« Suivant », « Partager »), qui passait sinon sur deux lignes.
+  right: {
+    width: 'auto',
+    minWidth: SIDE,
+  },
   title: {
     flex: 1,
     textAlign: 'center',

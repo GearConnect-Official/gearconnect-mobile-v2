@@ -8,7 +8,7 @@ import Text from './Text';
 
 interface Props {
   title: string;
-  /** Action à droite (44 × 44), ex. un bouton options. */
+  /** Action à droite (au moins 44 × 44), ex. un bouton options ou un libellé court. */
   right?: ReactNode;
   /** Retour ou fermeture (ex. router.back) : ui/ ne dépend pas du routeur. */
   onBack: () => void;
@@ -36,7 +36,7 @@ export default function ScreenHeader({ title, right, onBack, backIcon = 'back' }
       <Text variant="label" numberOfLines={1} style={styles.title}>
         {title}
       </Text>
-      <View style={styles.side}>{right}</View>
+      <View style={[styles.side, styles.right]}>{right}</View>
     </View>
   );
 }
