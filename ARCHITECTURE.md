@@ -271,6 +271,7 @@ gearconnect-mobile-v2/
 │   │   ├── distanceUtils.ts               # Distance affichée (« 3,2 KM »)
 │   │   ├── eventMissingInfo.ts
 │   │   ├── eventSelection.ts
+│   │   ├── eventUtils.ts                  # Sponsors, lien billetterie, prix, carrousel, lien cartes d'un événement
 │   │   ├── fileSecurity.ts
 │   │   ├── mediaUtils.ts
 │   │   ├── messageUtils.ts

@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { palette } from './colors';
+import { avatarSize, mapHeight, radius } from './sizes';
 import { spacing } from './spacing';
 import { typography } from './typography';
 
@@ -25,7 +26,15 @@ export const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: palette.gray100,
+  },
+  scrollContent: {
+    paddingBottom: spacing.xl,
+  },
+  content: {
     padding: spacing.md,
+  },
+  loader: {
+    marginTop: spacing.lg,
   },
   title: {
     fontSize: typography.title.fontSize,
@@ -34,23 +43,98 @@ export const styles = StyleSheet.create({
     marginBottom: spacing.sm,
     marginTop: spacing.md,
   },
-  circuit: {
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight,
-    color: palette.gray500,
-    marginBottom: spacing.xs,
-  },
-  date: {
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight,
-    color: palette.gray500,
-    marginBottom: spacing.xs,
-  },
   participants: {
     fontSize: typography.body.fontSize,
     fontWeight: typography.body.fontWeight,
     color: palette.gray500,
-    marginBottom: spacing.lg,
+    marginTop: spacing.lg,
+    marginBottom: spacing.sm,
+  },
+  finished: {
+    fontSize: typography.label.fontSize,
+    fontWeight: typography.label.fontWeight,
+    color: palette.primary,
+    marginBottom: spacing.sm,
+  },
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  body: {
+    fontSize: typography.body.fontSize,
+    fontWeight: typography.body.fontWeight,
+    color: palette.gray900,
+  },
+  linkText: {
+    color: palette.primary,
+  },
+  section: {
+    marginTop: spacing.md,
+    gap: spacing.xs,
+  },
+  sectionTitle: {
+    fontSize: typography.label.fontSize,
+    fontWeight: typography.label.fontWeight,
+    color: palette.gray500,
+    textTransform: 'uppercase',
+  },
+  map: {
+    height: mapHeight,
+    borderRadius: radius.sm,
+    marginTop: spacing.sm,
+  },
+  personRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  personName: {
+    fontSize: typography.body.fontSize,
+    fontWeight: typography.label.fontWeight,
+    color: palette.gray900,
+  },
+  avatar: {
+    width: avatarSize.md,
+    height: avatarSize.md,
+    borderRadius: radius.full,
+  },
+  avatarFallback: {
+    backgroundColor: palette.gray200,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  chip: {
+    fontSize: typography.body.fontSize,
+    color: palette.gray900,
+    backgroundColor: palette.gray200,
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    overflow: 'hidden',
+  },
+  productRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  linkBtn: {
+    marginTop: spacing.lg,
+    borderWidth: 1,
+    borderColor: palette.primary,
+    borderRadius: radius.sm,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+  },
+  linkBtnText: {
+    fontSize: typography.label.fontSize,
+    fontWeight: typography.label.fontWeight,
+    color: palette.primary,
   },
   message: {
     fontSize: typography.body.fontSize,
@@ -60,7 +144,7 @@ export const styles = StyleSheet.create({
   },
   joinBtn: {
     backgroundColor: palette.primary,
-    borderRadius: 8,
+    borderRadius: radius.sm,
     paddingVertical: spacing.md,
     alignItems: 'center',
   },

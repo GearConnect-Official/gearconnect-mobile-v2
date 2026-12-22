@@ -1,11 +1,18 @@
 import { useAuth } from '@clerk/expo';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
-import { getEventById, joinEvent } from '@/services/api/eventService';
-import type { Event } from '@/types/event.types';
+import {
+  getEventById,
+  getEventTags,
+  getRelatedProducts,
+  joinEvent,
+} from '@/services/api/eventService';
+import type { Event, EventTag, RelatedProduct } from '@/types/event.types';
 
 export function useEventDetail(id: string) {
   const [event, setEvent] = useState<Event | null>(null);
+  const [tags, setTags] = useState<EventTag[]>([]);
+  const [products, setProducts] = useState<RelatedProduct[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isJoining, setIsJoining] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -18,8 +25,16 @@ export function useEventDetail(id: string) {
     async function fetchEvent() {
       try {
         const token = await getToken();
-        const data = await getEventById(id, token);
-        setEvent(data);
+        // En parallèle : si les tags ou les produits échouent, le reste de l'événement s'affiche quand même.
+        const [data, tagsResult, productsResult] = await Promise.allSettled([
+          getEventById(id, token),
+          getEventTags(id, token),
+          getRelatedProducts(id, token),
+        ]);
+        if (data.status === 'rejected') throw data.reason;
+        setEvent(data.value);
+        if (tagsResult.status === 'fulfilled') setTags(tagsResult.value);
+        if (productsResult.status === 'fulfilled') setProducts(productsResult.value);
       } catch (e) {
         setError(e instanceof Error ? e.message : "Impossible de charger l'événement.");
       } finally {
@@ -47,5 +62,5 @@ export function useEventDetail(id: string) {
     }
   }
 
-  return { event, isLoading, error, join, isJoining, isAlreadyJoined };
+  return { event, tags, products, isLoading, error, join, isJoining, isAlreadyJoined };
 }
