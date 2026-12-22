@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/ui';
 import { styles } from '@/styles/eventDetail.styles';
 
 interface Props {
@@ -11,7 +12,9 @@ interface Props {
 export default function EventSection({ title, children }: Props) {
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
+      <Text variant="label" color="textMuted">
+        {title}
+      </Text>
       {children}
     </View>
   );

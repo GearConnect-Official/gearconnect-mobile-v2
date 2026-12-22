@@ -1,8 +1,10 @@
 import { Feather, FontAwesome } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { Pressable, Text, View } from 'react-native';
-import { palette } from '@/styles/colors';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/ui';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/eventDetail.styles';
+import { iconSize } from '@/styles/sizing';
 import type { EventCreator } from '@/types/event.types';
 import { withCloudinaryAuto } from '@/utils/mediaUtils';
 
@@ -15,7 +17,7 @@ interface Props {
 export default function EventCreatorRow({ creator, onPress }: Props) {
   return (
     <Pressable
-      style={styles.personRow}
+      style={styles.row}
       onPress={() => onPress(creator.id)}
       accessibilityRole="button"
       accessibilityLabel={`Voir le profil de ${creator.username}`}
@@ -28,11 +30,15 @@ export default function EventCreatorRow({ creator, onPress }: Props) {
         />
       ) : (
         <View style={[styles.avatar, styles.avatarFallback]}>
-          <Feather name="user" size={16} color={palette.gray500} />
+          <Feather name="user" size={iconSize.md} color={colors.textMuted} />
         </View>
       )}
-      <Text style={styles.personName}>{creator.name ?? creator.username}</Text>
-      {creator.isVerify && <FontAwesome name="check-circle" size={14} color={palette.primary} />}
+      <Text numberOfLines={1}>{creator.name ?? creator.username}</Text>
+      {creator.isVerify && (
+        <FontAwesome name="check-circle" size={iconSize.sm} color={colors.accent} />
+      )}
+      <View style={styles.rowText} />
+      <Feather name="chevron-right" size={iconSize.md} color={colors.textSecondary} />
     </Pressable>
   );
 }

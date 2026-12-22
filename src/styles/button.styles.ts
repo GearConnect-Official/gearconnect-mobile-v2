@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 import { colors } from '@/styles/colors';
 import { radius } from '@/styles/radius';
 import { spacing } from '@/styles/spacing';
+import { borderWidth } from './sizing';
 
 export const buttonStyles = StyleSheet.create({
   base: {
@@ -14,7 +15,11 @@ export const buttonStyles = StyleSheet.create({
   },
   primary: { backgroundColor: colors.accent, justifyContent: 'space-between' },
   primaryPressed: { backgroundColor: colors.accentPressed },
-  secondary: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.borderStrong },
+  secondary: {
+    backgroundColor: 'transparent',
+    borderWidth: borderWidth.thin,
+    borderColor: colors.borderStrong,
+  },
   secondaryPressed: { backgroundColor: colors.surface1 },
   ghost: { backgroundColor: 'transparent' },
   ghostPressed: { backgroundColor: colors.surface1 },

@@ -5,6 +5,7 @@ export { default as CarbonBackground } from './CarbonBackground';
 export { default as DateBlock } from './DateBlock';
 export { default as EventCard } from './EventCard';
 export { default as Input } from './Input';
+export { default as ScreenHeader } from './ScreenHeader';
 export { default as ShiftLights } from './ShiftLights';
 export { default as TabBar } from './TabBar';
 export { default as Text } from './Text';

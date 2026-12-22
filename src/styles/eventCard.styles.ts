@@ -1,12 +1,13 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 import { radius } from './radius';
+import { borderWidth } from './sizing';
 import { spacing } from './spacing';
 import { textStyles } from './typography';
 
 export const styles = StyleSheet.create({
   card: {
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     borderRadius: radius.md,
     backgroundColor: colors.surface1,

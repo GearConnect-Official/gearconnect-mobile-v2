@@ -92,6 +92,7 @@ gearconnect-mobile-v2/
 │   │   │   ├── DateBlock.tsx              # Jour + mois d'une date d'événement
 │   │   │   ├── EventCard.tsx              # Carte événement (feed, carte)
 │   │   │   ├── Input.tsx
+│   │   │   ├── ScreenHeader.tsx           # En-tête des écrans empilés : retour (ou fermer), titre, action
 │   │   │   ├── ShiftLights.tsx            # Voyants façon compte-tours
 │   │   │   ├── TabBar.tsx                 # Barre d'onglets avec bouton publier central
 │   │   │   ├── Text.tsx                   # Texte avec les variantes de typographie
@@ -279,11 +280,13 @@ gearconnect-mobile-v2/
 │   │
 │   ├── styles/                            # Design tokens globaux (thème)
 │   │   ├── theme.ts
-│   │   ├── colors.ts
-│   │   ├── typography.ts
+│   │   ├── colors.ts                      # scale (teintes brutes) + colors (rôles) + mapColors
+│   │   ├── typography.ts                  # fonts + textStyles
 │   │   ├── spacing.ts
-│   │   ├── sizes.ts                       # radius (coins arrondis) + avatarSize
-│   │   ├── radius.ts                      # Coins du thème carbone (remplacera sizes.radius à la fin de la migration)
+│   │   ├── radius.ts                      # Coins du thème carbone
+│   │   ├── sizing.ts                      # iconSize, borderWidth, hitSlop, opacity, sizing (zone tactile, contrôles)
+│   │   ├── sheet.styles.ts                # Popups qui montent du bas (profil, mot de passe)
+│   │   ├── navigationTheme.ts             # Thème du Stack calé sur les tokens (sombre uniquement)
 │   │   └── googleMapStyle.ts              # Style sombre de la carte Google (Android)
 │   │
 │   └── config/                            # Configuration app

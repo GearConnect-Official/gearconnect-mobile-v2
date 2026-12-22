@@ -28,6 +28,7 @@ export default function PublicationForm() {
       {step === 1 ? (
         <>
           <Header
+            title="Nouveau post"
             leftIcon="close"
             onLeft={cancel}
             rightLabel="Suivant"
@@ -42,6 +43,7 @@ export default function PublicationForm() {
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
           <Header
+            title="Aperçu"
             leftIcon="back"
             onLeft={goBackToMedia}
             rightLabel="Partager"

@@ -1,19 +1,13 @@
-import { FontAwesome } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MediaCarousel } from '@/components/feed';
-import { DateBlock } from '@/components/ui';
-import { palette } from '@/styles/colors';
+import { Button, DateBlock, ScreenHeader, Text } from '@/components/ui';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/eventDetail.styles';
+import { iconSize } from '@/styles/sizing';
 import { formatEventTime } from '@/utils/dateUtils';
 import {
   formatPrice,
@@ -35,133 +29,151 @@ export default function EventDetailScreen() {
   const { event, tags, products, isLoading, error, join, isJoining, isAlreadyJoined } =
     useEventDetail(id);
 
+  const media = event ? getEventCarouselItems(event) : [];
+  const sponsors = splitSponsors(event?.sponsors);
+  const organizers = event?.organizers ?? [];
+  const link = event ? getEventLink(event) : null;
+
   function openProfile(userId: number) {
     router.push(`/userProfile?id=${userId}`);
   }
 
-  function renderBody() {
-    if (isLoading) return <ActivityIndicator style={styles.loader} />;
-    if (error || !event) {
-      return <Text style={styles.message}>{error ?? 'Événement indisponible.'}</Text>;
-    }
-
-    const media = getEventCarouselItems(event);
-    const sponsors = splitSponsors(event.sponsors);
-    const organizers = event.organizers ?? [];
-    const link = getEventLink(event);
-    const creator = event.creator;
-
-    return (
-      <>
-        {media.length > 0 && <MediaCarousel items={media} />}
-
-        <View style={styles.content}>
-          <Text style={styles.title}>{event.name}</Text>
-          {event.finished && <Text style={styles.finished}>Événement terminé</Text>}
-
-          <View style={styles.dateRow}>
-            <DateBlock date={event.date} />
-            <Text style={styles.body}>{formatEventTime(event.date)}</Text>
-          </View>
-
-          <EventSection title="Lieu">
-            <Text style={styles.body}>{event.location}</Text>
-            {event.latitude !== null && event.longitude !== null && (
-              <EventLocationMap
-                latitude={event.latitude}
-                longitude={event.longitude}
-                title={event.location}
-              />
-            )}
-          </EventSection>
-
-          {event.description ? (
-            <EventSection title="Description">
-              <Text style={styles.body}>{event.description}</Text>
-            </EventSection>
-          ) : null}
-
-          {creator && (
-            <EventSection title="Créateur">
-              <EventCreatorRow creator={creator} onPress={openProfile} />
-            </EventSection>
-          )}
-
-          {organizers.length > 0 && (
-            <EventSection title="Organisateurs">
-              <EventOrganizers organizers={organizers} onOpenProfile={openProfile} />
-            </EventSection>
-          )}
-
-          {sponsors.length > 0 && (
-            <EventSection title="Sponsors">
-              <EventChips items={sponsors} />
-            </EventSection>
-          )}
-
-          {tags.length > 0 && (
-            <EventSection title="Tags">
-              <EventChips items={tags.map((eventTag) => eventTag.tag.name)} />
-            </EventSection>
-          )}
-
-          {products.length > 0 && (
-            <EventSection title="Produits liés">
-              {products.map((product) => (
-                <Pressable
-                  key={product.id}
-                  style={styles.productRow}
-                  onPress={() => WebBrowser.openBrowserAsync(product.link)}
-                  accessibilityRole="link"
-                  accessibilityLabel={`Ouvrir ${product.name}`}
-                >
-                  <Text style={[styles.body, styles.linkText]}>{product.name}</Text>
-                  <Text style={styles.body}>{formatPrice(product.price)}</Text>
-                </Pressable>
-              ))}
-            </EventSection>
-          )}
-
-          {link && (
-            <TouchableOpacity
-              style={styles.linkBtn}
-              onPress={() => WebBrowser.openBrowserAsync(link.url)}
-            >
-              <Text style={styles.linkBtnText}>{link.label}</Text>
-            </TouchableOpacity>
-          )}
-
-          <Text style={styles.participants}>{event.participantsCount} participant(s)</Text>
-          <TouchableOpacity
-            style={[styles.joinBtn, (isJoining || isAlreadyJoined) && styles.joinBtnDisabled]}
-            onPress={join}
-            disabled={isJoining || isAlreadyJoined}
-          >
-            <Text style={styles.joinBtnText}>
-              {isAlreadyJoined ? 'Déjà inscrit' : isJoining ? 'Inscription...' : 'Rejoindre'}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </>
-    );
-  }
-
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.header}>
-        <Pressable
-          onPress={() => router.back()}
-          hitSlop={10}
-          accessibilityRole="button"
-          accessibilityLabel="Retour"
-        >
-          <FontAwesome name="chevron-left" size={18} color={palette.black} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Événement</Text>
-      </View>
-      <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
-        {renderBody()}
-      </ScrollView>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <ScreenHeader title="Événement" onBack={router.back} />
+
+      {isLoading ? (
+        <View style={styles.center}>
+          <ActivityIndicator color={colors.accent} />
+        </View>
+      ) : error || !event ? (
+        <View style={styles.center}>
+          <Text color="textSecondary">{error ?? 'Événement indisponible.'}</Text>
+        </View>
+      ) : (
+        <>
+          <ScrollView>
+            {media.length > 0 && <MediaCarousel items={media} />}
+
+            <View style={styles.content}>
+              <View style={styles.hero}>
+                <DateBlock date={event.date} />
+                <View style={styles.heroText}>
+                  <Text variant="title">{event.name}</Text>
+                  {event.finished && (
+                    <Text variant="label" color="warning">
+                      Événement terminé
+                    </Text>
+                  )}
+                  <View style={styles.meta}>
+                    <Feather name="map-pin" size={iconSize.sm} color={colors.textSecondary} />
+                    <Text color="textSecondary" style={styles.metaText}>
+                      {event.location}
+                    </Text>
+                  </View>
+                  <View style={styles.meta}>
+                    <Feather name="clock" size={iconSize.sm} color={colors.textSecondary} />
+                    <Text variant="mono" color="textSecondary">
+                      {formatEventTime(event.date)}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              <View style={styles.stats}>
+                <View style={styles.stat}>
+                  <Text variant="statSmall">{event.participantsCount}</Text>
+                  <Text variant="micro" color="textSecondary">
+                    {event.participantsCount > 1 ? 'Participants' : 'Participant'}
+                  </Text>
+                </View>
+              </View>
+
+              {event.latitude !== null && event.longitude !== null && (
+                <EventSection title="Lieu">
+                  <EventLocationMap
+                    latitude={event.latitude}
+                    longitude={event.longitude}
+                    title={event.location}
+                  />
+                </EventSection>
+              )}
+
+              {event.description ? (
+                <EventSection title="Description">
+                  <Text>{event.description}</Text>
+                </EventSection>
+              ) : null}
+
+              {event.creator && (
+                <EventSection title="Créateur">
+                  <EventCreatorRow creator={event.creator} onPress={openProfile} />
+                </EventSection>
+              )}
+
+              {organizers.length > 0 && (
+                <EventSection title="Organisateurs">
+                  <EventOrganizers organizers={organizers} onOpenProfile={openProfile} />
+                </EventSection>
+              )}
+
+              {sponsors.length > 0 && (
+                <EventSection title="Sponsors">
+                  <EventChips items={sponsors} />
+                </EventSection>
+              )}
+
+              {tags.length > 0 && (
+                <EventSection title="Tags">
+                  <EventChips items={tags.map((eventTag) => eventTag.tag.name)} />
+                </EventSection>
+              )}
+
+              {products.length > 0 && (
+                <EventSection title="Produits liés">
+                  {products.map((product) => (
+                    <Pressable
+                      key={product.id}
+                      style={styles.row}
+                      onPress={() => WebBrowser.openBrowserAsync(product.link)}
+                      accessibilityRole="link"
+                      accessibilityLabel={`Ouvrir ${product.name}`}
+                    >
+                      <Text style={styles.rowText} numberOfLines={1}>
+                        {product.name}
+                      </Text>
+                      <Text variant="mono">{formatPrice(product.price)}</Text>
+                      <Feather
+                        name="external-link"
+                        size={iconSize.sm}
+                        color={colors.textSecondary}
+                      />
+                    </Pressable>
+                  ))}
+                </EventSection>
+              )}
+
+              {link && (
+                <Button
+                  label={link.label}
+                  variant="secondary"
+                  onPress={() => WebBrowser.openBrowserAsync(link.url)}
+                />
+              )}
+            </View>
+          </ScrollView>
+
+          <View style={styles.footer}>
+            <Button
+              label={isAlreadyJoined ? 'Déjà inscrit' : 'Rejoindre'}
+              variant={isAlreadyJoined ? 'secondary' : 'primary'}
+              onPress={join}
+              disabled={isAlreadyJoined}
+              loading={isJoining}
+            />
+          </View>
+        </>
+      )}
     </SafeAreaView>
   );
 }

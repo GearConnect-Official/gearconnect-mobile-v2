@@ -3,6 +3,7 @@ import { colors } from '@/styles/colors';
 import { radius } from '@/styles/radius';
 import { spacing } from '@/styles/spacing';
 import { textStyles } from '@/styles/typography';
+import { borderWidth } from './sizing';
 
 export const inputStyles = StyleSheet.create({
   container: {
@@ -17,7 +18,7 @@ export const inputStyles = StyleSheet.create({
     fontSize: textStyles.body.fontSize,
     color: colors.textPrimary,
     backgroundColor: colors.surface1,
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
@@ -25,7 +26,7 @@ export const inputStyles = StyleSheet.create({
   },
   fieldFocused: {
     borderColor: colors.borderStrong,
-    borderLeftWidth: 3,
+    borderLeftWidth: borderWidth.thick,
     borderLeftColor: colors.accent,
   },
 });

@@ -1,16 +1,7 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import { palette } from '@/styles/colors';
-import { styles } from '@/styles/reverificationModal.styles';
+import { KeyboardAvoidingView, Modal, Platform, View } from 'react-native';
+import { Button, Input, Text } from '@/components/ui';
+import { sheetStyles } from '@/styles/sheet.styles';
 
 interface Props {
   visible: boolean;
@@ -39,42 +30,46 @@ export default function ReverificationModal({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
       <KeyboardAvoidingView
-        style={styles.flex}
+        style={sheetStyles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <View style={styles.backdrop}>
-          <View style={styles.card}>
-            <Text style={styles.title}>Confirme ton identité</Text>
-            <Text style={styles.message}>Saisis ton mot de passe pour supprimer ton compte.</Text>
+        <View style={sheetStyles.backdrop}>
+          <View style={sheetStyles.card}>
+            <View style={sheetStyles.handle} />
+            <Text variant="title" style={sheetStyles.title}>
+              Confirme ton identité
+            </Text>
+            <Text color="textSecondary" style={sheetStyles.centered}>
+              Saisis ton mot de passe pour supprimer ton compte.
+            </Text>
 
-            <TextInput
-              style={styles.input}
+            <Input
+              label="Mot de passe"
               value={password}
               onChangeText={setPassword}
-              placeholder="Mot de passe"
-              placeholderTextColor={palette.gray500}
               secureTextEntry
               autoFocus
               editable={!verifying}
               onSubmitEditing={() => canSubmit && onSubmit(password)}
             />
-            {error ? <Text style={styles.errorText}>{error}</Text> : null}
+            {error ? (
+              <Text variant="caption" color="danger" style={sheetStyles.centered}>
+                {error}
+              </Text>
+            ) : null}
 
-            <View style={styles.actions}>
-              <Pressable style={styles.cancel} onPress={close} disabled={verifying}>
-                <Text style={styles.cancelText}>Annuler</Text>
-              </Pressable>
-              <Pressable
-                style={[styles.confirm, !canSubmit && styles.confirmDisabled]}
-                onPress={() => onSubmit(password)}
-                disabled={!canSubmit}
-              >
-                {verifying ? (
-                  <ActivityIndicator color={palette.white} />
-                ) : (
-                  <Text style={styles.confirmText}>Confirmer</Text>
-                )}
-              </Pressable>
+            <View style={sheetStyles.actions}>
+              <View style={sheetStyles.action}>
+                <Button label="Annuler" variant="secondary" onPress={close} disabled={verifying} />
+              </View>
+              <View style={sheetStyles.action}>
+                <Button
+                  label="Confirmer"
+                  onPress={() => onSubmit(password)}
+                  disabled={password.length === 0}
+                  loading={verifying}
+                />
+              </View>
             </View>
           </View>
         </View>

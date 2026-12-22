@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/ui';
 import { styles } from '@/styles/eventDetail.styles';
 
 interface Props {
@@ -10,9 +11,11 @@ export default function EventChips({ items }: Props) {
   return (
     <View style={styles.chips}>
       {items.map((item) => (
-        <Text key={item} style={styles.chip}>
-          {item}
-        </Text>
+        <View key={item} style={styles.chip}>
+          <Text variant="caption" color="textSecondary">
+            {item}
+          </Text>
+        </View>
       ))}
     </View>
   );

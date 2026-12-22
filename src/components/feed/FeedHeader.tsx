@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { AppHeader } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/feedHeader.styles';
+import { hitSlop, iconSize } from '@/styles/sizing';
 
 // Masqués tant que les notifications et la messagerie n'existent pas dans la v2 (aucune branche ne les a).
 // Passer à true quand les écrans seront disponibles : le code reste prêt.
@@ -25,8 +26,12 @@ export default function FeedHeader({
     <AppHeader>
       <View style={styles.actions}>
         {SHOW_NOTIFICATIONS && (
-          <Pressable onPress={onOpenNotifications} hitSlop={10} accessibilityLabel="Notifications">
-            <Feather name="bell" size={22} color={colors.textPrimary} />
+          <Pressable
+            onPress={onOpenNotifications}
+            hitSlop={hitSlop.md}
+            accessibilityLabel="Notifications"
+          >
+            <Feather name="bell" size={iconSize.xxl} color={colors.textPrimary} />
             {notificationCount > 0 && (
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>
@@ -37,8 +42,8 @@ export default function FeedHeader({
           </Pressable>
         )}
         {SHOW_MESSAGES && (
-          <Pressable onPress={onOpenMessages} hitSlop={10} accessibilityLabel="Messages">
-            <Feather name="send" size={22} color={colors.textPrimary} />
+          <Pressable onPress={onOpenMessages} hitSlop={hitSlop.md} accessibilityLabel="Messages">
+            <Feather name="send" size={iconSize.xxl} color={colors.textPrimary} />
           </Pressable>
         )}
       </View>

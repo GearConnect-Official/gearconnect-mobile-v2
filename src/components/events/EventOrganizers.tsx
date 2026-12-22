@@ -1,5 +1,9 @@
-import { Pressable, Text } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/ui';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/eventDetail.styles';
+import { iconSize } from '@/styles/sizing';
 import type { EventOrganizer } from '@/types/event.types';
 
 interface Props {
@@ -15,16 +19,22 @@ export default function EventOrganizers({ organizers, onOpenProfile }: Props) {
         userId !== null ? (
           <Pressable
             key={`${userId}-${name}`}
+            style={styles.row}
             onPress={() => onOpenProfile(userId)}
             accessibilityRole="button"
             accessibilityLabel={`Voir le profil de ${name}`}
           >
-            <Text style={[styles.body, styles.linkText]}>{name}</Text>
+            <Text style={styles.rowText} numberOfLines={1}>
+              {name}
+            </Text>
+            <Feather name="chevron-right" size={iconSize.md} color={colors.textSecondary} />
           </Pressable>
         ) : (
-          <Text key={name} style={styles.body}>
-            {name}
-          </Text>
+          <View key={name} style={styles.row}>
+            <Text style={styles.rowText} numberOfLines={1}>
+              {name}
+            </Text>
+          </View>
         ),
       )}
     </>

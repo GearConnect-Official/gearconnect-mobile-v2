@@ -1,22 +1,20 @@
 import { StyleSheet } from 'react-native';
+import { colors } from './colors';
+import { sizing } from './sizing';
+import { spacing } from './spacing';
 
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 20,
+    gap: spacing.md,
+    padding: spacing.lg,
+    backgroundColor: colors.background,
   },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  link: {
-    marginTop: 15,
-    paddingVertical: 15,
-  },
-  linkText: {
-    fontSize: 14,
-    color: '#2e78b7',
+  content: {
+    width: '100%',
+    maxWidth: sizing.maxContentWidth,
+    gap: spacing.md,
   },
 });

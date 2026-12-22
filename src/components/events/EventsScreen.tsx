@@ -1,10 +1,12 @@
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import MapScreen from '@/components/map/MapScreen';
-import { palette } from '@/styles/colors';
+import { Text } from '@/components/ui';
+import { colors } from '@/styles/colors';
 import { styles } from '@/styles/eventsScreen.styles';
+import { iconSize } from '@/styles/sizing';
 import EventListScreen from './EventListScreen';
 import { useCanCreateEvent } from './useCanCreateEvent';
 
@@ -25,36 +27,40 @@ export default function EventsScreen() {
     <View style={styles.container}>
       {SHOW_LIST_TOGGLE && (
         <View style={styles.toggle}>
-          <TouchableOpacity
+          <Pressable
             style={[styles.toggleBtn, view === 'map' && styles.toggleBtnActive]}
             onPress={() => setView('map')}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: view === 'map' }}
           >
-            <Text style={[styles.toggleText, view === 'map' && styles.toggleTextActive]}>
+            <Text variant="label" color={view === 'map' ? 'textPrimary' : 'textSecondary'}>
               Carte
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </Pressable>
+          <Pressable
             style={[styles.toggleBtn, view === 'list' && styles.toggleBtnActive]}
             onPress={() => setView('list')}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: view === 'list' }}
           >
-            <Text style={[styles.toggleText, view === 'list' && styles.toggleTextActive]}>
+            <Text variant="label" color={view === 'list' ? 'textPrimary' : 'textSecondary'}>
               Tous les événements
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       )}
 
       {view === 'map' ? <MapScreen onSelectionChange={setHasMapSelection} /> : <EventListScreen />}
 
       {SHOW_CREATE_EVENT && canCreateEvent && !hasMapSelection && (
-        <TouchableOpacity
-          style={styles.fab}
+        <Pressable
+          style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}
           onPress={() => router.push('/createEvent')}
           accessibilityRole="button"
           accessibilityLabel="Créer un événement"
         >
-          <Feather name="plus" size={18} color={palette.white} />
-        </TouchableOpacity>
+          <Feather name="plus" size={iconSize.lg} color={colors.onAccent} />
+        </Pressable>
       )}
     </View>
   );
