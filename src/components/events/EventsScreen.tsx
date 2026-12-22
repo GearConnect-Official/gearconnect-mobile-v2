@@ -6,6 +6,7 @@ import MapScreen from '@/components/map/MapScreen';
 import { palette } from '@/styles/colors';
 import { styles } from '@/styles/eventsScreen.styles';
 import EventListScreen from './EventListScreen';
+import { useCanCreateEvent } from './useCanCreateEvent';
 
 type ActiveView = 'map' | 'list';
 
@@ -18,6 +19,7 @@ export default function EventsScreen() {
   const [hasMapSelection, setHasMapSelection] = useState(false);
   const [view, setView] = useState<ActiveView>('map');
   const router = useRouter();
+  const canCreateEvent = useCanCreateEvent();
 
   return (
     <View style={styles.container}>
@@ -44,7 +46,7 @@ export default function EventsScreen() {
 
       {view === 'map' ? <MapScreen onSelectionChange={setHasMapSelection} /> : <EventListScreen />}
 
-      {SHOW_CREATE_EVENT && !hasMapSelection && (
+      {SHOW_CREATE_EVENT && canCreateEvent && !hasMapSelection && (
         <TouchableOpacity
           style={styles.fab}
           onPress={() => router.push('/createEvent')}

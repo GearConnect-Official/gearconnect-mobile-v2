@@ -3,6 +3,8 @@ export interface CurrentUser {
   id: number;
   username: string;
   profilePicture: string | null;
+  /** Compte certifié : seul à pouvoir créer un événement. */
+  isVerify: boolean;
 }
 
 /** Profil public d'un utilisateur (issu de GET /users/:id), affiché sur l'écran profil. */
