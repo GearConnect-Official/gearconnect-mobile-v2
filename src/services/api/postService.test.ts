@@ -1,5 +1,8 @@
 import type { Post } from '@/types/post.types';
-import { getPostById, getPosts } from './postService';
+import { toFormFile } from '@/utils/uploadUtils';
+import { createPost, getPostById, getPosts } from './postService';
+
+jest.mock('@/utils/uploadUtils', () => ({ toFormFile: jest.fn() }));
 
 const mockFetch = jest.fn();
 globalThis.fetch = mockFetch as unknown as typeof fetch;
@@ -98,4 +101,44 @@ test('getPostById lève une erreur si la réponse n’est pas ok', async () => {
   resolveWith(null, false);
 
   await expect(getPostById(42, 1, 'tok')).rejects.toThrow('Impossible de charger le post partagé.');
+});
+
+/** Fait préparer un fichier de ce poids pour chaque média du post. */
+function mockFileOf(megabytes: number) {
+  (toFormFile as jest.Mock).mockResolvedValue({ size: megabytes * 1024 * 1024 });
+}
+
+const newPost = {
+  body: 'Ma sortie',
+  userId: 1,
+  media: [{ uri: 'file:///video.mp4', type: 'VIDEO' as const }],
+};
+
+test('createPost — envoie la description et les médias préparés', async () => {
+  mockFileOf(60);
+  resolveWith(apiPost());
+
+  await createPost(newPost, 'tok');
+
+  expect(toFormFile).toHaveBeenCalledWith(newPost.media[0]);
+  expect(mockFetch).toHaveBeenCalledWith(
+    expect.stringMatching(/\/posts$/),
+    expect.objectContaining({ method: 'POST', headers: { Authorization: 'Bearer tok' } }),
+  );
+});
+
+test("createPost — plus de 100 Mo au total : message clair, rien n'est envoyé", async () => {
+  mockFileOf(60);
+
+  await expect(
+    createPost({ ...newPost, media: [newPost.media[0], newPost.media[0]] }, 'tok'),
+  ).rejects.toThrow('Ton post dépasse 100 Mo');
+  expect(mockFetch).not.toHaveBeenCalled();
+});
+
+test("createPost — affiche le message de l'API en cas de refus", async () => {
+  mockFileOf(1);
+  resolveWith({ error: 'Une image dépasse 10 Mo' }, false);
+
+  await expect(createPost(newPost, 'tok')).rejects.toThrow(/^Une image dépasse 10 Mo$/);
 });
