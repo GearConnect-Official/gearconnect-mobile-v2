@@ -266,9 +266,9 @@ mais restent documentées pour comprendre _pourquoi_ le code est formaté ainsi.
   fichier nommé d'après leur rôle commun plutôt qu'un doublon par composant
   (ex. `actionButton.styles.ts` pour `LikeButton` et `ShareButton`).
 
-- **Design tokens obligatoires** : utiliser `palette` (`src/styles/colors.ts`),
-  `typography` (`typography.ts`), `spacing` (`spacing.ts`) et `radius` /
-  `avatarSize` (`sizes.ts`) plutôt que des
+- **Design tokens obligatoires** : utiliser `colors` (`src/styles/colors.ts`),
+  `textStyles` (`typography.ts`), `spacing` (`spacing.ts`), `radius` (`radius.ts`)
+  et `iconSize` / `borderWidth` / `sizing` (`sizing.ts`) plutôt que des
   valeurs en dur (`'#2f95dc'`, `16`, `'600'`...). Si la couleur/taille dont tu
   as besoin n'existe pas encore dans les tokens, l'ajouter au token plutôt que
   de la dupliquer en dur.
@@ -281,13 +281,13 @@ mais restent documentées pour comprendre _pourquoi_ le code est formaté ainsi.
   });
 
   // ✅
-  import { palette } from './colors';
+  import { colors } from './colors';
   import { spacing } from './spacing';
-  import { typography } from './typography';
+  import { textStyles } from './typography';
 
   export const styles = StyleSheet.create({
-    bar: { paddingHorizontal: spacing.md, backgroundColor: palette.white },
-    right: { color: palette.primary, fontSize: typography.body.fontSize },
+    bar: { paddingHorizontal: spacing.md, backgroundColor: colors.surface1 },
+    right: { ...textStyles.body, color: colors.accent },
   });
   ```
 
