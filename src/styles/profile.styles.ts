@@ -45,6 +45,9 @@ export const styles = StyleSheet.create({
     height: sizing.touchTarget,
     justifyContent: 'center',
   },
+  topBarRight: {
+    alignItems: 'flex-end',
+  },
   // En-tête (ProfileHeader)
   header: {
     paddingHorizontal: spacing.md,

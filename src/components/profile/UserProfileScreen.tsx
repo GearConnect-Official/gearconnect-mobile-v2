@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { reportHref } from '@/components/report';
 import { Button, Text } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/profile.styles';
@@ -129,7 +130,15 @@ function UserProfileContent({ profileId }: { profileId: number }) {
         <Text variant="label" numberOfLines={1}>
           {profile.username}
         </Text>
-        <View style={styles.topBarSide} />
+        <Pressable
+          style={[styles.topBarSide, styles.topBarRight]}
+          onPress={() => router.push(reportHref({ userId: profile.id }))}
+          hitSlop={hitSlop.md}
+          accessibilityRole="button"
+          accessibilityLabel="Signaler ce compte"
+        >
+          <Feather name="alert-octagon" size={iconSize.xl} color={colors.textSecondary} />
+        </Pressable>
       </View>
 
       <ProfileGrid

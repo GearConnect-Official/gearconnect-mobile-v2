@@ -168,6 +168,8 @@ export function usePosts(initialPostId?: number) {
     refreshing,
     loadingMore,
     error,
+    /** Id de l'utilisateur connecté (null avant le premier chargement). */
+    currentUserId: userIdRef.current,
     refresh,
     loadMore,
     toggleLike,

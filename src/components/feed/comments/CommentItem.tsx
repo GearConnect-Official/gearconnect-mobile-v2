@@ -23,6 +23,8 @@ interface Props {
   onGoToComment?: (commentId: number) => void;
   /** Ouvre le profil de l'auteur (clic sur l'avatar ou le pseudo). */
   onOpenProfile?: (userId: number) => void;
+  /** Signale le commentaire d'un autre utilisateur. */
+  onReport?: (comment: FeedComment) => void;
 }
 
 /** Mention « en réponse à… » d'une réponse qui ne vise pas directement le commentaire du dessus. */
@@ -32,7 +34,7 @@ function replyToLabel(comment: FeedComment): string | null {
   return null;
 }
 
-/** Une ligne de commentaire : auteur, mention « en réponse à », contenu, like, répondre et suppression. */
+/** Une ligne de commentaire : auteur, mention « en réponse à », contenu, like, répondre, suppression ou signalement. */
 export default function CommentItem({
   comment,
   currentUserId,
@@ -43,6 +45,7 @@ export default function CommentItem({
   highlighted = false,
   onGoToComment,
   onOpenProfile,
+  onReport,
 }: Props) {
   const { author } = comment;
   const isMine = currentUserId != null && author.id === currentUserId;
@@ -104,6 +107,13 @@ export default function CommentItem({
               <Pressable onPress={() => onDelete(comment.id)} hitSlop={8}>
                 <Text variant="micro" color="textSecondary">
                   Supprimer
+                </Text>
+              </Pressable>
+            )}
+            {!isMine && onReport && (
+              <Pressable onPress={() => onReport(comment)} hitSlop={8}>
+                <Text variant="micro" color="textSecondary">
+                  Signaler
                 </Text>
               </Pressable>
             )}

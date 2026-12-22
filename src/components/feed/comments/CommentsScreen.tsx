@@ -12,10 +12,12 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { reportHref } from '@/components/report';
 import { ScreenHeader, Text } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/commentsScreen.styles';
 import { hitSlop, iconSize } from '@/styles/sizing';
+import type { FeedComment } from '@/types/comment.types';
 import CommentItem from './CommentItem';
 import { type CommentRow, toggleRepliesLabel } from './commentRows';
 import { useComments } from './useComments';
@@ -79,6 +81,10 @@ export default function CommentsScreen() {
     router.push(`/userProfile?id=${userId}`);
   };
 
+  const onReport = (comment: FeedComment) => {
+    router.push(reportHref({ userId: comment.author.id, commentId: comment.id }));
+  };
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScreenHeader title="Réponses" onBack={router.back} />
@@ -123,6 +129,7 @@ export default function CommentsScreen() {
                     highlighted={row.comment.id === highlightedId}
                     onGoToComment={goToComment}
                     onOpenProfile={onOpenProfile}
+                    onReport={onReport}
                   />
                 </>
               );

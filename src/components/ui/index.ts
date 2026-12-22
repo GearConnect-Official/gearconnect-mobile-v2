@@ -2,6 +2,7 @@ export { default as AppHeader } from './AppHeader';
 export { default as Brand } from './Brand';
 export { default as Button } from './Button';
 export { default as CarbonBackground } from './CarbonBackground';
+export { default as ChoiceChips } from './ChoiceChips';
 export { default as DateBlock } from './DateBlock';
 export { default as EventCard } from './EventCard';
 export { default as Input } from './Input';
