@@ -9,16 +9,21 @@ const LIST_PATHS: Record<FollowListKind, string> = {
   following: 'follows',
 };
 
-/** Récupère une page des abonnés ou abonnements de `userId`, du plus récent au plus ancien (GET /users/:id/followers ou /follows). */
+/** Récupère une page des abonnés ou abonnements de `userId`, filtrée par `query` (pseudo ou nom), du plus récent au plus ancien (GET /users/:id/followers ou /follows). */
 export async function getFollowList(
   userId: number,
   list: FollowListKind,
   page: number,
   token: string,
+  query = '',
 ): Promise<FollowListPage> {
-  const res = await fetch(`${BASE}/users/${userId}/${LIST_PATHS[list]}?details=true&page=${page}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const filter = query ? `&query=${encodeURIComponent(query)}` : '';
+  const res = await fetch(
+    `${BASE}/users/${userId}/${LIST_PATHS[list]}?details=true&page=${page}${filter}`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
   if (res.status === 404) {
     throw new Error("Ce compte n'est plus disponible.");
   }

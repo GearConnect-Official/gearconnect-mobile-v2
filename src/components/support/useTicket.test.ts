@@ -1,6 +1,7 @@
 /// <reference types="jest" />
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
+import { TicketClosedError } from '@/services/api/supportService';
 import { useTicket } from './useTicket';
 
 const mockGetToken = jest.fn();
@@ -14,6 +15,7 @@ const mockGetThread = jest.fn();
 const mockSend = jest.fn();
 const mockResolve = jest.fn();
 jest.mock('@/services/api/supportService', () => ({
+  TicketClosedError: jest.requireActual('@/services/api/supportService').TicketClosedError,
   getTicketThread: (...args: unknown[]) => mockGetThread(...args),
   sendTicketMessage: (...args: unknown[]) => mockSend(...args),
   resolveTicket: (...args: unknown[]) => mockResolve(...args),
@@ -78,6 +80,22 @@ test('échec de la réponse : alerte et texte conservé', async () => {
   expect(alertSpy).toHaveBeenCalledWith('Échec', "Impossible d'envoyer ta réponse.");
   expect(result.current.draft).toBe('Merci');
   expect(result.current.thread?.messages).toEqual([first]);
+});
+
+test('ticket terminé par le support entre-temps : explique et recharge l’échange', async () => {
+  const { result } = await renderLoaded();
+  await act(async () => result.current.setDraft('Encore une question'));
+  mockSend.mockRejectedValue(new TicketClosedError());
+  mockGetThread.mockResolvedValue({ title: 'Bug', status: 'RESOLVED', messages: [first] });
+
+  await act(async () => {
+    await result.current.send();
+  });
+
+  expect(alertSpy).toHaveBeenCalledWith('Ticket terminé', expect.any(String));
+  expect(result.current.thread?.status).toBe('RESOLVED');
+  expect(result.current.thread?.messages).toEqual([first]);
+  expect(result.current.sending).toBe(false);
 });
 
 test('marquer comme résolu : seulement après confirmation', async () => {
