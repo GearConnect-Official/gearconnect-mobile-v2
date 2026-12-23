@@ -48,10 +48,15 @@ export async function getUserProfile(userId: number, token: string): Promise<Use
 }
 
 /** Recherche des membres par nom ou pseudo (GET /users/search). */
-export async function searchUsers(query: string, token: string): Promise<UserSearchResult[]> {
-  const res = await fetch(`${BASE}/users/search?query=${encodeURIComponent(query)}&limit=10`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+export async function searchUsers(
+  query: string,
+  token: string,
+  limit = 10,
+): Promise<UserSearchResult[]> {
+  const res = await fetch(
+    `${BASE}/users/search?query=${encodeURIComponent(query)}&limit=${limit}`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
   if (!res.ok) {
     throw new Error('Impossible de rechercher des membres.');
   }
