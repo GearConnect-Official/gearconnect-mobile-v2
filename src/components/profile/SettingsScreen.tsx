@@ -5,7 +5,8 @@ import * as WebBrowser from 'expo-web-browser';
 import type { ComponentProps } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ScreenHeader, Text } from '@/components/ui';
+import { useUnreadSupport } from '@/components/support';
+import { ScreenHeader, Text, UnreadDot } from '@/components/ui';
 import { PRIVACY_URL, TERMS_URL } from '@/config/constants';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/settingsScreen.styles';
@@ -26,6 +27,7 @@ async function openWebPage(url: string) {
 export default function SettingsScreen() {
   const { signOut } = useAuth();
   const router = useRouter();
+  const unreadSupport = useUnreadSupport();
   const {
     deleting,
     confirmDeletion,
@@ -44,7 +46,12 @@ export default function SettingsScreen() {
         Informations
       </Text>
       <View>
-        <Row icon="life-buoy" label="Aide et support" onPress={() => router.push('/support')} />
+        <Row
+          icon="life-buoy"
+          label="Aide et support"
+          onPress={() => router.push('/support')}
+          unread={unreadSupport}
+        />
         <Row icon="file-text" label="CGU" onPress={() => openWebPage(TERMS_URL)} external />
         <Row
           icon="shield"
@@ -93,10 +100,20 @@ interface RowProps {
   danger?: boolean;
   /** Ouvre une page web : flèche sortante au lieu du chevron. */
   external?: boolean;
+  /** Une réponse attend d'être lue : pastille avant le chevron. */
+  unread?: boolean;
 }
 
 /** Ligne de réglage : icône, libellé et indicateur à droite. */
-function Row({ icon, label, onPress, disabled, danger = false, external = false }: RowProps) {
+function Row({
+  icon,
+  label,
+  onPress,
+  disabled,
+  danger = false,
+  external = false,
+  unread = false,
+}: RowProps) {
   const tint = danger ? colors.danger : colors.textPrimary;
   return (
     <Pressable
@@ -104,11 +121,13 @@ function Row({ icon, label, onPress, disabled, danger = false, external = false 
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityLabel={unread ? `${label}, nouvelle réponse` : undefined}
     >
       <Feather name={icon} size={iconSize.lg} color={tint} />
       <Text color={danger ? 'danger' : 'textPrimary'} style={styles.rowLabel}>
         {label}
       </Text>
+      {unread && <UnreadDot />}
       <Feather
         name={external ? 'arrow-up-right' : 'chevron-right'}
         size={iconSize.lg}

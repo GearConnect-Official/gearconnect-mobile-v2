@@ -20,6 +20,8 @@ import { isTicketClosed, ticketStatusDisplay } from './ticketLabels';
 import { useTicket } from './useTicket';
 
 const MESSAGE_MAX_LENGTH = 5000;
+/** En-tête tant que le titre de la demande n'est pas connu (chargement, erreur). */
+const DEFAULT_TITLE = 'Aide et support';
 
 /** Échange avec le support dans un ticket (/ticket?id=:id) : messages, réponse et clôture. */
 export default function TicketScreen() {
@@ -41,7 +43,7 @@ export default function TicketScreen() {
   if (!thread) {
     return (
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <ScreenHeader title="Ticket" onBack={router.back} />
+        <ScreenHeader title={DEFAULT_TITLE} onBack={router.back} />
         <View style={styles.center}>
           {loading || refreshing ? (
             <ActivityIndicator color={colors.accent} />
@@ -64,7 +66,7 @@ export default function TicketScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <ScreenHeader title={`Ticket ${id}`} onBack={router.back} />
+      <ScreenHeader title={thread.title ?? DEFAULT_TITLE} onBack={router.back} />
 
       <View style={styles.statusBar}>
         <Text variant="micro" color={status.color}>

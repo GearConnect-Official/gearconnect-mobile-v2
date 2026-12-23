@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { Text } from '@/components/ui';
+import { Text, UnreadDot } from '@/components/ui';
 import { styles } from '@/styles/supportScreen.styles';
 import type { SupportTicket } from '@/types/support.types';
 import { formatFeedTime } from '@/utils/dateUtils';
@@ -19,8 +19,10 @@ export default function TicketRow({ ticket, onPress }: Props) {
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
       onPress={() => onPress(ticket.id)}
       accessibilityRole="button"
+      accessibilityLabel={ticket.unread ? `${ticket.title}, nouvelle réponse` : undefined}
     >
       <View style={styles.rowTop}>
+        {ticket.unread && <UnreadDot />}
         <Text variant="titleSmall" numberOfLines={1} style={styles.rowTitle}>
           {ticket.title}
         </Text>
@@ -28,7 +30,7 @@ export default function TicketRow({ ticket, onPress }: Props) {
           {formatFeedTime(ticket.updatedAt)}
         </Text>
       </View>
-      <Text color="textSecondary" numberOfLines={1}>
+      <Text color={ticket.unread ? 'textPrimary' : 'textSecondary'} numberOfLines={1}>
         {ticket.lastMessage}
       </Text>
       <Text variant="micro" color={status.color}>

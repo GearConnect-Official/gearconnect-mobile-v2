@@ -27,7 +27,7 @@ const reply = { id: 2, content: 'Merci', createdAt: '2026-12-22T11:00:00.000Z', 
 beforeEach(() => {
   alertSpy.mockReset();
   mockGetToken.mockReset().mockResolvedValue('tok');
-  mockGetThread.mockReset().mockResolvedValue({ status: 'OPEN', messages: [first] });
+  mockGetThread.mockReset().mockResolvedValue({ title: 'Bug', status: 'OPEN', messages: [first] });
   mockSend.mockReset().mockResolvedValue(reply);
   mockResolve.mockReset().mockResolvedValue(undefined);
 });

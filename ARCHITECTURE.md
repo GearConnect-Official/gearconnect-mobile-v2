@@ -103,6 +103,7 @@ gearconnect-mobile-v2/
 │   │   │   ├── ShiftLights.tsx            # Voyants façon compte-tours
 │   │   │   ├── TabBar.tsx                 # Barre d'onglets avec bouton publier central
 │   │   │   ├── Text.tsx                   # Texte avec les variantes de typographie
+│   │   │   ├── UnreadDot.tsx              # Pastille « à lire » (réponse du support)
 │   │   │   ├── Modal.tsx
 │   │   │   ├── LoadingSpinner.tsx
 │   │   │   ├── EmptyState.tsx
@@ -157,6 +158,9 @@ gearconnect-mobile-v2/
 │   │   │   ├── ProfileHeader.tsx          # Avatar, pseudo, description, compteurs et bouton fourni par l'écran
 │   │   │   ├── ProfileAvatar.tsx          # Avatar au coin coupé (photo ou initiales)
 │   │   │   ├── StatsBar.tsx               # Compteurs du profil, colonne masquée si pas de valeur
+│   │   │   ├── UserSearchScreen.tsx       # Recherche de profils (ouverte depuis le fil)
+│   │   │   ├── FollowListScreen.tsx       # Abonnés ou abonnements d'un profil
+│   │   │   ├── UserRow.tsx                # Ligne d'un membre (recherche, abonnés, abonnements)
 │   │   │   ├── ProfileTabs.tsx            # Onglets publications / likés
 │   │   │   ├── ProfileGrid.tsx            # Grille 3 colonnes des posts (publications / likés)
 │   │   │   ├── EditProfileModal.tsx       # Popup : changer photo + description
@@ -165,6 +169,8 @@ gearconnect-mobile-v2/
 │   │   │   ├── VerificationRequestScreen.tsx # Demande de certification : formulaire ou état de la demande
 │   │   │   ├── useProfile.ts              # Logique : profil + posts/likés paginés
 │   │   │   ├── useFollow.ts               # Logique : s'abonner / se désabonner
+│   │   │   ├── useUserSearch.ts           # Logique : recherche pendant la saisie
+│   │   │   ├── useFollowList.ts           # Logique : abonnés ou abonnements paginés
 │   │   │   ├── useEditProfile.ts          # Logique : édition photo + description
 │   │   │   ├── useAccountReactivation.ts  # Logique : date de suppression prévue, réactivation
 │   │   │   ├── useDeleteAccount.ts        # Logique : confirmation, vérif. d'identité, suppression du compte
@@ -181,6 +187,7 @@ gearconnect-mobile-v2/
 │   │   │   ├── useTickets.ts              # Logique : liste, rechargée à chaque retour sur l'écran
 │   │   │   ├── useNewTicket.ts            # Logique : saisie et envoi d'un ticket
 │   │   │   ├── useTicket.ts               # Logique : échange, réponse, marquer comme résolu
+│   │   │   ├── useUnreadSupport.ts        # Logique : une réponse du support attend d'être lue (pastilles)
 │   │   │   └── index.ts
 │   │   │
 │   │   ├── report/                        # Signalement à la modération (traité dans le dashboard admin)
