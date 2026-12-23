@@ -1,9 +1,10 @@
 import { Feather } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppHeader, Button, Text } from '@/components/ui';
+import { useUnreadSupport } from '@/components/support';
+import { AppHeader, Button, Text, UnreadDot } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/profile.styles';
 import { hitSlop, iconSize } from '@/styles/sizing';
@@ -31,6 +32,15 @@ export default function ProfileScreen() {
   } = useProfile();
   const [editing, setEditing] = useState(false);
   const router = useRouter();
+  const unreadSupport = useUnreadSupport();
+
+  // L'onglet reste monté : les compteurs changent quand on s'abonne depuis un autre écran.
+  useFocusEffect(
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `reloadProfile` change de référence à chaque render.
+    useCallback(() => {
+      reloadProfile();
+    }, []),
+  );
 
   if (loading) {
     return (
@@ -77,9 +87,15 @@ export default function ProfileScreen() {
           style={styles.topBarSide}
           onPress={() => router.push('/settings')}
           hitSlop={hitSlop.md}
-          accessibilityLabel="Paramètres"
+          accessibilityRole="button"
+          accessibilityLabel={
+            unreadSupport ? 'Paramètres, nouvelle réponse du support' : 'Paramètres'
+          }
         >
-          <Feather name="settings" size={iconSize.xl} color={colors.textPrimary} />
+          <View style={styles.settingsIcon}>
+            <Feather name="settings" size={iconSize.xl} color={colors.textPrimary} />
+            {unreadSupport && <UnreadDot overlay />}
+          </View>
         </Pressable>
       </AppHeader>
 

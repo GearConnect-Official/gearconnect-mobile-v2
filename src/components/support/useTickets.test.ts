@@ -30,6 +30,7 @@ const ticket = {
   status: 'OPEN',
   lastMessage: 'Ça plante',
   updatedAt: '2026-12-22T10:00:00.000Z',
+  unread: false,
 };
 
 beforeEach(() => {

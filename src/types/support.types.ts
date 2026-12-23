@@ -15,6 +15,8 @@ export interface SupportTicket {
   /** Dernier message échangé (vide si le ticket n'en a pas). */
   lastMessage: string;
   updatedAt: string;
+  /** Vrai si la dernière réponse du support n'a pas encore été ouverte. */
+  unread: boolean;
 }
 
 /** Message d'un ticket : le mien (`isMine`) ou celui du support. */
@@ -27,6 +29,8 @@ export interface TicketMessage {
 
 /** Échange complet d'un ticket, du plus ancien message au plus récent. */
 export interface TicketThread {
+  /** Titre donné à la demande (null s'il est inconnu). */
+  title: string | null;
   status: TicketStatus;
   messages: TicketMessage[];
 }

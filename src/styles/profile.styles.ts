@@ -45,6 +45,10 @@ export const styles = StyleSheet.create({
     height: sizing.touchTarget,
     justifyContent: 'center',
   },
+  // À la taille de l'icône : la pastille se place sur son coin.
+  settingsIcon: {
+    alignSelf: 'flex-start',
+  },
   topBarRight: {
     alignItems: 'flex-end',
   },
@@ -123,6 +127,9 @@ export const styles = StyleSheet.create({
   statDivider: {
     borderLeftWidth: borderWidth.thin,
     borderLeftColor: colors.border,
+  },
+  statPressed: {
+    backgroundColor: colors.surface2,
   },
   // Message sous le bouton Suivre quand s'abonner / se désabonner a échoué
   followError: {

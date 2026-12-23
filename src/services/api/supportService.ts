@@ -17,6 +17,8 @@ interface ApiTicket {
   status: TicketStatus;
   messages: { content: string }[];
   updatedAt: string;
+  /** Absent tant que l'API n'est pas à jour. */
+  unread?: boolean;
 }
 
 /** Liste mes tickets, du plus récent au plus ancien (GET /landing/contact/tickets). */
@@ -34,6 +36,7 @@ export async function getMyTickets(token: string): Promise<SupportTicket[]> {
     status: ticket.status,
     lastMessage: ticket.messages[0]?.content ?? '',
     updatedAt: ticket.updatedAt,
+    unread: Boolean(ticket.unread),
   }));
 }
 
@@ -51,7 +54,7 @@ export async function createTicket(input: CreateTicketInput, token: string): Pro
   return data.ticketId;
 }
 
-/** Récupère l'échange d'un ticket (GET /landing/contact/tickets/:id/messages). */
+/** Récupère l'échange d'un ticket et le marque comme lu (GET /landing/contact/tickets/:id/messages). */
 export async function getTicketThread(
   ticketId: number,
   currentUserId: number,
@@ -67,10 +70,12 @@ export async function getTicketThread(
     throw new Error('Impossible de charger ce ticket.');
   }
   const data: {
+    title?: string;
     status: TicketStatus;
     messages: { id: number; content: string; createdAt: string; senderId: number }[];
   } = await res.json();
   return {
+    title: data.title || null,
     status: data.status,
     messages: data.messages.map((message) => ({
       id: message.id,
