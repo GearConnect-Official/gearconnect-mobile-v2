@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
+import { sizing } from './sizing';
 import { spacing } from './spacing';
 import { fonts, textStyles } from './typography';
 
@@ -8,6 +9,12 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.lg,
+  },
+  action: {
+    width: sizing.touchTarget,
+    height: sizing.touchTarget,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
   },
   badge: {
     position: 'absolute',

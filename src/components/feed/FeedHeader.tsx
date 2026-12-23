@@ -14,17 +14,27 @@ interface Props {
   notificationCount?: number;
   onOpenNotifications?: () => void;
   onOpenMessages?: () => void;
+  onOpenSearch: () => void;
 }
 
-/** En-tête du feed : logo GearConnect, notifications et messages. */
+/** En-tête du feed : logo GearConnect, recherche de profils, notifications et messages. */
 export default function FeedHeader({
   notificationCount = 0,
   onOpenNotifications,
   onOpenMessages,
+  onOpenSearch,
 }: Props) {
   return (
     <AppHeader>
       <View style={styles.actions}>
+        <Pressable
+          style={styles.action}
+          onPress={onOpenSearch}
+          accessibilityRole="button"
+          accessibilityLabel="Rechercher un profil"
+        >
+          <Feather name="search" size={iconSize.xxl} color={colors.textPrimary} />
+        </Pressable>
         {SHOW_NOTIFICATIONS && (
           <Pressable
             onPress={onOpenNotifications}

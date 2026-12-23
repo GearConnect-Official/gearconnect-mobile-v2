@@ -26,6 +26,7 @@ test('getMyTickets garde le titre, l’état et le dernier message', async () =>
           status: 'IN_PROGRESS',
           messages: [{ id: 9, content: 'On regarde' }],
           updatedAt: '2026-12-22T10:00:00.000Z',
+          unread: true,
         },
         { id: 3, name: null, status: 'OPEN', messages: [], updatedAt: '2026-12-20T10:00:00.000Z' },
       ],
@@ -39,6 +40,7 @@ test('getMyTickets garde le titre, l’état et le dernier message', async () =>
       status: 'IN_PROGRESS',
       lastMessage: 'On regarde',
       updatedAt: '2026-12-22T10:00:00.000Z',
+      unread: true,
     },
     {
       id: 3,
@@ -46,6 +48,8 @@ test('getMyTickets garde le titre, l’état et le dernier message', async () =>
       status: 'OPEN',
       lastMessage: '',
       updatedAt: '2026-12-20T10:00:00.000Z',
+      // Champ absent : API pas encore à jour.
+      unread: false,
     },
   ]);
   expect(mockFetch.mock.calls[0][0]).toMatch(/\/landing\/contact\/tickets$/);
@@ -68,6 +72,7 @@ test('getTicketThread distingue mes messages de ceux du support', async () => {
   mockFetch.mockResolvedValue(
     ok({
       ticketId: 12,
+      title: 'La carte ne charge pas',
       status: 'IN_PROGRESS',
       messages: [
         { id: 1, content: 'Ça plante', createdAt: '2026-12-22T10:00:00.000Z', senderId: 7 },
@@ -78,11 +83,18 @@ test('getTicketThread distingue mes messages de ceux du support', async () => {
 
   const thread = await getTicketThread(12, 7, 'tok');
 
+  expect(thread.title).toBe('La carte ne charge pas');
   expect(thread.status).toBe('IN_PROGRESS');
   expect(thread.messages.map((m) => [m.content, m.isMine])).toEqual([
     ['Ça plante', true],
     ['On regarde', false],
   ]);
+});
+
+test.each([{}, { title: '' }])('getTicketThread : titre inconnu (%j) -> null', async (body) => {
+  mockFetch.mockResolvedValue(ok({ status: 'OPEN', messages: [], ...body }));
+
+  await expect(getTicketThread(12, 7, 'tok')).resolves.toMatchObject({ title: null });
 });
 
 test('getTicketThread signale un ticket introuvable (404)', async () => {

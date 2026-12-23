@@ -10,3 +10,4 @@ export { default as ScreenHeader } from './ScreenHeader';
 export { default as ShiftLights } from './ShiftLights';
 export { default as TabBar } from './TabBar';
 export { default as Text } from './Text';
+export { default as UnreadDot } from './UnreadDot';

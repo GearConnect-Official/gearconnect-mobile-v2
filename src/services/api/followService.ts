@@ -1,7 +1,33 @@
 import { ENV } from '@/config/env';
-import type { FollowCounts } from '@/types/follow.types';
+import type { FollowCounts, FollowListKind, FollowListPage } from '@/types/follow.types';
 
 const BASE = ENV.apiUrl;
+
+/** Chemin de chaque liste dans l'API. */
+const LIST_PATHS: Record<FollowListKind, string> = {
+  followers: 'followers',
+  following: 'follows',
+};
+
+/** Récupère une page des abonnés ou abonnements de `userId`, du plus récent au plus ancien (GET /users/:id/followers ou /follows). */
+export async function getFollowList(
+  userId: number,
+  list: FollowListKind,
+  page: number,
+  token: string,
+): Promise<FollowListPage> {
+  const res = await fetch(`${BASE}/users/${userId}/${LIST_PATHS[list]}?details=true&page=${page}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (res.status === 404) {
+    throw new Error("Ce compte n'est plus disponible.");
+  }
+  if (!res.ok) {
+    throw new Error('Impossible de charger la liste.');
+  }
+  const data = await res.json();
+  return { users: data.users, nextPage: data.pagination.hasMore ? page + 1 : null };
+}
 
 /**
  * S'abonne à `followingId` (POST /users/follow) et renvoie ses compteurs à jour.

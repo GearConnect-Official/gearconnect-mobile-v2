@@ -147,7 +147,7 @@ export default function HomeScreen({ initialPostId }: Props = {}) {
         )}
 
         <Animated.View style={[styles.header, { transform: [{ translateY: headerTranslateY }] }]}>
-          <FeedHeader />
+          <FeedHeader onOpenSearch={() => router.push('/userSearch')} />
         </Animated.View>
       </View>
     </SafeAreaView>

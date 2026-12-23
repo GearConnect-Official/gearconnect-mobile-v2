@@ -1,4 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui';
@@ -25,6 +26,7 @@ export default function ProfileHeader({
   action,
   followersCount,
 }: Props) {
+  const router = useRouter();
   // Publications et événements : pas encore renvoyés par GET /users/:id, donc colonnes masquées.
   const stats: ProfileStats = {
     followers: followersCount ?? profile.followersCount,
@@ -59,7 +61,10 @@ export default function ProfileHeader({
 
       {profile.description && profile.description.length > 0 && <Text>{profile.description}</Text>}
 
-      <StatsBar stats={stats} />
+      <StatsBar
+        stats={stats}
+        onOpenFollowList={(list) => router.push(`/followList?id=${profile.id}&list=${list}`)}
+      />
 
       {action}
     </View>
