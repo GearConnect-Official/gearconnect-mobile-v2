@@ -4,6 +4,7 @@ import {
   getTicketThread,
   resolveTicket,
   sendTicketMessage,
+  TicketClosedError,
 } from './supportService';
 
 const mockFetch = jest.fn();
@@ -121,6 +122,12 @@ test('sendTicketMessage renvoie le message créé comme étant le mien', async (
   const [url, options] = mockFetch.mock.calls[0];
   expect(url).toMatch(/\/landing\/contact\/tickets\/12\/messages$/);
   expect(JSON.parse(options.body)).toEqual({ message: 'Merci' });
+});
+
+test('sendTicketMessage distingue un ticket terminé (409)', async () => {
+  mockFetch.mockResolvedValue({ ok: false, status: 409 });
+
+  await expect(sendTicketMessage(12, 'Merci', 'tok')).rejects.toBeInstanceOf(TicketClosedError);
 });
 
 test('resolveTicket passe le ticket à RESOLVED', async () => {

@@ -160,6 +160,7 @@ gearconnect-mobile-v2/
 │   │   │   ├── StatsBar.tsx               # Compteurs du profil, colonne masquée si pas de valeur
 │   │   │   ├── UserSearchScreen.tsx       # Recherche de profils (ouverte depuis le fil)
 │   │   │   ├── FollowListScreen.tsx       # Abonnés ou abonnements d'un profil
+│   │   │   ├── UserSearchField.tsx        # Champ de recherche d'un membre
 │   │   │   ├── UserRow.tsx                # Ligne d'un membre (recherche, abonnés, abonnements)
 │   │   │   ├── ProfileTabs.tsx            # Onglets publications / likés
 │   │   │   ├── ProfileGrid.tsx            # Grille 3 colonnes des posts (publications / likés)
@@ -170,7 +171,7 @@ gearconnect-mobile-v2/
 │   │   │   ├── useProfile.ts              # Logique : profil + posts/likés paginés
 │   │   │   ├── useFollow.ts               # Logique : s'abonner / se désabonner
 │   │   │   ├── useUserSearch.ts           # Logique : recherche pendant la saisie
-│   │   │   ├── useFollowList.ts           # Logique : abonnés ou abonnements paginés
+│   │   │   ├── useFollowList.ts           # Logique : abonnés ou abonnements paginés, avec recherche
 │   │   │   ├── useEditProfile.ts          # Logique : édition photo + description
 │   │   │   ├── useAccountReactivation.ts  # Logique : date de suppression prévue, réactivation
 │   │   │   ├── useDeleteAccount.ts        # Logique : confirmation, vérif. d'identité, suppression du compte

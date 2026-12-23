@@ -1,11 +1,19 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  RefreshControl,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, ScreenHeader, Text } from '@/components/ui';
 import { colors } from '@/styles/colors';
 import { styles } from '@/styles/userList.styles';
 import type { FollowListKind } from '@/types/follow.types';
 import UserRow from './UserRow';
+import UserSearchField from './UserSearchField';
 import { useFollowList } from './useFollowList';
 
 const LABELS: Record<FollowListKind, { title: string; empty: string }> = {
@@ -37,10 +45,18 @@ export default function FollowListScreen() {
 /** Liste elle-même, séparée pour que useFollowList ne soit jamais appelé avec un id invalide. */
 function FollowListContent({ userId, list }: { userId: number; list: FollowListKind }) {
   const router = useRouter();
-  const { users, loading, refreshing, loadingMore, error, refresh, loadMore } = useFollowList(
-    userId,
-    list,
-  );
+  const {
+    users,
+    query,
+    setQuery,
+    loading,
+    searching,
+    refreshing,
+    loadingMore,
+    error,
+    refresh,
+    loadMore,
+  } = useFollowList(userId, list);
 
   if (loading) {
     return (
@@ -50,36 +66,50 @@ function FollowListContent({ userId, list }: { userId: number; list: FollowListK
     );
   }
 
+  const filtered = query.trim().length > 0;
+
   return (
-    <FlatList
-      data={users}
-      keyExtractor={(user) => String(user.id)}
-      renderItem={({ item }) => (
-        <UserRow user={item} onPress={(id) => router.push(`/userProfile?id=${id}`)} />
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      {/* Rien à chercher dans une liste vide ; gardé pendant la recherche, même sans résultat. */}
+      {(users.length > 0 || filtered || searching) && (
+        <UserSearchField value={query} onChange={setQuery} searching={searching} />
       )}
-      contentContainerStyle={styles.list}
-      onEndReached={loadMore}
-      onEndReachedThreshold={0.5}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} />
-      }
-      ListEmptyComponent={
-        <View style={styles.center}>
-          <Text color="textSecondary" style={styles.centerText}>
-            {error ?? LABELS[list].empty}
-          </Text>
-          {error && <Button label="Réessayer" variant="secondary" onPress={refresh} />}
-        </View>
-      }
-      ListFooterComponent={
-        loadingMore ? (
-          <ActivityIndicator style={styles.footer} color={colors.accent} />
-        ) : error && users.length > 0 ? (
-          <Text color="danger" style={[styles.footer, styles.centerText]}>
-            {error}
-          </Text>
-        ) : undefined
-      }
-    />
+      <FlatList
+        data={users}
+        keyExtractor={(user) => String(user.id)}
+        renderItem={({ item }) => (
+          <UserRow user={item} onPress={(id) => router.push(`/userProfile?id=${id}`)} />
+        )}
+        contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.5}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} />
+        }
+        ListEmptyComponent={
+          searching ? undefined : (
+            <View style={styles.center}>
+              <Text color="textSecondary" style={styles.centerText}>
+                {error ?? (filtered ? 'Aucun profil trouvé.' : LABELS[list].empty)}
+              </Text>
+              {error && <Button label="Réessayer" variant="secondary" onPress={refresh} />}
+            </View>
+          )
+        }
+        ListFooterComponent={
+          loadingMore ? (
+            <ActivityIndicator style={styles.footer} color={colors.accent} />
+          ) : error && users.length > 0 ? (
+            <Text color="danger" style={[styles.footer, styles.centerText]}>
+              {error}
+            </Text>
+          ) : undefined
+        }
+      />
+    </KeyboardAvoidingView>
   );
 }

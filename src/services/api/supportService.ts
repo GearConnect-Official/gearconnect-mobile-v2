@@ -86,6 +86,13 @@ export async function getTicketThread(
   };
 }
 
+/** Le support a terminé le ticket entre-temps : on ne peut plus y répondre. */
+export class TicketClosedError extends Error {
+  constructor() {
+    super('Ce ticket est terminé. Écris un nouveau message au support si besoin.');
+  }
+}
+
 /** Répond dans un ticket (POST /landing/contact/tickets/:id/messages). */
 export async function sendTicketMessage(
   ticketId: number,
@@ -97,6 +104,9 @@ export async function sendTicketMessage(
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({ message: content }),
   });
+  if (res.status === 409) {
+    throw new TicketClosedError();
+  }
   if (!res.ok) {
     throw new Error("Impossible d'envoyer ta réponse.");
   }
