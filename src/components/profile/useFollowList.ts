@@ -5,25 +5,37 @@ import type { FollowListKind } from '@/types/follow.types';
 import type { UserSearchResult } from '@/types/user.types';
 import { toErrorMessage } from '@/utils/errorUtils';
 
-/** Charge les abonnés ou les abonnements de `userId`, page par page. */
+/** Attente après la dernière frappe, pour ne pas appeler l'API à chaque lettre. */
+const DEBOUNCE_MS = 300;
+
+/** Charge les abonnés ou les abonnements de `userId`, page par page, avec une recherche par pseudo ou nom. */
 export function useFollowList(userId: number, list: FollowListKind) {
   const { getToken } = useAuth();
   const [users, setUsers] = useState<UserSearchResult[]>([]);
+  const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
+  const [searching, setSearching] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const nextPageRef = useRef<number | null>(1);
+  const nextPageRef = useRef<number | null>(null);
   const busyRef = useRef(false);
+  /** Numéro du dernier chargement : la réponse d'un chargement remplacé est ignorée. */
+  const requestRef = useRef(0);
+  const firstLoadRef = useRef(true);
+
+  const term = query.trim();
 
   const load = async (page: number) => {
-    if (busyRef.current) return;
+    requestRef.current += 1;
+    const request = requestRef.current;
     busyRef.current = true;
     setError(null);
     try {
       const token = await getToken();
       if (!token) throw new Error('Session expirée, reconnecte-toi.');
-      const result = await getFollowList(userId, list, page, token);
+      const result = await getFollowList(userId, list, page, token, term);
+      if (request !== requestRef.current) return;
       nextPageRef.current = result.nextPage;
       setUsers((prev) => {
         if (page === 1) return result.users;
@@ -32,19 +44,35 @@ export function useFollowList(userId: number, list: FollowListKind) {
         return [...prev, ...result.users.filter((user) => !seen.has(user.id))];
       });
     } catch (e) {
-      setError(toErrorMessage(e, 'Erreur de chargement.'));
+      if (request === requestRef.current) setError(toErrorMessage(e, 'Erreur de chargement.'));
     } finally {
-      busyRef.current = false;
-      setLoading(false);
-      setRefreshing(false);
-      setLoadingMore(false);
+      if (request === requestRef.current) {
+        busyRef.current = false;
+        setLoading(false);
+        setSearching(false);
+        setRefreshing(false);
+        setLoadingMore(false);
+      }
     }
   };
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: chargement unique, l'écran est recréé pour une autre liste.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: recharge seulement quand la recherche change, l'écran est recréé pour une autre liste.
   useEffect(() => {
-    load(1);
-  }, []);
+    if (firstLoadRef.current) {
+      firstLoadRef.current = false;
+      load(1);
+      return;
+    }
+    // Les pages en cours ou à venir concernent l'ancienne recherche : on les abandonne.
+    requestRef.current += 1;
+    busyRef.current = false;
+    nextPageRef.current = null;
+    setLoadingMore(false);
+    setRefreshing(false);
+    setSearching(true);
+    const timer = setTimeout(() => load(1), DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [term]);
 
   const refresh = () => {
     if (busyRef.current) return;
@@ -58,5 +86,16 @@ export function useFollowList(userId: number, list: FollowListKind) {
     load(nextPageRef.current);
   };
 
-  return { users, loading, refreshing, loadingMore, error, refresh, loadMore };
+  return {
+    users,
+    query,
+    setQuery,
+    loading,
+    searching,
+    refreshing,
+    loadingMore,
+    error,
+    refresh,
+    loadMore,
+  };
 }

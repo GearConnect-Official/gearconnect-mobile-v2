@@ -100,3 +100,15 @@ test('getFollowList : dernière page et erreurs', async () => {
     'Impossible de charger la liste.',
   );
 });
+
+test('getFollowList transmet la recherche encodée', async () => {
+  mockFetch.mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => ({ users: [bob], pagination: { currentPage: 1, hasMore: false } }),
+  });
+
+  await getFollowList(42, 'followers', 1, 'tok', 'bob & co');
+
+  expect(mockFetch.mock.calls[0][0]).toMatch(/details=true&page=1&query=bob%20%26%20co$/);
+});

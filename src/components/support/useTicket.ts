@@ -2,7 +2,12 @@ import { useAuth } from '@clerk/expo';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { getCurrentUser } from '@/services/api/postService';
-import { getTicketThread, resolveTicket, sendTicketMessage } from '@/services/api/supportService';
+import {
+  getTicketThread,
+  resolveTicket,
+  sendTicketMessage,
+  TicketClosedError,
+} from '@/services/api/supportService';
 import type { TicketThread } from '@/types/support.types';
 import { toErrorMessage } from '@/utils/errorUtils';
 
@@ -52,6 +57,12 @@ export function useTicket(ticketId: number) {
       setThread((prev) => prev && { ...prev, messages: [...prev.messages, sent] });
       setDraft('');
     } catch (e) {
+      if (e instanceof TicketClosedError) {
+        Alert.alert('Ticket terminé', e.message);
+        // Affiche le nouvel état, qui retire le champ de réponse, et le dernier message du support.
+        await load();
+        return;
+      }
       Alert.alert('Échec', toErrorMessage(e, "Impossible d'envoyer ta réponse."));
     } finally {
       setSending(false);
