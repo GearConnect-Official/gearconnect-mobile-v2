@@ -99,6 +99,14 @@ export const styles = StyleSheet.create({
     borderRadius: radius.sm,
     backgroundColor: colors.surface1,
   },
+  review: {
+    gap: spacing.xs,
+    padding: spacing.md,
+    borderWidth: borderWidth.thin,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface1,
+  },
   footer: {
     padding: spacing.md,
     borderTopWidth: borderWidth.thin,

@@ -2,17 +2,21 @@ import { act, renderHook } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import {
   getEventById,
+  getEventReviews,
   getEventTags,
   getRelatedProducts,
   joinEvent,
+  leaveEvent,
 } from '@/services/api/eventService';
 import { useEventDetail } from './useEventDetail';
 
 jest.mock('@/services/api/eventService', () => ({
   getEventById: jest.fn(),
+  getEventReviews: jest.fn(),
   getEventTags: jest.fn(),
   getRelatedProducts: jest.fn(),
   joinEvent: jest.fn(),
+  leaveEvent: jest.fn(),
 }));
 
 const mockGetToken = jest.fn();
@@ -37,6 +41,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   (getEventTags as jest.Mock).mockResolvedValue([]);
   (getRelatedProducts as jest.Mock).mockResolvedValue([]);
+  (getEventReviews as jest.Mock).mockResolvedValue([]);
 });
 
 test('fetch réussi', async () => {
@@ -167,4 +172,112 @@ test('lance les trois requêtes en parallèle', async () => {
 
   expect(getEventTags).toHaveBeenCalled();
   expect(getRelatedProducts).toHaveBeenCalled();
+});
+
+const mockReviews = [
+  {
+    eventId: 1,
+    userId: 2,
+    note: 4,
+    description: 'Super journée',
+    user: { id: 2, name: 'Léa', username: 'lea' },
+  },
+];
+
+const joinedEvent = { ...mockEvent, isParticipant: true, participantsCount: 3 };
+
+/** Appuie sur le bouton « Quitter » de la boîte de confirmation. */
+function confirmLeaveDialog(alertSpy: jest.SpyInstance) {
+  const buttons = alertSpy.mock.calls[0][2] as { text: string; onPress?: () => void }[];
+  return buttons.find((button) => button.text === 'Quitter')?.onPress?.();
+}
+
+test("charge les avis avec l'événement", async () => {
+  mockGetToken.mockResolvedValue('token-123');
+  (getEventById as jest.Mock).mockResolvedValue(mockEvent);
+  (getEventReviews as jest.Mock).mockResolvedValue(mockReviews);
+
+  const { result } = await renderHook(() => useEventDetail('1'));
+  await act(async () => {});
+
+  expect(result.current.reviews).toEqual(mockReviews);
+  expect(getEventReviews).toHaveBeenCalledWith('1', 'token-123');
+});
+
+test("si les avis échouent, l'événement s'affiche quand même", async () => {
+  mockGetToken.mockResolvedValue('token-123');
+  (getEventById as jest.Mock).mockResolvedValue(mockEvent);
+  (getEventReviews as jest.Mock).mockRejectedValue(new Error('avis'));
+
+  const { result } = await renderHook(() => useEventDetail('1'));
+  await act(async () => {});
+
+  expect(result.current.event).toEqual(mockEvent);
+  expect(result.current.error).toBeNull();
+  expect(result.current.reviews).toEqual([]);
+});
+
+test('quitter demande confirmation puis met à jour isParticipant et participantsCount', async () => {
+  mockGetToken.mockResolvedValue('token-123');
+  (getEventById as jest.Mock).mockResolvedValue(joinedEvent);
+  (leaveEvent as jest.Mock).mockResolvedValue(undefined);
+  const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+
+  const { result } = await renderHook(() => useEventDetail('1'));
+  await act(async () => {});
+
+  await act(async () => {
+    result.current.confirmLeave();
+  });
+  expect(leaveEvent).not.toHaveBeenCalled();
+
+  await act(async () => {
+    await confirmLeaveDialog(alertSpy);
+  });
+
+  expect(leaveEvent).toHaveBeenCalledWith('1', 'token-123');
+  expect(result.current.event?.isParticipant).toBe(false);
+  expect(result.current.event?.participantsCount).toBe(2);
+  expect(result.current.isAlreadyJoined).toBe(false);
+  alertSpy.mockRestore();
+});
+
+test("quitter en erreur affiche une alerte et ne change pas l'état", async () => {
+  mockGetToken.mockResolvedValue('token-123');
+  (getEventById as jest.Mock).mockResolvedValue(joinedEvent);
+  (leaveEvent as jest.Mock).mockRejectedValue(new Error("Impossible de quitter l'événement."));
+  const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+
+  const { result } = await renderHook(() => useEventDetail('1'));
+  await act(async () => {});
+
+  await act(async () => {
+    result.current.confirmLeave();
+  });
+  await act(async () => {
+    await confirmLeaveDialog(alertSpy);
+  });
+
+  expect(alertSpy).toHaveBeenLastCalledWith('Échec', "Impossible de quitter l'événement.");
+  expect(result.current.event?.isParticipant).toBe(true);
+  expect(result.current.event?.participantsCount).toBe(3);
+  expect(result.current.isLeaving).toBe(false);
+  alertSpy.mockRestore();
+});
+
+test("annuler la confirmation ne quitte pas l'événement", async () => {
+  mockGetToken.mockResolvedValue('token-123');
+  (getEventById as jest.Mock).mockResolvedValue(joinedEvent);
+  const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+
+  const { result } = await renderHook(() => useEventDetail('1'));
+  await act(async () => {});
+
+  await act(async () => {
+    result.current.confirmLeave();
+  });
+
+  expect(leaveEvent).not.toHaveBeenCalled();
+  expect(result.current.event?.isParticipant).toBe(true);
+  alertSpy.mockRestore();
 });

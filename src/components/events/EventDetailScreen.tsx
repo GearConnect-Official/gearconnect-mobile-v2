@@ -19,6 +19,7 @@ import EventChips from './EventChips';
 import EventCreatorRow from './EventCreatorRow';
 import EventLocationMap from './EventLocationMap';
 import EventOrganizers from './EventOrganizers';
+import EventReviews from './EventReviews';
 import EventSection from './EventSection';
 import { useEventDetail } from './useEventDetail';
 
@@ -26,8 +27,19 @@ import { useEventDetail } from './useEventDetail';
 export default function EventDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { event, tags, products, isLoading, error, join, isJoining, isAlreadyJoined } =
-    useEventDetail(id);
+  const {
+    event,
+    tags,
+    products,
+    reviews,
+    isLoading,
+    error,
+    join,
+    isJoining,
+    confirmLeave,
+    isLeaving,
+    isAlreadyJoined,
+  } = useEventDetail(id);
 
   const media = event ? getEventCarouselItems(event) : [];
   const sponsors = splitSponsors(event?.sponsors);
@@ -153,6 +165,10 @@ export default function EventDetailScreen() {
                 </EventSection>
               )}
 
+              <EventSection title="Avis">
+                <EventReviews reviews={reviews} />
+              </EventSection>
+
               {link && (
                 <Button
                   label={link.label}
@@ -165,11 +181,10 @@ export default function EventDetailScreen() {
 
           <View style={styles.footer}>
             <Button
-              label={isAlreadyJoined ? 'Déjà inscrit' : 'Rejoindre'}
+              label={isAlreadyJoined ? 'Quitter' : 'Rejoindre'}
               variant={isAlreadyJoined ? 'secondary' : 'primary'}
-              onPress={join}
-              disabled={isAlreadyJoined}
-              loading={isJoining}
+              onPress={isAlreadyJoined ? confirmLeave : join}
+              loading={isJoining || isLeaving}
             />
           </View>
         </>

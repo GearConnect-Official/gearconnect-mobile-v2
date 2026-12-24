@@ -49,6 +49,15 @@ export interface RelatedProduct {
   eventId: number;
 }
 
+/** Avis laissé sur un événement (GET /reviews/event/:eventId). */
+export interface EventReview {
+  eventId: number;
+  userId: number;
+  note: number;
+  description: string;
+  user: { id: number; name: string | null; username: string };
+}
+
 /** Organisateur d'un événement : un membre (userId) ou un nom libre (userId: null). */
 export interface EventOrganizer {
   userId: number | null;

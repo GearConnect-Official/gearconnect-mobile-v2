@@ -1,4 +1,4 @@
-import type { Event } from '@/types/event.types';
+import type { Event, EventReview } from '@/types/event.types';
 
 /** Découpe la chaîne de sponsors (« Total, Michelin ») en noms, sans entrées vides. */
 export function splitSponsors(sponsors: string | null | undefined): string[] {
@@ -42,4 +42,19 @@ export function getMapsUrl(
   const name = encodeURIComponent(label);
   if (os === 'ios') return `https://maps.apple.com/?ll=${latitude},${longitude}&q=${name}`;
   return `geo:${latitude},${longitude}?q=${latitude},${longitude}(${name})`;
+}
+
+/** Note moyenne (arrondie à 0,1) et nombre d'avis ; moyenne nulle s'il n'y a aucun avis. */
+export function getReviewSummary(reviews: Pick<EventReview, 'note'>[]): {
+  average: number;
+  count: number;
+} {
+  if (reviews.length === 0) return { average: 0, count: 0 };
+  const total = reviews.reduce((sum, review) => sum + review.note, 0);
+  return { average: Math.round((total / reviews.length) * 10) / 10, count: reviews.length };
+}
+
+/** Note affichée avec une virgule : « 4,3 / 5 ». */
+export function formatRating(average: number): string {
+  return `${average.toFixed(1).replace('.', ',')} / 5`;
 }
