@@ -16,6 +16,7 @@ import { searchUsers } from '@/services/api/userService';
 import type { CreateEventInput, EventMediaInput, EventOrganizer, Tag } from '@/types/event.types';
 import type { SelectedMedia } from '@/types/post.types';
 import type { UserSearchResult } from '@/types/user.types';
+import { getDefaultEndDate } from '@/utils/eventUtils';
 import { isValidPrice, isValidUrl } from './events.validation';
 
 /** Produit saisi dans le formulaire ; le prix reste une chaîne jusqu'à l'envoi. */
@@ -131,6 +132,13 @@ export function useCreateEvent() {
 
   const [name, setName] = useState('');
   const [date, setDate] = useState<Date | null>(null);
+  // Fin choisie par l'utilisateur ; tant qu'elle est absente (ou avant le début), la fin de journée du début s'applique.
+  const [customEndDate, setCustomEndDate] = useState<Date | null>(null);
+  const endDate = date
+    ? customEndDate && customEndDate >= date
+      ? customEndDate
+      : getDefaultEndDate(date)
+    : null;
   const [address, setAddressState] = useState('');
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
@@ -347,7 +355,7 @@ export function useCreateEvent() {
   /** Valide les champs obligatoires et construit le corps de POST /events, ou renvoie l'erreur. */
   function buildEventInput(): CreateEventInput | string {
     if (!name.trim()) return 'Le nom est requis.';
-    if (!date) return "La date et l'heure sont requises.";
+    if (!date || !endDate) return "La date et l'heure sont requises.";
     if (latitude === null || longitude === null) {
       return "L'adresse est requise et doit être validée.";
     }
@@ -365,6 +373,7 @@ export function useCreateEvent() {
       latitude,
       longitude,
     };
+    data.endDate = endDate.toISOString();
     if (description.trim()) data.description = description.trim();
     if (website.trim()) data.website = website.trim();
     if (urlTicket.trim()) data.urlTicket = urlTicket.trim();
@@ -450,6 +459,8 @@ export function useCreateEvent() {
     setName,
     date,
     setDate,
+    endDate,
+    setEndDate: setCustomEndDate,
     address,
     setAddress,
     latitude,

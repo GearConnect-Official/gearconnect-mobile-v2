@@ -43,3 +43,20 @@ export function getMapsUrl(
   if (os === 'ios') return `https://maps.apple.com/?ll=${latitude},${longitude}&q=${name}`;
   return `geo:${latitude},${longitude}?q=${latitude},${longitude}(${name})`;
 }
+
+/** Garde les événements en cours ou à venir : l'API marque les autres avec `finished`. */
+export function keepUpcoming<T extends Pick<Event, 'finished'>>(events: T[]): T[] {
+  return events.filter((event) => !event.finished);
+}
+
+/** Trie du plus proche au plus lointain dans le temps. */
+export function sortByDate<T extends Pick<Event, 'date'>>(events: T[]): T[] {
+  return [...events].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+}
+
+/** Fin par défaut d'un événement : 23 h 59 le jour de son début. */
+export function getDefaultEndDate(start: Date): Date {
+  const end = new Date(start);
+  end.setHours(23, 59, 0, 0);
+  return end;
+}

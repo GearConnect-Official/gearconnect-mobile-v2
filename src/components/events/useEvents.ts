@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { getAllEvents } from '@/services/api/eventService';
 import type { Event } from '@/types/event.types';
+import { keepUpcoming, sortByDate } from '@/utils/eventUtils';
 
 export function useEvents() {
   const { getToken } = useAuth();
@@ -16,7 +17,7 @@ export function useEvents() {
       try {
         const token = await getToken();
         const data = await getAllEvents(token);
-        setEvents(data);
+        setEvents(sortByDate(keepUpcoming(data)));
       } catch (e) {
         Alert.alert(
           'Erreur',

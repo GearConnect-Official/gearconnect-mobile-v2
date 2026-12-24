@@ -50,3 +50,16 @@ test('List vide', async () => {
   expect(result.current.events).toEqual([]);
   expect(result.current.isLoading).toBe(false);
 });
+
+test('écarte les événements passés et commence par le plus proche dans le temps', async () => {
+  (getAllEvents as jest.Mock).mockResolvedValue([
+    { id: 1, date: '2027-05-01T10:00:00Z', finished: false },
+    { id: 2, date: '2026-01-10T10:00:00Z', finished: true },
+    { id: 3, date: '2027-02-01T10:00:00Z', finished: false },
+  ]);
+
+  const { result } = await renderHook(() => useEvents());
+  await act(async () => {});
+
+  expect(result.current.events.map((e) => e.id)).toEqual([3, 1]);
+});

@@ -259,3 +259,19 @@ test('locate redemande la position après un refus', async () => {
   });
   expect(result.current.userLocation).toEqual({ latitude: 48.0, longitude: 2.0 });
 });
+
+test('les événements terminés ne sont pas sur la carte', async () => {
+  (requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted' });
+  (getCurrentPositionAsync as jest.Mock).mockResolvedValue({
+    coords: { latitude: 48.0, longitude: 2.0 },
+  });
+  (getEventsNearby as jest.Mock).mockResolvedValue([
+    { ...PAUL_RICARD, id: 1, finished: true },
+    { ...PAUL_RICARD, id: 2, finished: false },
+  ]);
+
+  const { result } = await renderHook(() => useMap());
+  await waitFor(() => expect(result.current.markers).toHaveLength(1));
+
+  expect(result.current.markers[0].id).toBe('2');
+});

@@ -8,10 +8,12 @@ export type Event = {
   latitude: number | null;
   longitude: number | null;
   date: string;
+  /** Fin de l'événement, absente s'il se termine le jour de son début. */
+  endDate?: string | null;
   participantsCount: number;
   /** Renseigné par GET /events/:id uniquement. */
   isParticipant?: boolean;
-  /** Vrai si la date est passée (GET /events/:id). */
+  /** Vrai si l'événement est terminé (date passée), renvoyé par l'API des événements. */
   finished?: boolean;
   logo?: string | null;
   images?: string[];
@@ -75,6 +77,8 @@ export interface CreateEventInput {
   name: string;
   /** ISO 8601. */
   date: string;
+  /** ISO 8601, optionnelle : pour un événement sur plusieurs jours. */
+  endDate?: string;
   location: string;
   latitude: number;
   longitude: number;
