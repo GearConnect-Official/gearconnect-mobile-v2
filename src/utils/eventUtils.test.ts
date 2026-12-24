@@ -3,6 +3,8 @@ import {
   getEventCarouselItems,
   getEventLink,
   getMapsUrl,
+  formatRating,
+  getReviewSummary,
   splitSponsors,
 } from './eventUtils';
 
@@ -69,4 +71,22 @@ describe('getMapsUrl', () => {
       'geo:48.85,2.35?q=48.85,2.35(Circuit)',
     );
   });
+});
+
+describe('getReviewSummary', () => {
+  test('sans avis : moyenne nulle et zéro avis', () => {
+    expect(getReviewSummary([])).toEqual({ average: 0, count: 0 });
+  });
+
+  test('moyenne arrondie à une décimale', () => {
+    expect(getReviewSummary([{ note: 5 }, { note: 4 }, { note: 4 }])).toEqual({
+      average: 4.3,
+      count: 3,
+    });
+  });
+});
+
+test('formatRating affiche la note avec une virgule', () => {
+  expect(formatRating(4.3)).toBe('4,3 / 5');
+  expect(formatRating(5)).toBe('5,0 / 5');
 });

@@ -3,6 +3,7 @@ import type {
   CreateEventInput,
   Event,
   EventMediaInput,
+  EventReview,
   EventTag,
   RelatedProduct,
   RelatedProductInput,
@@ -83,6 +84,31 @@ export async function joinEvent(id: string, token: string): Promise<void> {
   if (!res.ok) {
     throw new Error("Impossible de rejoindre l'événement.");
   }
+}
+
+/** Quitte un événement (POST /events/:id/leave) ; le back prend l'utilisateur du token. */
+export async function leaveEvent(id: string, token: string): Promise<void> {
+  const res = await fetch(`${BASE}/events/${id}/leave`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    throw new Error("Impossible de quitter l'événement.");
+  }
+}
+
+/** Liste les avis d'un événement (GET /reviews/event/:eventId). */
+export async function getEventReviews(
+  eventId: string,
+  token: string | null,
+): Promise<EventReview[]> {
+  const res = await fetch(`${BASE}/reviews/event/${eventId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    throw new Error("Impossible de récupérer les avis de l'événement.");
+  }
+  return res.json();
 }
 
 /** Crée un événement (POST /events) ; le back remplit le créateur à partir du token. */
