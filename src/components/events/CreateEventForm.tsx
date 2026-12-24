@@ -12,10 +12,11 @@ import MediaThumbnail from './MediaThumbnail';
 import { useCreateEvent } from './useCreateEvent';
 
 /** Ouvre le sélecteur Android : la date, puis l'heure (pas de mode « datetime » sur Android). */
-function pickDateTimeAndroid(current: Date, onChange: (date: Date) => void) {
+function pickDateTimeAndroid(current: Date, onChange: (date: Date) => void, minimumDate?: Date) {
   DateTimePickerAndroid.open({
     value: current,
     mode: 'date',
+    minimumDate,
     onChange: (_, pickedDate) => {
       if (!pickedDate) return;
       DateTimePickerAndroid.open({
@@ -34,7 +35,7 @@ function pickDateTimeAndroid(current: Date, onChange: (date: Date) => void) {
 export default function CreateEventForm() {
   const form = useCreateEvent();
   const router = useRouter();
-  const { latitude, longitude, address, date } = form;
+  const { latitude, longitude, address, date, endDate } = form;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -93,6 +94,34 @@ export default function CreateEventForm() {
               </Pressable>
             )}
           </View>
+
+          {date && endDate && (
+            <View style={styles.field}>
+              <Text variant="label" color="textSecondary">
+                Fin
+              </Text>
+              {Platform.OS === 'ios' ? (
+                <View style={styles.dateRow}>
+                  <DateTimePicker
+                    value={endDate}
+                    mode="datetime"
+                    minimumDate={date}
+                    themeVariant="dark"
+                    accentColor={colors.accent}
+                    onChange={(_, picked) => picked && form.setEndDate(picked)}
+                  />
+                </View>
+              ) : (
+                <Pressable
+                  style={styles.fakeInput}
+                  onPress={() => pickDateTimeAndroid(endDate, form.setEndDate, date)}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.mono}>{endDate.toLocaleString('fr-FR')}</Text>
+                </Pressable>
+              )}
+            </View>
+          )}
 
           <Input
             label="Adresse"

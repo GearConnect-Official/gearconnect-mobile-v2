@@ -1,8 +1,11 @@
 import {
   formatPrice,
   getEventCarouselItems,
+  getDefaultEndDate,
   getEventLink,
   getMapsUrl,
+  keepUpcoming,
+  sortByDate,
   splitSponsors,
 } from './eventUtils';
 
@@ -69,4 +72,25 @@ describe('getMapsUrl', () => {
       'geo:48.85,2.35?q=48.85,2.35(Circuit)',
     );
   });
+});
+
+test('keepUpcoming écarte les événements terminés', () => {
+  const events = [{ id: 1, finished: true }, { id: 2, finished: false }, { id: 3 }];
+  expect(keepUpcoming(events).map((e) => e.id)).toEqual([2, 3]);
+});
+
+test('sortByDate commence par la date la plus proche, sans modifier la liste', () => {
+  const events = [
+    { id: 1, date: '2027-05-01T10:00:00Z' },
+    { id: 2, date: '2027-01-10T10:00:00Z' },
+    { id: 3, date: '2027-03-20T10:00:00Z' },
+  ];
+  expect(sortByDate(events).map((e) => e.id)).toEqual([2, 3, 1]);
+  expect(events.map((e) => e.id)).toEqual([1, 2, 3]);
+});
+
+test('getDefaultEndDate : 23 h 59 le jour du début, sans modifier la date reçue', () => {
+  const start = new Date(2027, 5, 11, 14, 0);
+  expect(getDefaultEndDate(start)).toEqual(new Date(2027, 5, 11, 23, 59));
+  expect(start).toEqual(new Date(2027, 5, 11, 14, 0));
 });

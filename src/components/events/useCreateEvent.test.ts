@@ -11,6 +11,7 @@ import {
   uploadEventMedia,
 } from '@/services/api/eventService';
 import { searchUsers } from '@/services/api/userService';
+import { getDefaultEndDate } from '@/utils/eventUtils';
 import { useCreateEvent } from './useCreateEvent';
 
 jest.mock('@/services/api/eventService', () => ({
@@ -257,7 +258,7 @@ test('submit — token null affiche session expirée', async () => {
 
 // --- submit : envoi ---
 
-test("submit — champs obligatoires seuls : n'envoie que ceux-là, sans creatorId", async () => {
+test('submit — champs obligatoires seuls : fin de journée par défaut, sans creatorId', async () => {
   (createEvent as jest.Mock).mockResolvedValue({ id: 99 });
   const { result } = await renderHook(() => useCreateEvent());
   await fillRequired(result);
@@ -270,6 +271,7 @@ test("submit — champs obligatoires seuls : n'envoie que ceux-là, sans creator
     {
       name: 'Rallye',
       date: EVENT_DATE.toISOString(),
+      endDate: getDefaultEndDate(EVENT_DATE).toISOString(),
       location: 'Circuit Paul Ricard',
       latitude: 43.25,
       longitude: 5.36,
@@ -762,4 +764,67 @@ test("pickImages — accepte une photo lourde : elle est réduite à l'envoi", a
 
   expect(result.current.images).toHaveLength(1);
   expect(result.current.error).toBeUndefined();
+});
+
+test('la fin se remplit toute seule : 23 h 59 le jour du début choisi', async () => {
+  const { result } = await renderHook(() => useCreateEvent());
+  expect(result.current.endDate).toBeNull();
+
+  await act(async () => {
+    result.current.setDate(EVENT_DATE);
+  });
+
+  expect(result.current.endDate).toEqual(getDefaultEndDate(EVENT_DATE));
+});
+
+test('la fin choisie est gardée, une fin avant le début est ignorée', async () => {
+  const { result } = await renderHook(() => useCreateEvent());
+  await act(async () => {
+    result.current.setDate(EVENT_DATE);
+  });
+  const nextDay = new Date('2026-08-02T14:30:00.000Z');
+  await act(async () => {
+    result.current.setEndDate(nextDay);
+  });
+  expect(result.current.endDate).toEqual(nextDay);
+
+  await act(async () => {
+    result.current.setEndDate(new Date('2026-07-31T10:00:00.000Z'));
+  });
+  expect(result.current.endDate).toEqual(getDefaultEndDate(EVENT_DATE));
+});
+
+test('décaler le début après la fin choisie remet la fin de journée', async () => {
+  const { result } = await renderHook(() => useCreateEvent());
+  await act(async () => {
+    result.current.setDate(EVENT_DATE);
+  });
+  await act(async () => {
+    result.current.setEndDate(new Date('2026-08-02T14:30:00.000Z'));
+  });
+  const later = new Date('2026-08-10T09:00:00.000Z');
+  await act(async () => {
+    result.current.setDate(later);
+  });
+
+  expect(result.current.endDate).toEqual(getDefaultEndDate(later));
+});
+
+test('submit — envoie la fin choisie quand elle a été modifiée', async () => {
+  (createEvent as jest.Mock).mockResolvedValue({ id: 99 });
+  const { result } = await renderHook(() => useCreateEvent());
+  await fillRequired(result);
+  const end = new Date('2026-08-02T14:30:00.000Z');
+  await act(async () => {
+    result.current.setEndDate(end);
+  });
+
+  await act(async () => {
+    await result.current.submit();
+  });
+
+  expect(createEvent).toHaveBeenCalledWith(
+    expect.objectContaining({ endDate: end.toISOString() }),
+    'token-abc',
+  );
 });

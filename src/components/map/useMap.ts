@@ -5,6 +5,7 @@ import { Alert } from 'react-native';
 import { getEventsNearby } from '@/services/api/eventService';
 import type { Event } from '@/types/event.types';
 import { toErrorMessage } from '@/utils/errorUtils';
+import { keepUpcoming } from '@/utils/eventUtils';
 import { type Coordinates, getUserLocation } from './userLocation';
 
 export type MapMarker = {
@@ -42,8 +43,9 @@ function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): 
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+/** Pins de la carte : seuls les événements en cours ou à venir, avec leur distance à l'utilisateur. */
 function toMapMarkers(events: Event[], userLocation: Coordinates | null): MapMarker[] {
-  return events
+  return keepUpcoming(events)
     .filter(
       (e): e is Event & { latitude: number; longitude: number } =>
         e.latitude !== null && e.longitude !== null,
